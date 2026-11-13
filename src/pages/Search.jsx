@@ -708,7 +708,7 @@ function Search({ searchQuery: searchQueryProp }) {
 
       {/* NO RESULTS */}
       {filteredBooks.length === 0 && filteredQuestions.length === 0 && filteredSolutions.length === 0 && !loading && (
-        <div className="search-no-results">
+        <div className="search-no-results" data-nosnippet="true">
           <h2>No matching results found</h2>
           <p>Try exploring other subjects or courses!</p>
         </div>

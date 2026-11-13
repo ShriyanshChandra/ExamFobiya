@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useBooks } from '../context/BookContext';
 import MarqueeShelf from './MarqueeShelf';
+import Loader from './Loader';
 import './BookCategorySection.css';
 
 const BookCategorySection = ({ 
@@ -15,7 +16,7 @@ const BookCategorySection = ({
     direction = "ltr",
     className = "book-category-section container"
 }) => {
-    const { getBooksBySection } = useBooks();
+    const { getBooksBySection, loading } = useBooks();
     const sectionBooks = getBooksBySection(section);
     // Filter by category to ensure no cross-category books appear due to stale section tags
     const books = category ? sectionBooks.filter(book => book.category === category) : sectionBooks;
@@ -72,8 +73,12 @@ const BookCategorySection = ({
                     {displayLinkText}
                 </Link>
             </div>
-            {books.length === 0 ? (
-                <p>No books available for {section} at the moment.</p>
+            {loading ? (
+                <div className="category-section-loading" style={{ minHeight: '120px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <Loader text={`Loading ${title}...`} size={80} />
+                </div>
+            ) : books.length === 0 ? (
+                <p data-nosnippet="true">Explore our curated collection of textbooks and study materials for {section}.</p>
             ) : (
                 <MarqueeShelf
                     books={books}

@@ -2,6 +2,7 @@ import React, { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useBooks } from "../context/BookContext";
 import MarqueeShelf from "./MarqueeShelf";
+import Loader from "./Loader";
 import "./SpotlightSection.css";
 
 const TABS = [
@@ -13,7 +14,7 @@ const TABS = [
 
 const SpotlightSection = () => {
   const [activeTab, setActiveTab] = useState("ALL");
-  const { getBooksBySection } = useBooks();
+  const { getBooksBySection, loading } = useBooks();
 
   const bcaBooks = useMemo(() => {
     const list = getBooksBySection("BCA Books");
@@ -88,9 +89,13 @@ const SpotlightSection = () => {
 
       {/* Book Grid / Shelf */}
       <div className="spotlight-books-wrapper">
-        {displayedBooks.length === 0 ? (
-          <div className="spotlight-empty-state">
-            <p>No spotlight books available for {currentTabObj.label} at the moment.</p>
+        {loading ? (
+          <div className="spotlight-loading-container" style={{ minHeight: '120px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Loader text="Loading spotlight books..." size={80} />
+          </div>
+        ) : displayedBooks.length === 0 ? (
+          <div className="spotlight-empty-state" data-nosnippet="true">
+            <p>Spotlight books for {currentTabObj.label} will appear here soon.</p>
             <Link to="/books" className="spotlight-empty-link">
               Browse full book catalog
             </Link>

@@ -433,10 +433,12 @@ body:not(.dark-mode) .semester-chip:not(.active):hover {
   border: 1px dashed var(--surface-border);
 }
 
-.books-empty-state h2 {
+.books-empty-state h2,
+.books-empty-state .books-empty-title {
   margin: 0 0 0.625rem;
   color: var(--text-color);
   font-size: 1.5rem;
+  font-weight: 700;
 }
 
 .books-empty-state p {

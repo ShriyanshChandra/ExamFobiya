@@ -476,8 +476,8 @@ const ProgrammingSolutions = () => {
     if (!detailBook || detailSolutions.length === 0) {
       return (
         <main className="programming-solution-page">
-          <section className="solution-empty-state">
-            <h1>Solution Not Available</h1>
+          <section className="solution-empty-state" data-nosnippet="true">
+            <p className="solution-empty-title">Solution Not Available</p>
             <p>This book does not have a programming solution yet.</p>
             <Link to="/programming-solutions" className="solution-back-link">Back to Solutions</Link>
           </section>
@@ -700,7 +700,7 @@ const ProgrammingSolutions = () => {
 
         {searched && (
           results.length === 0 ? (
-            <p className="no-results">
+            <p className="no-results" data-nosnippet="true">
               {searchQuery?.trim()
                 ? `No programming solutions found for "${searchQuery.trim()}".`
                 : selectedLanguage
@@ -827,8 +827,8 @@ const ProgrammingSolutions = () => {
         )}
 
         {!searched && flatRows.length === 0 && (
-          <p className="instruction-placeholder">
-            No programming solutions available yet.
+          <p className="instruction-placeholder" data-nosnippet="true">
+            Explore verified programming solutions, lab assignments, and source codes for BCA, DCA, and PGDCA in C, C++, Java, Python, and C#. Select a language or subject above to get started.
           </p>
         )}
       </div>

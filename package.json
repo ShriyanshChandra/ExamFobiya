@@ -20,7 +20,7 @@
   "scripts": {
     "start": "vite",
     "dev": "concurrently \"vite\" \"cd backend && PORT=5000 npm start\"",
-    "build": "vite build",
+    "build": "vite build && node scripts/generate-seo-pages.js",
     "preview": "vite preview"
   },
   "devDependencies": {

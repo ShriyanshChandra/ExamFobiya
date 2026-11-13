@@ -978,10 +978,12 @@ body:not(.dark-mode) .lang-tab-pill:not(.active):hover {
 }
 
 .solution-header h1,
-.solution-empty-state h1 {
+.solution-empty-state h1,
+.solution-empty-state .solution-empty-title {
     margin: 0.75rem 0 0.65rem;
     color: var(--surface-text);
     font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 700;
     line-height: 1.1;
     letter-spacing: 0;
 }
@@ -1565,6 +1567,7 @@ body:not(.dark-mode) .lang-tab-pill:not(.active):hover {
 
 [data-theme='dark'] .solution-header h1,
 [data-theme='dark'] .solution-empty-state h1,
+[data-theme='dark'] .solution-empty-state .solution-empty-title,
 [data-theme='dark'] .solution-code-header h2,
 [data-theme='dark'] .solution-admin-card h2,
 [data-theme='dark'] .solution-form-field>span {
@@ -1579,6 +1582,7 @@ body:not(.dark-mode) .lang-tab-pill:not(.active):hover {
 
 [data-theme='midnight'] .solution-header h1,
 [data-theme='midnight'] .solution-empty-state h1,
+[data-theme='midnight'] .solution-empty-state .solution-empty-title,
 [data-theme='midnight'] .solution-code-header h2,
 [data-theme='midnight'] .solution-admin-card h2,
 [data-theme='midnight'] .solution-form-field>span {
@@ -1587,6 +1591,7 @@ body:not(.dark-mode) .lang-tab-pill:not(.active):hover {
 
 [data-theme='sunset'] .solution-header h1,
 [data-theme='sunset'] .solution-empty-state h1,
+[data-theme='sunset'] .solution-empty-state .solution-empty-title,
 [data-theme='sunset'] .solution-code-header h2,
 [data-theme='sunset'] .solution-admin-card h2,
 [data-theme='sunset'] .solution-form-field>span {

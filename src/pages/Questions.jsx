@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useQuestions } from "../context/QuestionContext";
 import ConfirmationModal from "../components/ConfirmationModal";
+import Loader from "../components/Loader";
 import useSEO from "../utils/useSEO";
 import "./Questions.css";
 
@@ -28,7 +29,7 @@ const Questions = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const { questionPdfs, deleteQuestionPdf } = useQuestions();
+  const { questionPdfs, deleteQuestionPdf, loading } = useQuestions();
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const skipNextCourseEffect = React.useRef(false);
@@ -392,96 +393,104 @@ const Questions = () => {
         )}
 
         {/* Results */}
-        {searched && (
-          results.length === 0 ? (
-            <p className="no-results">
-              {searchQuery
-                ? `No question PDFs found for "${searchQuery}".`
-                : selectedCourse
-                ? `No question PDFs found for "${selectedCourse}".`
-                : "No question PDFs found matching your criteria."}
-            </p>
-          ) : (
-            <div className="pdf-results-list">
+        {loading ? (
+          <div className="questions-loading-container" style={{ minHeight: '260px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Loader text="Loading question papers..." size={140} />
+          </div>
+        ) : (
+          <>
+            {searched && (
+              results.length === 0 ? (
+                <p className="no-results" data-nosnippet="true">
+                  {searchQuery
+                    ? `No question PDFs found for "${searchQuery}".`
+                    : selectedCourse
+                    ? `No question PDFs found for "${selectedCourse}".`
+                    : "No question PDFs found matching your criteria."}
+                </p>
+              ) : (
+                <div className="pdf-results-list">
 
-              {visibleResults.map(pdf => (
-                <div key={pdf.id} className="pdf-result-card-row">
-                  
-                  {/* Left Side: Information */}
-                  <div className="pdf-row-info">
-                    <div className="pdf-row-info-body">
-                      <div className="pdf-row-info-header">
-                        <span className="pdf-card-course">{pdf.course}</span>
-                        <span className="pdf-card-subject">{pdf.subject}</span>
+                  {visibleResults.map(pdf => (
+                    <div key={pdf.id} className="pdf-result-card-row">
+                      
+                      {/* Left Side: Information */}
+                      <div className="pdf-row-info">
+                        <div className="pdf-row-info-body">
+                          <div className="pdf-row-info-header">
+                            <span className="pdf-card-course">{pdf.course}</span>
+                            <span className="pdf-card-subject">{pdf.subject}</span>
+                          </div>
+                          {(pdf.label || pdf.month || pdf.year) && (
+                            <span className="pdf-card-label-row">
+                              {[pdf.label, formatQuestionDate(pdf)].filter(Boolean).join(' | ')}
+                            </span>
+                          )}
+                        </div>
                       </div>
-                      {(pdf.label || pdf.month || pdf.year) && (
-                        <span className="pdf-card-label-row">
-                          {[pdf.label, formatQuestionDate(pdf)].filter(Boolean).join(' | ')}
-                        </span>
-                      )}
-                    </div>
-                  </div>
 
-                  {/* Right Side: Actions */}
-                  <div className="pdf-row-actions">
-                    <div className="pdf-user-actions">
-                      <button
-                        type="button"
-                        className="pdf-action-btn pdf-view-btn"
-                        onClick={(e) => { e.stopPropagation(); setViewingPdf(pdf); }}
-                      >
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                        View
-                      </button>
-                      <a
-                        href={user ? getDownloadUrl(pdf.url) : '#'}
-                        target={user ? "_blank" : "_self"}
-                        rel="noopener noreferrer"
-                        className="pdf-action-btn pdf-download-btn"
-                        onClick={handleDownloadClick}
-                      >
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                        Download
-                      </a>
-                    </div>
-                    {user?.role === 'admin' && (
-                      <>
-                      <button
-                        className="pdf-edit-btn"
-                        onClick={(e) => { e.stopPropagation(); navigate('/edit-question-pdf', { state: { pdf } }) }}
-                      >
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        className="pdf-edit-btn solution-delete-btn"
-                        onClick={(e) => { e.stopPropagation(); setDeleteTarget({ id: pdf.id, docPath: pdf.docPath || pdf.id, title: pdf.subject || pdf.label || 'this question' }); }}
-                      >
-                        Delete
-                      </button>
-                      </>
-                    )}
-                  </div>
+                      {/* Right Side: Actions */}
+                      <div className="pdf-row-actions">
+                        <div className="pdf-user-actions">
+                          <button
+                            type="button"
+                            className="pdf-action-btn pdf-view-btn"
+                            onClick={(e) => { e.stopPropagation(); setViewingPdf(pdf); }}
+                          >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            View
+                          </button>
+                          <a
+                            href={user ? getDownloadUrl(pdf.url) : '#'}
+                            target={user ? "_blank" : "_self"}
+                            rel="noopener noreferrer"
+                            className="pdf-action-btn pdf-download-btn"
+                            onClick={handleDownloadClick}
+                          >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                            Download
+                          </a>
+                        </div>
+                        {user?.role === 'admin' && (
+                          <>
+                          <button
+                            className="pdf-edit-btn"
+                            onClick={(e) => { e.stopPropagation(); navigate('/edit-question-pdf', { state: { pdf } }) }}
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            className="pdf-edit-btn solution-delete-btn"
+                            onClick={(e) => { e.stopPropagation(); setDeleteTarget({ id: pdf.id, docPath: pdf.docPath || pdf.id, title: pdf.subject || pdf.label || 'this question' }); }}
+                          >
+                            Delete
+                          </button>
+                          </>
+                        )}
+                      </div>
 
+                    </div>
+                  ))}
+                  {remainingResults > 0 && (
+                    <button
+                      type="button"
+                      className="results-show-more-btn"
+                      onClick={() => setVisibleResultCount((count) => Math.min(count + RESULTS_BATCH_SIZE, results.length))}
+                    >
+                      Show More
+                    </button>
+                  )}
                 </div>
-              ))}
-              {remainingResults > 0 && (
-                <button
-                  type="button"
-                  className="results-show-more-btn"
-                  onClick={() => setVisibleResultCount((count) => Math.min(count + RESULTS_BATCH_SIZE, results.length))}
-                >
-                  Show More
-                </button>
-              )}
-            </div>
-          )
-        )}
+              )
+            )}
 
-        {!searched && (
-          <p className="instruction-placeholder">
-            Select a course above or enter a subject, course, or question label to find question PDFs.
-          </p>
+            {!searched && (
+              <p className="instruction-placeholder" data-nosnippet="true">
+                Select a course above or enter a subject, course, or question label to find question PDFs.
+              </p>
+            )}
+          </>
         )}
 
       </div>

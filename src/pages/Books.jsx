@@ -116,8 +116,6 @@ function Books() {
   return (
     <div className="books-page">
       <div className="books-content container">
-        {loading && <Loader text="Loading library..." size={150} />}
-
         <div className="books-hero">
           <div className="books-hero-copy">
             <span className="books-eyebrow">Library</span>
@@ -137,7 +135,13 @@ function Books() {
         <div className="books-toolbar">
           <div className="books-toolbar-top">
             <div className="results-summary">
-              <strong>{filteredBooks.length}</strong> {filteredBooks.length === 1 ? "book" : "books"} available
+              {loading ? (
+                <span>Loading books...</span>
+              ) : (
+                <>
+                  <strong>{filteredBooks.length}</strong> {filteredBooks.length === 1 ? "book" : "books"} available
+                </>
+              )}
             </div>
 
             <div className="books-toolbar-filters">
@@ -206,7 +210,11 @@ function Books() {
           </div>
         )}
 
-        {filteredBooks.length > 0 ? (
+        {loading ? (
+          <div className="books-loading-wrapper" style={{ minHeight: '320px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Loader text="Loading library..." size={150} />
+          </div>
+        ) : filteredBooks.length > 0 ? (
           <div className="books-grid">
             {filteredBooks.map((book, index) => (
               <BookCard
@@ -220,8 +228,8 @@ function Books() {
             ))}
           </div>
         ) : (
-          <div className="books-empty-state">
-            <h2>No books match this view yet.</h2>
+          <div className="books-empty-state" data-nosnippet="true">
+            <p className="books-empty-title">No books match this view yet.</p>
             <p>
               Try another category or clear the search to explore the full library again.
             </p>

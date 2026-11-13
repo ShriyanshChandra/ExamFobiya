@@ -859,8 +859,9 @@ B. Backend Variables (backend/.env in backend directory):
   4. Role Change Notification: Informs user upon promotion to Administrator or role update to Standard User.
 
 ================================================================================
-17. SEARCH ENGINE INDEXING PIPELINE (INDEXNOW)
+17. SEARCH ENGINE INDEXING PIPELINE (INDEXNOW & SEARCH LISTING ARCHITECTURE)
 ================================================================================
+A. IndexNow Protocol Notification:
 - Service: src/services/IndexNowService.js & backend/server.js (/api/indexnow/notify).
 - Protocol: IndexNow API (https://api.indexnow.org/indexnow).
 - Operational Flow:
@@ -870,6 +871,36 @@ B. Backend Variables (backend/.env in backend directory):
   3. The backend batches up to 10,000 URLs and submits them to api.indexnow.org with host
      'www.examfobiya.com' and key 'c3b77bf259f243af99818667d9215013'.
   4. Search engines (Bing, Yandex, etc.) immediately schedule targeted crawl tasks.
+
+B. Search Engine Snippet & Title Protection (Crawler Safeguards):
+- Problem: Search crawlers (Googlebot, Bingbot) crawl client-side SPAs with short execution budgets
+  and do not support WebSockets. If components render "No books match this view yet" or
+  "No programming solutions" during loading, search algorithms substitute those phrases as the SERP
+  title or sitelink snippet.
+- Multi-Layer Protection Solution:
+  1. Loading Gates:
+     - Empty states are strictly guarded by `!loading`. While loading, only loaders or skeleton grids
+       are rendered in the DOM, preventing premature empty-view text from ever leaking to crawlers.
+  2. Google `data-nosnippet` Enforcement:
+     - All empty states, no-results containers, filter-empty placeholders, and unsearched instructions
+       contain `data-nosnippet="true"`. By standard robot specifications, search engines are strictly
+       prohibited from extracting text from these elements into search snippets or sitelinks.
+  3. Non-Heading Empty State Typography:
+     - Empty states use styled non-heading elements (`<p className="books-empty-title">` / `<p className="solution-empty-title">`)
+       rather than `<h1>` or `<h2>` headings, preventing Google's title generation algorithms from overriding page titles.
+  4. Firestore Crawler Resiliency:
+     - Client Firestore (`src/firebase.js`) is configured with `experimentalAutoDetectLongPolling: true`
+       to ensure automatic, seamless failover from WebSockets to HTTP long-polling in crawler sandboxes.
+  5. Static Pre-rendered Route HTML Shells (Build Pipeline):
+     - `scripts/generate-seo-pages.js` runs automatically on `npm run build`.
+     - Generates route-specific static HTML files in `dist/` (`/books/index.html`, `/programming-solutions/index.html`,
+       `/questions/index.html`, `/about/index.html`, `/login/index.html`, `/privacy/index.html`).
+     - Pre-renders unique `<title>`, `<meta name="description">`, `<link rel="canonical">`, OpenGraph,
+       and rich semantic `#root` curriculum outlines so search crawlers receive 100% crawlable content
+       immediately on initial HTTP GET.
+  6. Structured Navigation Schema (JSON-LD):
+     - `index.html` includes Schema.org `SiteNavigationElement` entries with explicit descriptions for
+       Books, Questions, Programming Solutions, and About Us to guide Google's sitelinks generation.
 
 ================================================================================
 18. DIAGNOSTIC ERROR LOGGING & HEALTH MONITORING SYSTEM
@@ -1054,7 +1085,8 @@ Theme Contrast & Accessibility Mandates:
 
 5. Production Build:
    npm run build
-   # Generates optimized production bundles in dist/
+   # Executes: vite build && node scripts/generate-seo-pages.js
+   # Generates optimized production bundles and pre-rendered static SEO route files in dist/
 
 6. Deployment Configurations:
    - Backend: Hosted on Render with Start Command 'node server.js' and Root Directory 'backend'.

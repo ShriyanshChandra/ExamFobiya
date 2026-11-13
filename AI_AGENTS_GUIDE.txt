@@ -952,8 +952,9 @@ B. 4 Core Email Templates:
       - Content: Elevated permissions breakdown, direct link to Admin Dashboard (/admin) for promotions, reassuring continued access for standard users.
 
 ================================================================================
-12. SEARCH ENGINE INDEXATION PIPELINE (INDEXNOW)
+12. SEARCH ENGINE INDEXATION PIPELINE & CRAWLER RESILIENCY ARCHITECTURE
 ================================================================================
+A. IndexNow Notification:
 - Services: src/services/IndexNowService.js & backend/server.js (/api/indexnow/notify).
 - Protocol: IndexNow API (https://api.indexnow.org/indexnow).
 - Operational Flow:
@@ -963,6 +964,34 @@ B. 4 Core Email Templates:
   3. The backend batches up to 10,000 URLs and submits them to api.indexnow.org with host
      'www.examfobiya.com' and key 'c3b77bf259f243af99818667d9215013'.
   4. Search engines (Bing, Yandex, etc.) immediately schedule targeted crawl tasks.
+
+B. Search Engine Snippet & Title Protection (Crawler Safeguards):
+- Invariant: No crawler or search indexer must EVER index empty-view error states ("No books match this view yet",
+  "No programming solutions available yet", "No question PDFs found") or use them as SERP titles or snippets.
+- Mandatory Implementation Rules for All Agents:
+  1. Strict Loading Guards:
+     - Empty states MUST be guarded by `!loading`. Never render empty state cards or messages into the DOM
+       while data is fetching. While `loading` is true, render dedicated loaders or skeleton containers only.
+  2. Google `data-nosnippet` Directive:
+     - Attach `data-nosnippet="true"` to all empty states, filter-empty containers, and search result not-found
+       messages across Books.jsx, ProgrammingSolutions.jsx, Questions.jsx, Search.jsx, SpotlightSection.jsx,
+       and BookCategorySection.jsx.
+  3. Non-Heading Empty State Markup:
+     - Never use `<h1>` or `<h2>` for empty state notices. Use styled `<p>` or `<div>` elements
+       (e.g., `.books-empty-title`, `.solution-empty-title`) so Googlebot algorithms never substitute empty
+       state text for page title tags.
+  4. Firestore Crawler Resiliency:
+     - Initialize Firestore with `experimentalAutoDetectLongPolling: true` in `src/firebase.js` so that
+       crawlers without WebSocket support (e.g. Googlebot WRS) seamlessly fall back to HTTP long polling.
+  5. Static Pre-rendered Route HTML Shells (Build Pipeline):
+     - `scripts/generate-seo-pages.js` runs automatically on `npm run build` (`vite build && node scripts/generate-seo-pages.js`).
+     - Generates static pre-rendered route files in `dist/` (`/books/index.html`, `/programming-solutions/index.html`,
+       `/questions/index.html`, `/about/index.html`, `/login/index.html`, `/privacy/index.html`).
+     - Pre-renders unique `<title>`, `<meta name="description">`, `<link rel="canonical">`, OpenGraph, Twitter tags,
+       and crawlable semantic `#root` outlines so search engines receive high-value academic content on first request.
+  6. Structured Navigation Schema (JSON-LD):
+     - `index.html` includes Schema.org `SiteNavigationElement` entries with explicit descriptions for
+       Books, Questions, Programming Solutions, and About Us to guide Google's sitelinks generation.
 
 ================================================================================
 13. CLIENT DIAGNOSTIC ERROR LOGGING PIPELINE (ERRORLOGGERSERVICE)
