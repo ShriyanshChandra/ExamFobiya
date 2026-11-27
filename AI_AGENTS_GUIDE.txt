@@ -17,7 +17,7 @@ TABLE OF CONTENTS
 7.  Pages Directory & Comprehensive Workflow Specifications
 8.  Firestore Database Schema & Security Rules Specification
 9.  Complete Backend API Endpoints & Request/Response Contracts
-10. AI Models, Prompt Pipelines & Response Parsers (Google Gemini 3.7)
+10. AI Models, Prompt Pipelines & Response Parsers (Google Gemini Multi-Model Fallback)
 11. Transactional Email Engine & HTML Templates (Brevo REST API v3)
 12. Search Engine Indexation Pipeline (IndexNow)
 13. Client Diagnostic Error Logging Pipeline (ErrorLoggerService)
@@ -72,7 +72,9 @@ ExamFobiya/
 ├── backend/
 │   ├── routes/
 │   │   └── ai.js                                : Express route handlers for Gemini AI features (question parsing, similarity check)
-│   ├── .env                                     : Backend environment variables (PORT, HOST, EMAIL_PASS, SENDER_EMAIL, GEMINI_API_KEY, FIREBASE_SERVICE_ACCOUNT, APP_URL, INDEXNOW_KEY)
+│   ├── utils/
+│   │   └── geminiClient.js                      : Shared Gemini API client with ordered model fallback chain on 503/429/404 errors
+│   ├── .env                                     : Backend environment variables (PORT, HOST, EMAIL_PASS, SENDER_EMAIL, GEMINI_API_KEY, GEMINI_MODEL, FIREBASE_SERVICE_ACCOUNT, APP_URL, INDEXNOW_KEY)
 │   ├── package.json                             : Backend dependencies (express, firebase-admin, @google/generative-ai, cors, dotenv)
 │   ├── server.js                                : Main Express server, API endpoints, crons, Brevo email dispatcher, keepalive
 │   └── serviceAccountKey.json                   : Local development Firebase Admin service account key fallback
@@ -912,17 +914,17 @@ Base URL Resolution: src/utils/api.js (DEV: http://127.0.0.1:5000, PROD: VITE_AP
     - Logic: Prevents self-deletion. Deletes document from /users/{userId} and calls getAuth().deleteUser(userId).
     - Responses: 200: { "message": "User account deleted successfully" } | 400 | 500
 
-15. POST /api/ai/parse-questions
-    - Auth: Public
+15. POST /api/ai/parse-questions [Requires verifyAdminToken]
+    - Auth: Admin
     - Request Body: { "content": string }
-    - Model: gemini-3.7-flash
-    - Responses: 200: { "questions": Array<{ "question": string, "answer": string }>, "count": number }
+    - Model: generateContentWithFallback (gemini-2.5-flash -> gemini-2.5-flash-lite -> gemini-3.8-flash -> gemini-3-flash-preview -> gemini-3.7-flash)
+    - Responses: 200: { "questions": Array<{ "question": string, "answer": string }>, "count": number } | 503 | 500
 
 16. POST /api/ai/check-similar-programming-solutions [Requires verifyAdminToken]
     - Auth: Admin
     - Request Body: { "solution": { "title": string, "language": string }, "candidates": Array<{ "id": string, "title": string, "language": string }> }
-    - Model: gemini-3.7-flash
-    - Responses: 200: { "matches": Array<{ "id": string, "score": number, "reason": string }>, "source": "ai" }
+    - Model: generateContentWithFallback (gemini-2.5-flash -> gemini-2.5-flash-lite -> gemini-3.8-flash -> gemini-3-flash-preview -> gemini-3.7-flash)
+    - Responses: 200: { "matches": Array<{ "id": string, "score": number, "reason": string }>, "source": "ai" } | 503 | 500
 
 17. POST /api/indexnow/notify
     - Auth: Public / Admin
@@ -935,10 +937,14 @@ Base URL Resolution: src/utils/api.js (DEV: http://127.0.0.1:5000, PROD: VITE_AP
     - Responses: 200: "Backend is running!"
 
 ================================================================================
-10. AI MODELS, PROMPT PIPELINES & RESPONSE PARSERS (GOOGLE GEMINI 3.7)
+10. AI MODELS, PROMPT PIPELINES & RESPONSE PARSERS (GOOGLE GEMINI MULTI-MODEL FALLBACK)
 ================================================================================
+0. Shared Client & Fallback Engine (backend/utils/geminiClient.js):
+   - Ordered Model Chain: process.env.GEMINI_MODEL (if set), followed by gemini-2.5-flash -> gemini-2.5-flash-lite -> gemini-3.8-flash -> gemini-3-flash-preview -> gemini-3.7-flash.
+   - Automatically rotates to the next healthy Flash model on 503 Service Unavailable, 429 rate-limit, 5xx, or 404 model errors; fails fast on 400/401/403 API key or request errors.
+
 1. Question Parsing Pipeline (backend/routes/ai.js):
-   - Model: "gemini-3.7-flash"
+   - Model: generateContentWithFallback (shared fallback chain starting at gemini-2.5-flash)
    - Prompt Structure:
      "You are an expert academic paper processor. Parse the provided raw text or document content into structured Questions and Answers.
       Rules:
@@ -951,7 +957,7 @@ Base URL Resolution: src/utils/api.js (DEV: http://127.0.0.1:5000, PROD: VITE_AP
    - Sanitization: Strips ```json and ``` markdown fences before executing JSON.parse().
 
 2. Duplicate Solution Detection Pipeline (backend/routes/ai.js):
-   - Model: "gemini-3.7-flash"
+   - Model: generateContentWithFallback (shared fallback chain starting at gemini-2.5-flash)
    - Prompt Structure:
      "You are an expert algorithm similarity evaluator. Compare the following programming question against candidate existing solutions in the same language.
       Evaluate if they solve the exact same algorithmic task, ignoring syntax variations.
@@ -961,7 +967,7 @@ Base URL Resolution: src/utils/api.js (DEV: http://127.0.0.1:5000, PROD: VITE_AP
    - Sanitization: Validates candidate IDs and filters out any hallucinated identifiers.
 
 3. Automated API Keep-Alive Heartbeat (backend/server.js):
-   - Model: "gemini-3.7-flash"
+   - Model: generateContentWithFallback (shared fallback chain starting at gemini-2.5-flash)
    - Frequency: Checked on startup and every 24 hours. Pings only execute if 25 days have elapsed.
    - Purpose: Sends lightweight generation requests to prevent Google AI Studio API key inactivity deactivation.
 
@@ -1193,7 +1199,7 @@ Phase 7: App.jsx Root Assembly & Routing
 Phase 8: Express Backend API Server
 1. Create backend/server.js initializing Firebase Admin SDK, CORS (with private RFC-1918 LAN and localhost origin support), and Express routes.
 2. Implement Brevo REST API v3 HTTPS email dispatcher for OTP, Reset, Welcome, and Role Change emails (zero emojis).
-3. Implement backend/routes/ai.js with Google Gemini 3.7 Question Parsing and Semantic Duplicate Detection.
+3. Implement backend/routes/ai.js and backend/utils/geminiClient.js with Google Gemini multi-model fallback for Question Parsing and Semantic Duplicate Detection.
 4. Implement keepalive health check crons and IndexNow proxy endpoints.
 
 Phase 9: Verification & Validation

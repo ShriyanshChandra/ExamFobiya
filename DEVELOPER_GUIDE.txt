@@ -21,7 +21,7 @@ TABLE OF CONTENTS
 12. Complete API Endpoints Reference Specification (18 Endpoints)
 13. Third-Party Services, Cloud Platforms & Integrations
 14. Complete Environment Variables & API Key Directory
-15. AI Integrations & Model Pipelines (Google Gemini 3.7)
+15. AI Integrations & Model Pipelines (Google Gemini Multi-Model Fallback)
 16. Transactional Email Infrastructure (Brevo API v3)
 17. Search Engine Indexing Pipeline (IndexNow)
 18. Diagnostic Error Logging & Health Monitoring System
@@ -95,7 +95,9 @@ ExamFobiya/
 ├── backend/
 │   ├── routes/
 │   │   └── ai.js                                : Express route handlers for Gemini AI features (question parsing, similarity check)
-│   ├── .env                                     : Backend environment variables (PORT, HOST, EMAIL_PASS, SENDER_EMAIL, GEMINI_API_KEY, FIREBASE_SERVICE_ACCOUNT, APP_URL, INDEXNOW_KEY)
+│   ├── utils/
+│   │   └── geminiClient.js                      : Shared Gemini API client with ordered model fallback chain on 503/429/404 errors
+│   ├── .env                                     : Backend environment variables (PORT, HOST, EMAIL_PASS, SENDER_EMAIL, GEMINI_API_KEY, GEMINI_MODEL, FIREBASE_SERVICE_ACCOUNT, APP_URL, INDEXNOW_KEY)
 │   ├── package.json                             : Backend dependencies (express, firebase-admin, @google/generative-ai, cors, dotenv)
 │   ├── server.js                                : Main Express server, API endpoints, crons, Brevo email dispatcher, keepalive
 │   └── serviceAccountKey.json                   : Local development Firebase Admin service account key fallback
@@ -571,6 +573,7 @@ B. Complete Route Matrix:
 A. Core Modules:
    backend/
    ├── routes/ai.js           : Gemini AI prompt handlers and duplicate similarity engine
+   ├── utils/geminiClient.js  : Shared Gemini client with ordered fallback across backup Flash models
    ├── server.js              : Main Express server, API endpoints, crons, Brevo email dispatcher, keepalive
    ├── serviceAccountKey.json : Local Firebase Admin service account key fallback
    ├── package.json           : Backend dependencies and scripts
@@ -784,8 +787,8 @@ POST   | /api/admin/keepalive-ping                  | Admin       | Manually tri
 POST   | /api/admin/maintenance-mode                | Admin       | Enables or disables global site maintenance mode
 GET    | /api/maintenance-mode                      | Public      | Returns current maintenance mode boolean state
 POST   | /api/admin/delete-user                     | Admin       | Deletes user account from Firestore and Auth
-POST   | /api/ai/parse-questions                    | Public      | AI document to Q&A JSON parser (Gemini 3.7)
-POST   | /api/ai/check-similar-programming-solutions| Admin       | Semantic duplicate solution detector (Gemini 3.7)
+POST   | /api/ai/parse-questions                    | Admin       | AI document to Q&A JSON parser (Gemini fallback chain)
+POST   | /api/ai/check-similar-programming-solutions| Admin       | Semantic duplicate solution detector (Gemini fallback chain)
 POST   | /api/indexnow/notify                       | Public/Admin| Submits URL list to IndexNow search protocol
 GET    | /                                          | Public      | Health check returning server status string
 
@@ -852,21 +855,26 @@ B. Backend Variables (backend/.env in backend directory):
    - EMAIL_PASS: Brevo API v3 key (starting with xkeysib-...).
    - SENDER_EMAIL: Verified sender email (examfobiya@gmail.com).
    - GEMINI_API_KEY: Google Gemini API key (starting with AIzaSy...).
+   - GEMINI_MODEL: Optional primary Gemini model override prepended ahead of the default fallback chain (gemini-2.5-flash, gemini-2.5-flash-lite, gemini-3.8-flash, gemini-3-flash-preview, gemini-3.7-flash).
    - FIREBASE_SERVICE_ACCOUNT: Stringified JSON of Firebase Admin credentials.
    - INDEXNOW_KEY: Verification key (c3b77bf259f243af99818667d9215013).
    - APP_URL: Public client URL (https://www.examfobiya.com).
 
 ================================================================================
-15. AI INTEGRATIONS & MODEL PIPELINES (GOOGLE GEMINI 3.7)
+15. AI INTEGRATIONS & MODEL PIPELINES (GOOGLE GEMINI MULTI-MODEL FALLBACK)
 ================================================================================
+Shared Resilience Layer (backend/utils/geminiClient.js):
+   - Default Fallback Chain: gemini-2.5-flash -> gemini-2.5-flash-lite -> gemini-3.8-flash -> gemini-3-flash-preview -> gemini-3.7-flash (with optional process.env.GEMINI_MODEL prepended).
+   - Transient Failure Handling: Automatically falls over cleanly on 503 Service Unavailable / high demand, 429 rate-limit, 5xx, or 404 model unavailability while failing fast on 400/401/403 auth/request errors. Surfaces HTTP 503 with a clear retry message if all candidate models are saturated.
+
 1. Question Parsing Pipeline (POST /api/ai/parse-questions):
-   - Model Assigned: gemini-3.7-flash
+   - Model Assigned: generateContentWithFallback (default chain starting at gemini-2.5-flash)
    - Prompt Purpose: Ingests unstructured academic text or OCR output, detects question-answer
      boundaries, strips 'Q:'/'A:' prefixes, preserves all HTML formatting (<ul>, <ol>, <li>,
      <strong>, <em>, <p>, <br>), and returns a strict JSON array of question objects.
 
 2. Duplicate Solution Detection Pipeline (POST /api/ai/check-similar-programming-solutions):
-   - Model Assigned: gemini-3.7-flash
+   - Model Assigned: generateContentWithFallback (default chain starting at gemini-2.5-flash)
    - Access Control: Restricted to Admin via verifyAdminToken.
    - Prompt Purpose: Compares a new programming question against existing solutions in the
      same language. Matches based on underlying algorithmic tasks (score >= 0.72) rather than
@@ -874,7 +882,7 @@ B. Backend Variables (backend/.env in backend directory):
 
 3. Automated API Keep-Alive Heartbeat:
    - Handler: backend/server.js (sendGeminiKeepAlivePing)
-   - Model Assigned: gemini-3.7-flash
+   - Model Assigned: generateContentWithFallback (default chain starting at gemini-2.5-flash)
    - Purpose: Sends lightweight generation requests every 25 days to prevent Google AI Studio
      API keys from going stale due to inactivity.
 
