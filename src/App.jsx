@@ -72,6 +72,7 @@ const Settings = lazyWithRetry(() => import("./pages/Settings"));
 const ProgrammingSolutions = lazyWithRetry(() => import("./pages/ProgrammingSolutions"));
 const AddProgrammingSolution = lazyWithRetry(() => import("./pages/AddProgrammingSolution"));
 const ResetPassword = lazyWithRetry(() => import("./pages/ResetPassword"));
+const Wellness = lazyWithRetry(() => import("./pages/Wellness"));
 
 // Lightweight CSS-only fallback (avoids importing DotLottie in the main bundle)
 const SuspenseFallback = () => (
@@ -124,6 +125,7 @@ function MainContent({ searchQuery }) {
             <Route path="/privacy" element={<PrivacyPolicy />} />
             <Route path="/maintenance" element={<Maintenance />} />
             <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/wellness" element={<Wellness />} />
           </Routes>
         </Suspense>
       </ErrorBoundary>
