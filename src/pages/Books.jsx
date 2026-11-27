@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useCallback } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useBooks } from "../context/BookContext";
 import { useAuth } from "../context/AuthContext";
@@ -75,14 +75,14 @@ function Books() {
     });
   }, [books, searchTerm, selectedCategory, selectedSemester, sortBy, hasSolutionsOnly]);
 
-  const handleRemoveClick = (book) => {
+  const handleRemoveClick = useCallback((book) => {
     setBookToRemove(book);
     setIsRemoveModalOpen(true);
-  };
+  }, []);
 
-  const handleCloseModal = () => {
+  const handleCloseModal = useCallback(() => {
     setIsRemoveModalOpen(false);
-  };
+  }, []);
 
   const handleConfirmRemove = ({ bookId, sectionsToRemove, removeFromAll }) => {
     if (removeFromAll) {
@@ -222,8 +222,7 @@ function Books() {
                 book={book}
                 index={index}
                 canEdit={canAddBook}
-                onRemove={(selectedBook) => handleRemoveClick(selectedBook)}
-                onEdit={() => { }}
+                onRemove={handleRemoveClick}
               />
             ))}
           </div>

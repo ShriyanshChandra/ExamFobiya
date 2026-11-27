@@ -1,4 +1,4 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
+import React, { createContext, useState, useContext, useEffect, useCallback, useMemo } from 'react';
 import { db } from '../firebase';
 import { collection, onSnapshot, addDoc, deleteDoc, doc, updateDoc } from 'firebase/firestore';
 import { notifyIndexNow } from '../services/IndexNowService';
@@ -26,7 +26,7 @@ export const BookProvider = ({ children }) => {
         return () => unsubscribe();
     }, []);
 
-    const addBook = async (newBook) => {
+    const addBook = useCallback(async (newBook) => {
         try {
             await addDoc(collection(db, 'books'), newBook);
             notifyIndexNow(['/books']);
@@ -34,18 +34,18 @@ export const BookProvider = ({ children }) => {
             console.error("Error adding book:", error);
             throw error;
         }
-    };
+    }, []);
 
-    const removeBook = async (id) => {
+    const removeBook = useCallback(async (id) => {
         try {
             await deleteDoc(doc(db, 'books', id));
             notifyIndexNow(['/books']);
         } catch (error) {
             console.error("Error deleting book:", error);
         }
-    };
+    }, []);
 
-    const updateBook = async (id, updates) => {
+    const updateBook = useCallback(async (id, updates) => {
         try {
             await updateDoc(doc(db, 'books', id), updates);
             notifyIndexNow(['/books']);
@@ -53,9 +53,9 @@ export const BookProvider = ({ children }) => {
             console.error("Error updating book:", error);
             throw error;
         }
-    };
+    }, []);
 
-    const addProgrammingSolution = async (bookId, solution) => {
+    const addProgrammingSolution = useCallback(async (bookId, solution) => {
         try {
             const book = books.find(b => b.id === bookId);
 
@@ -78,9 +78,9 @@ export const BookProvider = ({ children }) => {
             console.error("Error adding programming solution:", error);
             throw error;
         }
-    };
+    }, [books]);
 
-    const updateProgrammingSolution = async (bookId, solutionId, updates) => {
+    const updateProgrammingSolution = useCallback(async (bookId, solutionId, updates) => {
         try {
             const book = books.find(b => b.id === bookId);
             const existing = book?.programmingSolutions || [];
@@ -91,9 +91,9 @@ export const BookProvider = ({ children }) => {
             console.error("Error updating programming solution:", error);
             throw error;
         }
-    };
+    }, [books]);
 
-    const deleteProgrammingSolution = async (bookId, solutionId) => {
+    const deleteProgrammingSolution = useCallback(async (bookId, solutionId) => {
         try {
             const book = books.find(b => b.id === bookId);
             const existing = book?.programmingSolutions || [];
@@ -107,51 +107,53 @@ export const BookProvider = ({ children }) => {
             console.error("Error deleting programming solution:", error);
             throw error;
         }
-    };
+    }, [books]);
 
-    const getBooksBySection = (sectionName) => {
+    const getBooksBySection = useCallback((sectionName) => {
         if (!sectionName) return books;
         
+        const altName1 = sectionName.replace('Books', 'Spotlight');
+        const altName2 = sectionName.replace('Spotlight', 'Books');
+
         const filtered = books.filter(book => {
             if (!book.sections) return false;
-            const altName1 = sectionName.replace('Books', 'Spotlight');
-            const altName2 = sectionName.replace('Spotlight', 'Books');
             return book.sections.includes(sectionName) || 
                    book.sections.includes(altName1) || 
                    book.sections.includes(altName2);
         });
 
-        // Sort books by their explicit order in sectionOrders
-        return filtered.sort((a, b) => {
-            // Find which version of the section name is stored in sectionOrders
-            const getOrder = (book) => {
-                if (!book.sectionOrders) return Infinity;
-                const altName1 = sectionName.replace('Books', 'Spotlight');
-                const altName2 = sectionName.replace('Spotlight', 'Books');
-                
-                let order = book.sectionOrders[sectionName];
-                if (order === undefined) order = book.sectionOrders[altName1];
-                if (order === undefined) order = book.sectionOrders[altName2];
-                
-                // If it's 'Temp' or not set, push to the end
-                if (order === 'Temp' || order === undefined || order === null) return Infinity;
-                return Number(order);
-            };
+        const getOrder = (book) => {
+            if (!book.sectionOrders) return Infinity;
+            let order = book.sectionOrders[sectionName];
+            if (order === undefined) order = book.sectionOrders[altName1];
+            if (order === undefined) order = book.sectionOrders[altName2];
+            if (order === 'Temp' || order === undefined || order === null) return Infinity;
+            return Number(order);
+        };
 
-            const orderA = getOrder(a);
-            const orderB = getOrder(b);
+        return filtered.sort((a, b) => getOrder(a) - getOrder(b));
+    }, [books]);
 
-            return orderA - orderB;
-        });
-    };
-
-    const getBooksByCategory = (category) => {
+    const getBooksByCategory = useCallback((category) => {
         if (!category) return [];
         return books.filter(book => book.category === category);
-    };
+    }, [books]);
+
+    const value = useMemo(() => ({
+        books,
+        addBook,
+        removeBook,
+        updateBook,
+        addProgrammingSolution,
+        updateProgrammingSolution,
+        deleteProgrammingSolution,
+        getBooksBySection,
+        getBooksByCategory,
+        loading
+    }), [books, addBook, removeBook, updateBook, addProgrammingSolution, updateProgrammingSolution, deleteProgrammingSolution, getBooksBySection, getBooksByCategory, loading]);
 
     return (
-        <BookContext.Provider value={{ books, addBook, removeBook, updateBook, addProgrammingSolution, updateProgrammingSolution, deleteProgrammingSolution, getBooksBySection, getBooksByCategory, loading }}>
+        <BookContext.Provider value={value}>
             {children}
         </BookContext.Provider>
     );

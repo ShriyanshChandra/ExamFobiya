@@ -6,6 +6,7 @@ import { fetchMaintenanceMode, setMaintenanceMode } from '../services/SystemSett
 import { exportToCSV } from '../utils/csvExporter';
 import Loader from '../components/Loader';
 import ConfirmationModal from '../components/ConfirmationModal';
+import CodeXmlIcon from '../components/CodeXmlIcon';
 import useSEO from '../utils/useSEO';
 import './AdminDashboard.css';
 
@@ -532,11 +533,7 @@ const AdminDashboard = () => {
             value: stats.totalProgrammingSolutions,
             accentClass: 'accent-secondary',
             iconClass: 'icon-secondary',
-            icon: (
-                <span className="material-symbols-outlined">
-                    code_xml
-                </span>
-            )
+            icon: <CodeXmlIcon size="1.5rem" />
         }
     ]), [stats, users]);
 

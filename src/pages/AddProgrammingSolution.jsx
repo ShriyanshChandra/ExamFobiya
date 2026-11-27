@@ -7,7 +7,7 @@ import { getApiUrl } from '../utils/api';
 import ConfirmationModal from '../components/ConfirmationModal';
 import Loader from '../components/Loader';
 import useSEO from '../utils/useSEO';
-import { DescriptionWithMath } from './ProgrammingSolutions';
+import DescriptionWithMath from '../components/DescriptionWithMath';
 import './ProgrammingSolutions.css';
 
 const COURSES = ['BCA', 'DCA', 'PGDCA'];

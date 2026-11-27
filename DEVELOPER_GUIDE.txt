@@ -63,9 +63,9 @@ The application is structured into two primary tiers:
 
 [Client Tier (SPA)]
   React 19.2.8 + Vite 8.1.5 Single-Page Application (SPA)
-  Context Providers: HelmetProvider (react-helmet-async), ThemeContext, AuthContext, BookContext, QuestionContext
+  Context Providers: ThemeContext, AuthContext, BookContext, QuestionContext (lazy on-demand subscriptions)
   Error Handlers: GlobalErrorMonitor, ErrorBoundary, ErrorLoggerService
-  Router: React Router DOM v7.18.1 (with lazyWithRetry chunk healing)
+  Router: React Router DOM v7.18.1 (with lazyWithRetry chunk healing & Rolldown vendor splitting)
   Styling: CSS custom properties (variables) with 7 comprehensive theme profiles
   Hosting: Vercel / Firebase Hosting
 
@@ -108,15 +108,17 @@ ExamFobiya/
 │   ├── assets/                                  : Static SVGs, illustrations, and PDF icon placeholders
 │   ├── components/
 │   │   ├── BackToTop.jsx                        : Floating back-to-top scroll button with scroll listener
-│   │   ├── BookCard.jsx                         : Reusable card for book catalog display with badges, syllabus, questions, solution link, and marquee support
-│   │   ├── BookCategorySection.jsx              : Horizontal category shelf with continuous alternating auto-scrolling marquee
-│   │   ├── BookDetailsModal.jsx                 : Detailed book view modal with cover, title, syllabus topics, and page numbers
+│   │   ├── BookCard.jsx                         : Memoized book catalog card with CSS reveal, CodeXmlIcon, optimized Drive WebP covers, and lazy BookDetailsModal
+│   │   ├── BookCategorySection.jsx              : Horizontal category shelf honoring limit prop with continuous alternating auto-scrolling marquee
+│   │   ├── BookDetailsModal.jsx                 : Lazy-loaded detailed book modal with optimized cover, syllabus topics, and page numbers
+│   │   ├── CodeXmlIcon.jsx                      : Shared inline SVG code icon reused by BookCard and AdminDashboard
 │   │   ├── ConfirmationModal.jsx                : Generic confirmation dialog with approve, danger, and yellow variants
+│   │   ├── DescriptionWithMath.jsx              : Shared solution description formatter with on-demand dynamic KaTeX loading
 │   │   ├── ErrorBoundary.jsx                    : Class component catching React tree render crashes
 │   │   ├── Footer.jsx                           : App footer with legal links, social icons, and copyright
 │   │   ├── GlobalErrorMonitor.jsx               : Intercepts unhandledrejection and window.onerror events
-│   │   ├── Loader.jsx                           : Visual loading spinner with inline and full-screen variants
-│   │   ├── MarqueeShelf.jsx                     : Continuous dual-track marquee container supporting left-to-right and right-to-left
+│   │   ├── Loader.jsx                           : Lazy-loaded DotLottieReact book loader with instant CSS/SVG Suspense fallback
+│   │   ├── MarqueeShelf.jsx                     : Continuous dual-track marquee container with ResizeObserver and IntersectionObserver throttling
 │   │   ├── Navbar.jsx                           : Responsive navigation bar, search bar, theme selector dropdown (7 themes), mobile drawer
 │   │   ├── NetworkStatusNotification.jsx        : 5-second auto-dismissing oval slow/unstable connection alert
 │   │   ├── NetworkStatusNotification.css        : Oval pill styling, glassmorphism, and 5-second countdown progress animation
@@ -126,9 +128,9 @@ ExamFobiya/
 │   │   ├── SpotlightSection.jsx                 : Unified course spotlight showcase with capsule pill tabs and auto-scrolling marquee
 │   │   └── TopBar.jsx                           : Top header bar with social links, scroll-direction show/hide, user dropdown
 │   ├── context/
-│   │   ├── AuthContext.jsx                      : Firebase Auth listener, role caching, login/register/logout, Google sign-in
-│   │   ├── BookContext.jsx                      : Firestore books sync, section sorting, solution binding, IndexNow triggers
-│   │   ├── QuestionContext.jsx                  : Firestore questions, PDFs, courses, subjects sync, CRUD operations
+│   │   ├── AuthContext.jsx                      : Firebase Auth listener, memoized auth methods, login/register/logout, Google sign-in
+│   │   ├── BookContext.jsx                      : Firestore books sync (with persistent local cache), section sorting, solution binding, IndexNow triggers
+│   │   ├── QuestionContext.jsx                  : Lazy on-demand Firestore questionPdfs, questions, and universities sync + CRUD operations
 │   │   └── ThemeContext.jsx                     : Multi-theme provider (7 themes) with localStorage sync and body classes
 │   ├── pages/
 │   │   ├── About_us.jsx                         : Mission, vision, core values, leadership, engineering credits
@@ -163,17 +165,18 @@ ExamFobiya/
 │   │   ├── SystemSettingsService.js             : Maintenance mode fetcher, setter, and subscriber
 │   │   └── UserService.js                       : User catalog fetcher, table sorting, role updater, password reset & welcome emails
 │   ├── utils/
-│   │   ├── api.js                               : Dynamic backend URL resolver (DEV: 127.0.0.1:5000, PROD: VITE_API_URL)
+│   │   ├── api.js                               : Dynamic backend URL resolver (DEV: 127.0.0.1:5000, PROD: VITE_API_URL) and warmBackend helper
 │   │   ├── csvExporter.js                       : Client-side CSV generator for exportable data
-│   │   ├── documentUtils.js                     : PDF baseline extraction (pdfjs-dist) & DOCX conversion (mammoth)
+│   │   ├── documentUtils.js                     : Lazy-loaded PDF baseline extraction (pdfjs-dist) & DOCX conversion (mammoth)
+│   │   ├── imageUtils.js                        : Google Drive / Googleusercontent WebP cover URL optimizer (direct lh3 endpoint)
 │   │   ├── useNetworkQuality.js                 : Bandwidth throughput probe monitoring speed in Mbps with head-start preload
 │   │   ├── usePWAInstall.js                     : Hook capturing beforeinstallprompt event
 │   │   └── useSEO.js                            : Dynamic document title, keywords, robots directives, OpenGraph manager
 │   ├── App.css                                  : Global app layout styles and animations
 │   ├── App.jsx                                  : Main router, chunk-healing lazy loader, MaintenanceGuard
-│   ├── firebase.js                              : Firebase Client SDK initialization
-│   ├── index.css                                : Reset stylesheet and typography
-│   ├── index.jsx                                : React DOM mount root with HelmetProvider
+│   ├── firebase.js                              : Firebase Client SDK initialization (Auth + Firestore with persistentLocalCache)
+│   ├── index.css                                : Reset stylesheet and self-hosted Henny Penny @font-face
+│   ├── index.jsx                                : React DOM mount root, idle-deferred warmBackend, production SW registration
 │   └── themes.css                               : Theme token dictionary (7 themes: light, dark, vintage, ocean, midnight, nord, sunset)
 ├── check.py                                     : Python script to verify case-sensitive import paths
 ├── firebase.json                                : Firebase Hosting configuration & Firestore rules mapping
@@ -250,6 +253,34 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vendor-react',
+              test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/,
+              priority: 30,
+            },
+            {
+              name: 'firebase-auth',
+              test: /node_modules[\\/](@firebase[\\/]auth|firebase[\\/]auth)[\\/]/,
+              priority: 25,
+            },
+            {
+              name: 'firebase-firestore',
+              test: /node_modules[\\/](@firebase[\\/]firestore|firebase[\\/]firestore)[\\/]/,
+              priority: 25,
+            },
+            {
+              name: 'firebase-core',
+              test: /node_modules[\\/](@firebase|firebase)[\\/]/,
+              priority: 20,
+            },
+          ],
+        },
+      },
+    },
   },
 });
 
@@ -333,13 +364,15 @@ B. Complete Route Matrix:
      * getBooksByCategory(category) -> Array<BookObject>
 
 3. QuestionContext (src/context/QuestionContext.jsx):
-   - Hook: useQuestions()
+   - Hook: useQuestions({ subscribePdfs = false } = {})
    - State:
-     * questions: Array<QuestionObject> (CollectionGroup 'questions')
-     * questionPdfs: Array<PdfObject> (CollectionGroup 'questionPdfs')
-     * universities: Array<UniversityObject> (Collection 'universities')
+     * questions: Array<QuestionObject> (Lazy on-demand CollectionGroup 'questions' via ensureQuestionsLoaded())
+     * questionPdfs: Array<PdfObject> (Lazy on-demand CollectionGroup 'questionPdfs' activated when subscribePdfs: true or ensureQuestionPdfsLoaded())
+     * universities: Array<UniversityObject> (Lazy on-demand Collection 'universities' via ensureUniversitiesLoaded())
      * loading: boolean
+     * pdfsLoaded: boolean
    - Methods:
+     * ensureQuestionPdfsLoaded() / ensureQuestionsLoaded() / ensureUniversitiesLoaded() -> void
      * addQuestion(newQuestion) -> Promise<void> (Target: /courses/{course}/subjects/{subject}/questions)
      * updateQuestion(id, updates, parentPath) -> Promise<void>
      * deleteQuestion(id, parentPath) -> Promise<void>
@@ -400,13 +433,13 @@ B. Complete Route Matrix:
 
 8. Loader:
    - File: src/components/Loader.jsx
-   - Props: { text, size, fullScreen }
-   - Behavior: Spinner animation utilizing theme primary color with optional overlay backdrop.
+   - Props: { text, size, fullScreen, caption }
+   - Behavior: Lazy-loads DotLottieReact outside the main bundle while rendering an immediate CSS/SVG Suspense and error fallback.
 
 9. MarqueeShelf:
    - File: src/components/MarqueeShelf.jsx
-   - Props: { children, direction, speed }
-   - Behavior: Clones children across dual tracks for seamless, uninterrupted infinite CSS translate scrolling; pauses instantly on user hover.
+   - Props: { books, direction, ariaLabel, className }
+   - Behavior: Renders dual-track marquee shelf with ResizeObserver width caching, IntersectionObserver/visibilitychange offscreen pausing, and hover/touch/drag pause.
 
 10. Navbar:
     - File: src/components/Navbar.jsx
@@ -888,9 +921,10 @@ B. Search Engine Snippet & Title Protection (Crawler Safeguards):
   3. Non-Heading Empty State Typography:
      - Empty states use styled non-heading elements (`<p className="books-empty-title">` / `<p className="solution-empty-title">`)
        rather than `<h1>` or `<h2>` headings, preventing Google's title generation algorithms from overriding page titles.
-  4. Firestore Crawler Resiliency:
+  4. Firestore Crawler Resiliency & Persistent Local Cache:
      - Client Firestore (`src/firebase.js`) is configured with `experimentalAutoDetectLongPolling: true`
-       to ensure automatic, seamless failover from WebSockets to HTTP long-polling in crawler sandboxes.
+       and `persistentLocalCache` (`persistentMultipleTabManager()`, with `memoryLocalCache()` fallback)
+       so crawlers seamlessly fail over to HTTP long-polling and repeat user loads read instantaneously from IndexedDB.
   5. Static Pre-rendered Route HTML Shells (Build Pipeline):
      - `scripts/generate-seo-pages.js` runs automatically on `npm run build`.
      - Generates route-specific static HTML files in `dist/` (`/books/index.html`, `/programming-solutions/index.html`,
@@ -942,9 +976,8 @@ C. API Keys Keep-Alive Monitor:
 - State Storage: Firestore document /stats/system_settings (field: maintenanceMode).
 - Service: src/services/SystemSettingsService.js.
 - Enforcement Mechanism:
-  - MaintenanceGuard (src/App.jsx) wraps the entire route tree.
-  - Maintains real-time subscription via onSnapshot to /stats/system_settings.
-  - Supplemental 8-second polling backup ensures recovery if WebSocket drops.
+  - MaintenanceGuard (src/App.jsx) initializes from cached state (getCachedMaintenanceMode) and maintains a real-time subscription via onSnapshot to /stats/system_settings.
+  - Fallback polling runs every 30 seconds only if the Firestore listener encounters an error.
   - Behavior when Maintenance Mode is ON:
     - Standard users navigating to any protected or public route are redirected to /maintenance.
     - Login (/login) and Admin (/admin) routes remain accessible.
@@ -955,7 +988,7 @@ C. API Keys Keep-Alive Monitor:
 ================================================================================
 20. DOCUMENT PARSING ENGINE (PDF & DOCX PROCESSING)
 ================================================================================
-- Location: src/utils/documentUtils.js.
+- Location: src/utils/documentUtils.js (dynamically imports pdfjs-dist and mammoth on demand when parsing uploaded files).
 - PDF Text & Hierarchy Extraction (pdfjs-dist):
   - Uses CDN worker: //unpkg.com/pdfjs-dist@{version}/build/pdf.worker.min.mjs.
   - Smart Baseline Indentation Algorithm:

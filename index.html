@@ -3,67 +3,22 @@
   <head>
     <meta charset="utf-8" />
     <link rel="preconnect" href="https://firestore.googleapis.com">
-    <link rel="preconnect" href="https://examfobiya-ae233.firebaseapp.com">
-    <link rel="preconnect" href="https://apis.google.com">
+    <link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
+    <link rel="dns-prefetch" href="https://examfobiya-ae233.firebaseapp.com">
+    <link rel="dns-prefetch" href="https://apis.google.com">
+    <link rel="dns-prefetch" href="https://lottie.host">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=code_xml" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=code_xml" media="print" onload="this.media='all'" />
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=code_xml" /></noscript>
-    <link rel="icon" type="image/svg+xml" href="https://www.examfobiya.com/logo.svg" />
-    <link rel="icon" type="image/png" sizes="512x512" href="https://www.examfobiya.com/logo512.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="https://www.examfobiya.com/logo192.png" />
-    <link rel="icon" type="image/png" sizes="48x48" href="https://www.examfobiya.com/favicon-48x48.png" />
-    <link rel="shortcut icon" href="https://www.examfobiya.com/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="https://www.examfobiya.com/logo192.png" />
-    <!-- Early Network Bandwidth Preload Detector -->
-    <script>
-      (function() {
-        try {
-          var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-          var isSlow = false;
-          var bw = null;
-          if (conn && typeof conn.downlink === 'number') {
-            bw = conn.downlink;
-            // Only flag as slow if bandwidth is genuinely under 0.6 Mbps
-            if (bw > 0 && bw < 0.6) {
-              isSlow = true;
-            }
-          }
-          window.__INITIAL_NETWORK_STATE__ = {
-            isSlow: isSlow,
-            bandwidthMbps: bw,
-            isOnline: navigator.onLine !== false
-          };
-          // Start early latency/bandwidth probe in background
-          if (navigator.onLine) {
-            var t0 = performance.now();
-            fetch('/vite.svg?_early=' + Date.now(), { method: 'GET', cache: 'no-store' })
-              .then(function(res) {
-                var dur = performance.now() - t0;
-                // If response takes over 2000ms, flag as slow
-                if (dur > 2000 || !res.ok) {
-                  window.__INITIAL_NETWORK_STATE__ = {
-                    isSlow: true,
-                    bandwidthMbps: 0.2,
-                    isOnline: true
-                  };
-                } else {
-                  window.__INITIAL_NETWORK_STATE__ = {
-                    isSlow: false,
-                    bandwidthMbps: (bw && bw > 0) ? bw : 5.0,
-                    isOnline: true
-                  };
-                }
-              })
-              .catch(function() {});
-          }
-        } catch (e) {}
-      })();
-    </script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" /></noscript>
+
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/logo512.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/logo192.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/logo192.png" />
     
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#182848" />

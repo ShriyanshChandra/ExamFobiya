@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useCallback } from "react";
 import { Link } from "react-router-dom";
 import useSEO from "../utils/useSEO";
 import "./Home.css";
@@ -14,20 +14,19 @@ const Home = () => {
   });
 
   const fallingBooksData = useMemo(() => {
-    const totalBooks = 24;
+    const totalBooks = 12;
     return Array.from({ length: totalBooks }, (_, i) => {
-      // Distribute evenly across width buckets (2% to 97%) with random jitter
-      const baseSegment = (i / (totalBooks - 1)) * 95; // 0% to 95%
-      const jitter = (Math.random() * 5 - 2.5); // +/- 2.5% random offset
-      const left = Math.max(1, Math.min(97, baseSegment + jitter));
+      // Distribute evenly across width buckets (2% to 97%) with deterministic slight jitter
+      const baseSegment = (i / (totalBooks - 1)) * 94;
+      const jitter = (Math.random() * 4 - 2);
+      const left = Math.max(2, Math.min(96, baseSegment + jitter));
       
-      const size = 18 + Math.random() * 47; // Random size (18px - 65px)
-      const duration = 8 + Math.random() * 15; // Random fall duration (8s - 23s)
-      const delay = -Math.random() * 20; // Random start delay (negative for scattered initial positions)
-      const opacity = 0.08 + Math.random() * 0.27; // Random opacity
-      const blur = (Math.random() * 3.5).toFixed(1); // Random blur (0px - 3.5px)
-      const startRot = Math.floor(Math.random() * 360); // Random initial rotation angle
-      const rotDelta = (Math.random() > 0.5 ? 1 : -1) * (180 + Math.random() * 540); // Random rotation direction & speed
+      const size = 22 + Math.random() * 38;
+      const duration = 10 + Math.random() * 12;
+      const delay = -Math.random() * 18;
+      const opacity = 0.1 + Math.random() * 0.22;
+      const startRot = Math.floor(Math.random() * 360);
+      const rotDelta = (Math.random() > 0.5 ? 1 : -1) * (180 + Math.random() * 360);
       const endRot = startRot + rotDelta;
 
       return {
@@ -39,7 +38,6 @@ const Home = () => {
           animationDuration: `${duration.toFixed(2)}s`,
           animationDelay: `${delay.toFixed(2)}s`,
           opacity: opacity.toFixed(2),
-          filter: `blur(${blur}px)`,
           '--start-rot': `${startRot}deg`,
           '--end-rot': `${endRot.toFixed(0)}deg`
         }
@@ -47,7 +45,7 @@ const Home = () => {
     });
   }, []);
 
-  const handleCardMouseEnter = (e) => {
+  const handleCardMouseEnter = useCallback((e) => {
     const rect = e.currentTarget.getBoundingClientRect();
     if (rect.width > 0 && rect.height > 0) {
       const relX = e.clientX - rect.left;
@@ -71,7 +69,7 @@ const Home = () => {
       e.currentTarget.style.setProperty('--edge-x', `${edgeX}%`);
       e.currentTarget.style.setProperty('--edge-y', `${edgeY}%`);
     }
-  };
+  }, []);
 
   return (
     <div className="home-container">

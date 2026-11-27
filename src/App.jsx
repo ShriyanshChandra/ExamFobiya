@@ -11,12 +11,10 @@ import { ThemeProvider } from "./context/ThemeContext";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { BookProvider } from "./context/BookContext";
 import { QuestionProvider } from "./context/QuestionContext";
-import { subscribeToMaintenanceMode, fetchMaintenanceMode } from "./services/SystemSettingsService";
+import { subscribeToMaintenanceMode, fetchMaintenanceMode, getCachedMaintenanceMode } from "./services/SystemSettingsService";
 
 import PWAInstallBanner from "./components/PWAInstallBanner";
 import BackToTop from "./components/BackToTop";
-
-import "@fontsource/nunito";
 
 import './App.css';
 
@@ -135,25 +133,28 @@ function MaintenanceGuard({ children }) {
   const { user, loading } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const [isMaintenance, setIsMaintenance] = useState(false);
+  const [isMaintenance, setIsMaintenance] = useState(getCachedMaintenanceMode);
 
   useEffect(() => {
-    // Initial quick fetch
-    fetchMaintenanceMode().then(active => setIsMaintenance(!!active)).catch(() => {});
+    let pollInterval = null;
 
-    // Real-time Firestore listener
-    const unsubscribe = subscribeToMaintenanceMode((active) => {
-      setIsMaintenance(!!active);
-    });
-
-    // 8-second polling backup for PWA / offline recovery
-    const pollInterval = setInterval(() => {
-      fetchMaintenanceMode().then(active => setIsMaintenance(!!active)).catch(() => {});
-    }, 8000);
+    // Real-time Firestore listener (backed by persistent cache) with fallback polling only on error
+    const unsubscribe = subscribeToMaintenanceMode(
+      (active) => {
+        setIsMaintenance(!!active);
+      },
+      () => {
+        if (!pollInterval) {
+          pollInterval = setInterval(() => {
+            fetchMaintenanceMode().then(active => setIsMaintenance(!!active)).catch(() => {});
+          }, 30000);
+        }
+      }
+    );
 
     return () => {
       unsubscribe();
-      clearInterval(pollInterval);
+      if (pollInterval) clearInterval(pollInterval);
     };
   }, []);
 
