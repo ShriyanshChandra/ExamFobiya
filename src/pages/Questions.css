@@ -560,10 +560,12 @@ body:not(.dark-mode) .course-tab-pill:not(.active):hover {
   left: -100%;
   width: 60%;
   height: 100%;
-  background: linear-gradient(120deg,
-      transparent,
-      rgba(255, 255, 255, 0.35),
-      transparent);
+  background: linear-gradient(
+    120deg,
+    transparent,
+    rgba(255, 255, 255, 0.35),
+    transparent
+  );
   transform: skewX(-20deg);
   transition: left 0.75s ease;
   pointer-events: none;
@@ -1061,19 +1063,15 @@ body:not(.dark-mode) .course-tab-pill:not(.active):hover {
     width: 75px;
     height: 56px;
   }
-
   .pdf-viewer-modal-overlay {
     padding: 1rem;
   }
-
   .pdf-viewer-modal-content {
     height: 95vh;
   }
-
   .pdf-viewer-header {
     padding: 0.625rem 1.25rem;
   }
-
   .pdf-viewer-close-btn {
     width: 2.35rem;
     height: 2.35rem;
