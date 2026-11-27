@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { createRoutePrefetchHandlers } from "../utils/routes";
 import "./TopBar.css";
 
 const TOPBAR_H = "1.85rem";
@@ -37,6 +38,9 @@ const TopBar = () => {
   const location = useLocation();
   const [visible, setVisible] = useState(true);
   const lastScrollY = useRef(0);
+  const settingsPrefetch = createRoutePrefetchHandlers('/settings');
+  const registerPrefetch = createRoutePrefetchHandlers('/register');
+  const loginPrefetch = createRoutePrefetchHandlers('/login');
 
   const handleTopBarLoginClick = (e) => {
     if (location.pathname === '/login' || location.pathname === '/register') {
@@ -159,7 +163,7 @@ const TopBar = () => {
               </svg>
             </button>
             <div className="topbar-dropdown" role="menu">
-              <Link to="/settings" className="topbar-dropdown-item" role="menuitem">
+              <Link to="/settings" className="topbar-dropdown-item" role="menuitem" {...settingsPrefetch}>
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="14"
@@ -203,10 +207,11 @@ const TopBar = () => {
           </div>
         ) : (
           <>
-            <Link to="/register" className="topbar-btn topbar-btn-register">Register</Link>
+            <Link to="/register" className="topbar-btn topbar-btn-register" {...registerPrefetch}>Register</Link>
             <Link
               to="/login"
               state={{ resetCover: Date.now() }}
+              {...loginPrefetch}
               onClick={handleTopBarLoginClick}
               className="topbar-btn topbar-btn-login"
             >

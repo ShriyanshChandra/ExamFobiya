@@ -592,12 +592,10 @@ body:not(.dark-mode) .lang-tab-pill:not(.active):hover {
     left: -100%;
     width: 60%;
     height: 100%;
-    background: linear-gradient(
-        120deg,
-        transparent,
-        rgba(255, 255, 255, 0.35),
-        transparent
-    );
+    background: linear-gradient(120deg,
+            transparent,
+            rgba(255, 255, 255, 0.35),
+            transparent);
     transform: skewX(-20deg);
     transition: left 0.75s ease;
     pointer-events: none;
@@ -642,15 +640,7 @@ body:not(.dark-mode) .lang-tab-pill:not(.active):hover {
     color: var(--text-color);
     transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-    content-visibility: auto;
-    contain-intrinsic-size: auto 120px;
-    contain: layout paint;
-    will-change: transform;
-    transform: translateZ(0);
-}
-
-.solution-result-card.expanded {
-    content-visibility: visible;
+    contain: layout style;
 }
 
 
@@ -836,7 +826,8 @@ body:not(.dark-mode) .lang-tab-pill:not(.active):hover {
 .solution-result-card.expanded .solution-inline-panel {
     grid-template-rows: 1fr;
     opacity: 1;
-    margin-top: 0; /* Handled by grid gap on desktop */
+    margin-top: 0;
+    /* Handled by grid gap on desktop */
 }
 
 .solution-inline-content {
@@ -2277,6 +2268,7 @@ body:not(.dark-mode) .lang-tab-pill:not(.active):hover {
 }
 
 @media (max-width: 37.5rem) {
+
     /* Mobile Layout adjustments for sectioned cards */
     .solution-result-card {
         display: flex !important;

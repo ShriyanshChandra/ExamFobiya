@@ -1,11 +1,11 @@
-import React, { Component, Suspense } from 'react';
+import React, { Component, Suspense, useEffect, useState } from 'react';
 import './Loader.css';
 
 const DotLottieReact = React.lazy(() =>
     import('@lottiefiles/dotlottie-react').then((mod) => ({ default: mod.DotLottieReact }))
 );
 
-const LOTTIE_SRC = "https://lottie.host/43c5aa27-827e-4082-aa72-36ddd55fb46e/12x7wMiu7V.lottie";
+const LOTTIE_SRC = "/animations/book-loader.lottie";
 
 const FallbackSpinner = () => (
     <div className="loader-fallback-ring" role="status" aria-label="Loading">
@@ -39,21 +39,40 @@ class LottieFallbackBoundary extends Component {
 }
 
 const Loader = ({ text = "Loading...", size = 200, fullScreen = false, caption = "Preparing your next view" }) => {
+    const [dotLottie, setDotLottie] = useState(null);
+    const [loadFailed, setLoadFailed] = useState(false);
+
+    useEffect(() => {
+        if (!dotLottie || typeof dotLottie.addEventListener !== 'function') return undefined;
+        const handleLoadError = () => setLoadFailed(true);
+        dotLottie.addEventListener('loadError', handleLoadError);
+        return () => {
+            if (typeof dotLottie.removeEventListener === 'function') {
+                dotLottie.removeEventListener('loadError', handleLoadError);
+            }
+        };
+    }, [dotLottie]);
+
     return (
         <div className={`loader-wrap ${fullScreen ? 'loader-wrap--fullscreen' : ''}`}>
             <div className="loader-card">
                 <div className="loader-orb" />
                 <div className="loader-animation" style={{ width: size, height: size }}>
-                    <LottieFallbackBoundary>
-                        <Suspense fallback={<FallbackSpinner />}>
-                            <DotLottieReact
-                                src={LOTTIE_SRC}
-                                loop
-                                autoplay
-                                style={{ width: '100%', height: '100%' }}
-                            />
-                        </Suspense>
-                    </LottieFallbackBoundary>
+                    {loadFailed ? (
+                        <FallbackSpinner />
+                    ) : (
+                        <LottieFallbackBoundary>
+                            <Suspense fallback={<FallbackSpinner />}>
+                                <DotLottieReact
+                                    src={LOTTIE_SRC}
+                                    loop
+                                    autoplay
+                                    dotLottieRefCallback={setDotLottie}
+                                    style={{ width: '100%', height: '100%' }}
+                                />
+                            </Suspense>
+                        </LottieFallbackBoundary>
+                    )}
                 </div>
                 {text && <p className="loader-title">{text}</p>}
                 {caption && <p className="loader-caption">{caption}</p>}

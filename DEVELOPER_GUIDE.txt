@@ -117,7 +117,7 @@ ExamFobiya/
 │   │   ├── ErrorBoundary.jsx                    : Class component catching React tree render crashes
 │   │   ├── Footer.jsx                           : App footer with legal links, social icons, and copyright
 │   │   ├── GlobalErrorMonitor.jsx               : Intercepts unhandledrejection and window.onerror events
-│   │   ├── Loader.jsx                           : Lazy-loaded DotLottieReact book loader with instant CSS/SVG Suspense fallback
+│   │   ├── Loader.jsx                           : Lazy-loaded DotLottieReact local book loader (/animations/book-loader.lottie) with CSS/SVG Suspense and error fallback
 │   │   ├── MarqueeShelf.jsx                     : Continuous dual-track marquee container with ResizeObserver and IntersectionObserver throttling
 │   │   ├── Navbar.jsx                           : Responsive navigation bar, search bar, theme selector dropdown (7 themes), mobile drawer
 │   │   ├── NetworkStatusNotification.jsx        : 5-second auto-dismissing oval slow/unstable connection alert
@@ -169,6 +169,7 @@ ExamFobiya/
 │   │   ├── csvExporter.js                       : Client-side CSV generator for exportable data
 │   │   ├── documentUtils.js                     : Lazy-loaded PDF baseline extraction (pdfjs-dist) & DOCX conversion (mammoth)
 │   │   ├── imageUtils.js                        : Google Drive / Googleusercontent WebP cover URL optimizer (direct lh3 endpoint)
+│   │   ├── routes.js                            : Shared lazy route loader map and idle/hover route prefetch utilities
 │   │   ├── useNetworkQuality.js                 : Bandwidth throughput probe monitoring speed in Mbps with head-start preload
 │   │   ├── usePWAInstall.js                     : Hook capturing beforeinstallprompt event
 │   │   └── useSEO.js                            : Dynamic document title, keywords, robots directives, OpenGraph manager
@@ -434,7 +435,7 @@ B. Complete Route Matrix:
 8. Loader:
    - File: src/components/Loader.jsx
    - Props: { text, size, fullScreen, caption }
-   - Behavior: Lazy-loads DotLottieReact outside the main bundle while rendering an immediate CSS/SVG Suspense and error fallback.
+   - Behavior: Lazy-loads DotLottieReact using self-hosted /animations/book-loader.lottie (cached by sw.js alongside the CDN dotlottie-player.wasm binary) with an immediate CSS/SVG Suspense and loadError fallback.
 
 9. MarqueeShelf:
    - File: src/components/MarqueeShelf.jsx
@@ -444,8 +445,8 @@ B. Complete Route Matrix:
 10. Navbar:
     - File: src/components/Navbar.jsx
     - Props: { onSearch, searchQuery }
-    - Elements: Brand logo, search input, nav links (Books, Questions, Programming Solutions, About Us, Dashboard), Theme Switcher Dropdown (7 themes with active tick indicator), mobile drawer toggle, desktop user dropdown.
-    - Behavior: Desktop-only top navigation links with 7-second textWaveRipple animation on public links (suppressed on /admin Dashboard); links use stationary .nav-menu li hover triggers, vertical padding buffers, and pointer-events: none on ::after underline to prevent rapid mouseenter/mouseleave hover boundary flickering.
+    - Elements: Brand logo, GPU-composited .navbar-flow-bg background layer, search input, nav links (Books, Questions, Programming Solutions, About Us, Dashboard), Theme Switcher Dropdown (7 themes with active tick indicator), mobile drawer toggle, desktop user dropdown.
+    - Behavior: Desktop-only top navigation links with 7-second textWaveRipple animation on public links (suppressed on /admin Dashboard); links prefetch route chunks on hover/focus/touch via src/utils/routes.js and use stationary .nav-menu li hover triggers, vertical padding buffers, and pointer-events: none on ::after underline to prevent rapid mouseenter/mouseleave hover boundary flickering.
 
 11. NetworkStatusNotification:
     - File: src/components/NetworkStatusNotification.jsx
@@ -1165,7 +1166,8 @@ Theme Contrast & Accessibility Mandates:
    To ensure smooth 120 FPS rendering across high refresh rate displays (ProMotion, 120Hz/144Hz monitors, mobile):
    - Scroll and resize event listeners must always use { passive: true } and be throttled via window.requestAnimationFrame.
    - Never mutate CSS custom properties on document.documentElement or root during high-frequency events (scroll, wheel, mousemove) without checking whether the value actually changed.
-   - Animations must be GPU-composited using transform (translate3d, translateZ(0)) and opacity. Never animate layout dimensions (width, height, top, left, margin, padding) continuously or use stepped animations that artificially clamp framerates (e.g. steps(1800) in App.css was replaced with linear).
-   - Long lists and card collections (.book-card, .pdf-result-card-row, .solution-result-card, .users-table tbody tr) must utilize CSS content-visibility: auto with appropriate contain-intrinsic-size and contain: layout paint to skip offscreen rendering work and maintain the 8.33ms per-frame budget.
+   - Animations must be GPU-composited using transform (translate3d, translateZ(0)) and opacity. Never animate layout dimensions (width, height, top, left, margin, padding) or background-position continuously across fixed chrome (use .navbar-flow-bg transform animations instead).
+   - Use lightweight CSS containment (contain: layout style or contain: layout paint on .book-card) without blanket will-change: transform / translateZ(0) / content-visibility: auto on dynamic list cards (.pdf-result-card-row, .solution-result-card) to avoid compositor texture bloat and route-mount frame drops. Keep content-visibility: auto strictly for fixed-height table rows (.users-table tbody tr).
+   - Route transitions are warmed during idle time and link hover/focus via src/utils/routes.js (prefetchPrimaryRoutes / createRoutePrefetchHandlers), while heavy modals (RemoveBookModal) and math/document parsers (KaTeX, pdfjs-dist, mammoth) load strictly on genuine demand.
    - Floating and blurred elements (.glow-orb, .falling-book) must isolate blur rasterization using will-change: transform; transform: translate3d(0, 0, 0); and contain: paint.
 ================================================================================

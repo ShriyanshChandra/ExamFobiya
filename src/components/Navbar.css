@@ -16,7 +16,9 @@
   backface-visibility: hidden;
 }
 
-@media screen and (max-width: 75rem), screen and (max-width: 1200px), (hover: none) and (pointer: coarse) {
+@media screen and (max-width: 75rem),
+screen and (max-width: 1200px),
+(hover: none) and (pointer: coarse) {
   .navbar {
     top: 0 !important;
   }
@@ -24,20 +26,49 @@
 
 
 
-/* 1-Way Left-to-Right Full Navbar Animated Background Flow */
-.navbar::before {
-  content: '';
+/* 1-Way Left-to-Right Full Navbar Animated Background Flow (GPU Composited) */
+.navbar-flow-bg {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg,
-      color-mix(in srgb, var(--primary-color) 45%, transparent),
-      color-mix(in srgb, var(--accent-color) 45%, transparent),
-      color-mix(in srgb, var(--secondary-color) 45%, transparent),
-      color-mix(in srgb, var(--primary-color) 45%, transparent));
-  background-size: 200% 100%;
-  animation: navFlowLeftToRight 5s linear infinite;
+  overflow: hidden;
   pointer-events: none;
   z-index: 0;
+}
+
+.navbar-flow-bg::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 200%;
+  background: linear-gradient(90deg,
+      color-mix(in srgb, var(--primary-color) 45%, transparent) 0%,
+      color-mix(in srgb, var(--accent-color) 45%, transparent) 16.667%,
+      color-mix(in srgb, var(--secondary-color) 45%, transparent) 33.333%,
+      color-mix(in srgb, var(--primary-color) 45%, transparent) 50%,
+      color-mix(in srgb, var(--accent-color) 45%, transparent) 66.667%,
+      color-mix(in srgb, var(--secondary-color) 45%, transparent) 83.333%,
+      color-mix(in srgb, var(--primary-color) 45%, transparent) 100%);
+  animation: navFlowTransform 5s linear infinite;
+  will-change: transform;
+  pointer-events: none;
+}
+
+@keyframes navFlowTransform {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar-flow-bg::before {
+    animation: none;
+  }
 }
 
 .navbar-container {
@@ -257,7 +288,7 @@
   height: 100%;
 }
 
-.theme-card-colors > div {
+.theme-card-colors>div {
   flex: 1;
   height: 100%;
 }
@@ -294,13 +325,29 @@
 }
 
 @keyframes themeMenuFadeIn {
-  from { opacity: 0; margin-top: -0.35rem; }
-  to   { opacity: 1; margin-top: 0; }
+  from {
+    opacity: 0;
+    margin-top: -0.35rem;
+  }
+
+  to {
+    opacity: 1;
+    margin-top: 0;
+  }
 }
 
-.theme-dropdown-menu::-webkit-scrollbar { width: 4px; }
-.theme-dropdown-menu::-webkit-scrollbar-track { background: transparent; }
-.theme-dropdown-menu::-webkit-scrollbar-thumb { background: var(--border-adaptive); border-radius: 4px; }
+.theme-dropdown-menu::-webkit-scrollbar {
+  width: 4px;
+}
+
+.theme-dropdown-menu::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.theme-dropdown-menu::-webkit-scrollbar-thumb {
+  background: var(--border-adaptive);
+  border-radius: 4px;
+}
 
 
 

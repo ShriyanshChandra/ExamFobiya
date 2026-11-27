@@ -2,11 +2,12 @@ import React, { useMemo, useState, useCallback } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useBooks } from "../context/BookContext";
 import { useAuth } from "../context/AuthContext";
-import RemoveBookModal from "../components/RemoveBookModal";
 import BookCard from "../components/BookCard";
 import Loader from "../components/Loader";
 import useSEO from "../utils/useSEO";
 import "./Books.css";
+
+const RemoveBookModal = React.lazy(() => import("../components/RemoveBookModal"));
 
 function Books() {
   const { books, removeBook, updateBook, loading } = useBooks();
@@ -240,11 +241,13 @@ function Books() {
       </div>
 
       {isRemoveModalOpen && (
-        <RemoveBookModal
-          book={bookToRemove}
-          onClose={handleCloseModal}
-          onConfirm={handleConfirmRemove}
-        />
+        <React.Suspense fallback={null}>
+          <RemoveBookModal
+            book={bookToRemove}
+            onClose={handleCloseModal}
+            onConfirm={handleConfirmRemove}
+          />
+        </React.Suspense>
       )}
     </div>
   );

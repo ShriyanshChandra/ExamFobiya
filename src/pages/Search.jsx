@@ -4,7 +4,6 @@ import { useBooks } from "../context/BookContext";
 import { useQuestions } from "../context/QuestionContext";
 import { useAuth } from "../context/AuthContext";
 import BookCard from "../components/BookCard";
-import RemoveBookModal from "../components/RemoveBookModal";
 import ConfirmationModal from "../components/ConfirmationModal";
 import Loader from "../components/Loader";
 import useSEO from "../utils/useSEO";
@@ -12,6 +11,8 @@ import "./Books.css";
 import "./Questions.css";
 import "./ProgrammingSolutions.css";
 import "./Search.css";
+
+const RemoveBookModal = React.lazy(() => import("../components/RemoveBookModal"));
 
 // Language run instructions helper for programming solutions
 const getRunInstructions = (language) => {
@@ -715,12 +716,14 @@ function Search({ searchQuery: searchQueryProp }) {
       )}
 
       {bookToRemove && (
-        <RemoveBookModal
-          isOpen={isRemoveModalOpen}
-          onClose={handleCloseModal}
-          onConfirm={handleConfirmRemove}
-          book={bookToRemove}
-        />
+        <React.Suspense fallback={null}>
+          <RemoveBookModal
+            isOpen={isRemoveModalOpen}
+            onClose={handleCloseModal}
+            onConfirm={handleConfirmRemove}
+            book={bookToRemove}
+          />
+        </React.Suspense>
       )}
 
       <ConfirmationModal

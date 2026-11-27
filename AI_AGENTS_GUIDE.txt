@@ -94,7 +94,7 @@ ExamFobiya/
 │   │   ├── ErrorBoundary.jsx                    : Class component catching React tree render crashes
 │   │   ├── Footer.jsx                           : App footer with legal links, social icons, and copyright
 │   │   ├── GlobalErrorMonitor.jsx               : Intercepts unhandledrejection and window.onerror events
-│   │   ├── Loader.jsx                           : Lazy-loaded DotLottieReact book loader with instant CSS/SVG Suspense fallback
+│   │   ├── Loader.jsx                           : Lazy-loaded DotLottieReact local book loader (/animations/book-loader.lottie) with CSS/SVG Suspense and error fallback
 │   │   ├── MarqueeShelf.jsx                     : Continuous dual-track marquee container with ResizeObserver and IntersectionObserver throttling
 │   │   ├── Navbar.jsx                           : Responsive navigation bar, search bar, theme selector dropdown (7 themes), mobile drawer
 │   │   ├── NetworkStatusNotification.jsx        : 5-second auto-dismissing oval slow/unstable connection alert
@@ -146,6 +146,7 @@ ExamFobiya/
 │   │   ├── csvExporter.js                       : Client-side CSV generator for exportable data
 │   │   ├── documentUtils.js                     : Lazy-loaded PDF baseline extraction (pdfjs-dist) & DOCX conversion (mammoth)
 │   │   ├── imageUtils.js                        : Google Drive / Googleusercontent WebP cover URL optimizer (direct lh3 endpoint)
+│   │   ├── routes.js                            : Shared lazy route loader map and idle/hover route prefetch utilities
 │   │   ├── useNetworkQuality.js                 : Bandwidth throughput probe monitoring speed in Mbps with head-start preload
 │   │   ├── usePWAInstall.js                     : Hook capturing beforeinstallprompt event
 │   │   └── useSEO.js                            : Dynamic document title, keywords, robots directives, OpenGraph manager
@@ -271,9 +272,11 @@ D. vercel.json (SPA Rewrite):
 ================================================================================
 4. APPLICATION ROUTING, CHUNK HEALING & GUARD ARCHITECTURE (App.jsx)
 ================================================================================
-A. Dynamic Chunk Reload Healing Implementation:
-   All page routes must be dynamically imported using the lazyWithRetry utility to
-   gracefully recover from outdated chunks after production deployments:
+A. Dynamic Chunk Reload Healing & Route Prefetch Implementation:
+   All page routes remain wired through `src/utils/routes.js` and dynamically imported using
+   the `lazyWithRetry` utility in `App.jsx` to recover from outdated chunks after production
+   deployments while warming primary route chunks and `questionPdfs` cache in idle time and
+   on nav/link hover (`prefetchPrimaryRoutes`, `createRoutePrefetchHandlers`, `useRoutePrefetch`):
 
    const lazyWithRetry = (componentImport) => React.lazy(async () => {
      const pageHasAlreadyBeenForceRefreshed = JSON.parse(
@@ -469,7 +472,7 @@ C. Maintenance Guard Flow:
      * size (number, optional): Lottie container dimensions in px (default: 200)
      * fullScreen (boolean, optional): Renders fullscreen backdrop overlay
      * caption (string, optional): Secondary caption line
-   - Behavior: Lazy-loads @lottiefiles/dotlottie-react outside the main bundle with an instant pure CSS/SVG Suspense and error fallback.
+   - Behavior: Lazy-loads @lottiefiles/dotlottie-react using local /animations/book-loader.lottie (cached by sw.js along with the CDN dotlottie-player.wasm binary) with an instant pure CSS/SVG Suspense and loadError fallback.
 
 9. MarqueeShelf:
    - File: src/components/MarqueeShelf.jsx
@@ -485,8 +488,8 @@ C. Maintenance Guard Flow:
     - Props:
       * onSearch (function, optional): Search submit handler
       * searchQuery (string, optional): Current search input value
-    - Elements: Brand logo, search input, nav links (Books, Questions, Programming Solutions, About Us, Dashboard), Theme Switcher Dropdown (7 themes with active tick indicator), mobile drawer toggle, desktop user dropdown.
-    - Behavior: Desktop nav links feature textWaveRipple keyframe effect on public routes (animation: none on /admin Dashboard); uses stationary .nav-menu li hover anchors, vertical padding buffers, and pointer-events: none on animated ::after underlines to prevent cursor flickering between default and pointer on hover boundaries.
+    - Elements: Brand logo, GPU-composited .navbar-flow-bg background layer, search input, nav links (Books, Questions, Programming Solutions, About Us, Dashboard), Theme Switcher Dropdown (7 themes with active tick indicator), mobile drawer toggle, desktop user dropdown.
+    - Behavior: Desktop nav links feature textWaveRipple keyframe effect on public routes (animation: none on /admin Dashboard), prefetch target route chunks and question PDF cache on hover/focus/touch via src/utils/routes.js, and use stationary .nav-menu li hover anchors, vertical padding buffers, and pointer-events: none on animated ::after underlines to prevent cursor flickering between default and pointer on hover boundaries.
 
 11. NetworkStatusNotification:
     - File: src/components/NetworkStatusNotification.jsx
@@ -1234,7 +1237,8 @@ Phase 9: Verification & Validation
 8. 120 FPS High Refresh Rate & Compositor Invariants:
    Every animation, transition, and scroll listener must satisfy the 8.33ms frame budget for 120Hz displays.
    All scroll and resize event listeners must be { passive: true } and RAF-throttled.
-   Always use content-visibility: auto and CSS containment on repetitive list items to skip off-screen layout and paint.
-   Never animate width/height or left/top for continuous visual effects; use translate3d and scale transforms.
+   Prefer lightweight CSS containment (contain: layout style) on repetitive cards rather than blanket will-change: transform / translateZ(0) / content-visibility: auto, reserving content-visibility: auto strictly for uniform fixed-height table rows (.users-table tbody tr).
+   Never animate width/height, left/top, or background-position on persistent chrome; use GPU-composited translate3d and scale transforms (.navbar-flow-bg::before).
    Never mutate root CSS variables on raw scroll ticks without dirty-checking against the current value.
+   Keep lazy route prefetching centralized in src/utils/routes.js and keep plain underscore prose tokens out of DescriptionWithMath math detection so KaTeX does not load spuriously.
 ================================================================================

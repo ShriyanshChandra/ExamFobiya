@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 
 const DESCRIPTION_MATH_PATTERN = /(\$\$[\s\S]*?\$\$|\\\([\s\S]*?\\\)|\$[^$\n]+\$)/g;
-const RAW_MATH_LINE_PATTERN = /\\(?:pi|times|frac|text|circ|sqrt)|\^\{?[^}\s]+\}?|_\{?[^}\s]+\}?/;
-const ANY_MATH_PATTERN = /(\$\$[\s\S]*?\$\$|\\\([\s\S]*?\\\)|\$[^$\n]+\$|\\(?:pi|times|frac|text|circ|sqrt)|\^\{?[^}\s]+\}?|_\{?[^}\s]+\}?)/;
+const RAW_MATH_LINE_PATTERN = /\\(?:pi|times|frac|text|circ|sqrt)|[A-Za-z0-9)\]]\^(?:\{[^}]+\}|[0-9-]+)|[A-Za-z0-9)\]]_\{[^}]+\}/;
+const ANY_MATH_PATTERN = /(\$\$[\s\S]*?\$\$|\\\([\s\S]*?\\\)|\$[^$\n]+\$|\\(?:pi|times|frac|text|circ|sqrt)|[A-Za-z0-9)\]]\^(?:\{[^}]+\}|[0-9-]+)|[A-Za-z0-9)\]]_\{[^}]+\})/;
 
 let katexLoaderPromise = null;
 let loadedKatex = null;

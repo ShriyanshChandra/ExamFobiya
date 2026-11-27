@@ -77,11 +77,6 @@
     }
 }
 
-.book-card:not(.is-marquee) {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 420px;
-}
-
 /* ─── Balanced Water Drop Ripple Wave (activated on hover only) ─── */
 .book-card::after {
     content: '';

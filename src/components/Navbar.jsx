@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
 import { useAuth } from "../context/AuthContext";
+import { useQuestions } from "../context/QuestionContext";
+import { useRoutePrefetch, prefetchPrimaryRoutes } from "../utils/routes";
 import "./Navbar.css";
 
 const NAVBAR_COLLAPSE_BREAKPOINT = 1200;
@@ -12,8 +14,11 @@ const Navbar = ({ setSearchQuery }) => {
   const [showMobileSearch, setShowMobileSearch] = useState(false);
   const [showThemeMenu, setShowThemeMenu] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
   const { theme, setTheme } = useTheme();
   const { user, logout } = useAuth();
+  const { ensureQuestionPdfsLoaded } = useQuestions() || {};
+  const prefetchRoutePath = useRoutePrefetch(ensureQuestionPdfsLoaded);
 
   const handleLogout = async () => {
     try {
@@ -83,7 +88,12 @@ const Navbar = ({ setSearchQuery }) => {
   }, [isOpen]);
 
   const toggleMenu = () => {
-    setIsOpen(!isOpen);
+    setIsOpen((prev) => {
+      if (!prev) {
+        prefetchPrimaryRoutes();
+      }
+      return !prev;
+    });
     setShowMobileSearch(false);
     setShowThemeMenu(false);
   };
@@ -115,7 +125,8 @@ const Navbar = ({ setSearchQuery }) => {
     setShowThemeMenu((current) => !current);
   };
 
-  const handleNavMouseEnter = (e) => {
+  const handleNavMouseEnter = (e, path) => {
+    prefetchRoutePath(path || e.currentTarget.getAttribute('href'));
     const rect = e.currentTarget.getBoundingClientRect();
     if (rect.width > 0) {
       const xPercent = ((e.clientX - rect.left) / rect.width) * 100;
@@ -131,8 +142,17 @@ const Navbar = ({ setSearchQuery }) => {
     }
   };
 
+  const navLinkProps = (path) => ({
+    onMouseEnter: (e) => handleNavMouseEnter(e, path),
+    onMouseLeave: handleNavMouseLeave,
+    onFocus: () => prefetchRoutePath(path),
+    onTouchStart: () => prefetchRoutePath(path),
+    onClick: () => setIsOpen(false),
+  });
+
   return (
     <nav className="navbar">
+      <div className="navbar-flow-bg" aria-hidden="true" />
       <div className="navbar-container">
         {/* Logo */}
         <Link to="/" className="logo-link" onClick={() => setIsOpen(false)}>
@@ -184,16 +204,16 @@ const Navbar = ({ setSearchQuery }) => {
             </li>
           )}
 
-          <li><Link to="/" onMouseEnter={handleNavMouseEnter} onMouseLeave={handleNavMouseLeave} onClick={() => setIsOpen(false)}>Home</Link></li>
-          <li><Link to="/books" onMouseEnter={handleNavMouseEnter} onMouseLeave={handleNavMouseLeave} onClick={() => setIsOpen(false)}>Books</Link></li>
-          <li><Link to="/questions" onMouseEnter={handleNavMouseEnter} onMouseLeave={handleNavMouseLeave} onClick={() => setIsOpen(false)}>Questions</Link></li>
-          <li><Link to="/programming-solutions" onMouseEnter={handleNavMouseEnter} onMouseLeave={handleNavMouseLeave} onClick={() => setIsOpen(false)}>Programming Solutions</Link></li>
-          <li><Link to="/about" onMouseEnter={handleNavMouseEnter} onMouseLeave={handleNavMouseLeave} onClick={() => setIsOpen(false)}>About Us</Link></li>
+          <li><Link to="/" {...navLinkProps('/')}>Home</Link></li>
+          <li><Link to="/books" {...navLinkProps('/books')}>Books</Link></li>
+          <li><Link to="/questions" {...navLinkProps('/questions')}>Questions</Link></li>
+          <li><Link to="/programming-solutions" {...navLinkProps('/programming-solutions')}>Programming Solutions</Link></li>
+          <li><Link to="/about" {...navLinkProps('/about')}>About Us</Link></li>
 
           {user?.role === 'admin' && (
             <>
               <li className="nav-separator" aria-hidden="true">|</li>
-              <li><Link to="/admin" onMouseEnter={handleNavMouseEnter} onMouseLeave={handleNavMouseLeave} onClick={() => setIsOpen(false)}>Dashboard</Link></li>
+              <li><Link to="/admin" {...navLinkProps('/admin')}>Dashboard</Link></li>
             </>
           )}
 
@@ -202,7 +222,7 @@ const Navbar = ({ setSearchQuery }) => {
             <>
               {user?.role !== 'admin' && <li className="nav-separator mobile-only-nav" aria-hidden="true">|</li>}
               <li className="mobile-only-nav">
-                <Link to="/settings" onMouseEnter={handleNavMouseEnter} onMouseLeave={handleNavMouseLeave} onClick={() => setIsOpen(false)}>Settings</Link>
+                <Link to="/settings" {...navLinkProps('/settings')}>Settings</Link>
               </li>
               <li className="mobile-only-nav">
                 <button
@@ -219,6 +239,9 @@ const Navbar = ({ setSearchQuery }) => {
               <Link
                 to="/login"
                 state={{ resetCover: Date.now() }}
+                onMouseEnter={() => prefetchRoutePath('/login')}
+                onFocus={() => prefetchRoutePath('/login')}
+                onTouchStart={() => prefetchRoutePath('/login')}
                 onClick={() => {
                   setIsOpen(false);
                   if (location.pathname === '/login' || location.pathname === '/register') {
@@ -324,6 +347,7 @@ const Navbar = ({ setSearchQuery }) => {
               className="search-input"
               value={localSearch}
               onChange={(e) => setLocalSearch(e.target.value)}
+              onFocus={() => prefetchRoutePath('/search')}
               onKeyDown={handleKeyDown}
             />
             <button className="search-btn" onClick={handleSearchClick} aria-label="Search">

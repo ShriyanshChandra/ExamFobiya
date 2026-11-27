@@ -1,4 +1,4 @@
-const CACHE_NAME = 'examfobiya-v2';
+const CACHE_NAME = 'examfobiya-v3';
 const PRECACHE_ASSETS = [
     '/',
     '/index.html',
@@ -38,19 +38,39 @@ const isImmutableAsset = (pathname) =>
     pathname.startsWith('/assets/') || pathname.startsWith('/fonts/');
 
 const isStaticShellAsset = (pathname) =>
-    /\.(?:png|svg|ico|webp|json|woff2?|ttf)$/i.test(pathname);
+    /\.(?:png|svg|ico|webp|json|lottie|woff2?|ttf)$/i.test(pathname);
+
+const isCacheableLottieWasm = (url) =>
+    (url.hostname === 'cdn.jsdelivr.net' || url.hostname === 'unpkg.com') &&
+    url.pathname.endsWith('/dotlottie-player.wasm');
 
 // Fetch event:
-// - Cross-origin requests (Firestore, Google APIs, Drive thumbnails, Render backend) bypass SW.
+// - Cross-origin requests bypass SW, except immutable dotlottie WASM binary for offline/instant Lottie loads.
 // - Immutable Vite hashed assets (/assets/*, /fonts/*): Cache-first for instant repeat loads.
-// - Static icons/manifest: Stale-while-revalidate.
+// - Static icons/manifest/animations: Stale-while-revalidate.
 // - HTML navigations: Network-first with cached shell fallback.
 self.addEventListener('fetch', (event) => {
     if (event.request.method !== 'GET') return;
     if (!event.request.url.startsWith('http')) return;
 
     const url = new URL(event.request.url);
-    if (url.origin !== self.location.origin) return;
+    if (url.origin !== self.location.origin) {
+        if (isCacheableLottieWasm(url)) {
+            event.respondWith(
+                caches.match(event.request).then((cached) => {
+                    if (cached) return cached;
+                    return fetch(event.request).then((networkResponse) => {
+                        if (networkResponse && networkResponse.ok) {
+                            const clone = networkResponse.clone();
+                            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+                        }
+                        return networkResponse;
+                    });
+                })
+            );
+        }
+        return;
+    }
 
     if (isImmutableAsset(url.pathname)) {
         event.respondWith(
