@@ -133,11 +133,11 @@ ExamFobiya/
 │   │   ├── TermsAndConditions.jsx               : User agreement and service terms
 │   │   ├── UploadQuestions.jsx                  : Batch question / PDF uploader with AI parsing and DOCX ingestion
 │   │   ├── Welcome.jsx                          : Post-signup onboarding welcome screen
-│   │   ├── Wellness.jsx                         : Root lazy export for the Wellness & Health student hub
-│   │   └── wellness/                            : Wellness guide components and theme styles (styled like About Us)
-│   │       ├── WellnessPage.jsx                 : Clean, responsive single-page wellness guide matching About Us layout
-│   │       ├── Wellness.css                     : Theme-aware styling, max-width 100rem, cards, responsive breakpoints
-│   │       └── WellnessIcons.jsx                : Pure SVG icons avoiding emojis for accessibility & compliance
+│   │   ├── Wellness.jsx                         : Root lazy export for the Wellness & Health reading guide
+│   │   └── wellness/                            : Editorial reading-only Wellness & Health page components
+│   │       ├── WellnessPage.jsx                 : Modern calm reading guide on mental health, screen time & study breaks
+│   │       ├── Wellness.css                     : Editorial magazine styling, Questions-matched 95%/100rem shell, 7-theme contrast tokens
+│   │       └── WellnessIcons.jsx                : Pure SVG line icons avoiding emojis for accessibility & compliance
 │   ├── services/
 │   │   ├── AnalyticsService.js                  : Admin analytics fetcher, API status, manual ping trigger
 │   │   ├── ErrorLoggerService.js                : Firestore client error logger (excludes localhost)
@@ -582,21 +582,18 @@ C. Maintenance Guard Flow:
     - Features: Legal, privacy, and organizational documentation formatted with responsive typography and theme compatibility.
 
 18. Wellness (src/pages/Wellness.jsx, src/pages/wellness/):
-    - Audience & Purpose: Mental health, exam stress management, and physical health guide for BCA/DCA/PGDCA students.
-    - Format & Layout: Clean, natural scrolling page styled identically to the About Us page with a hero banner and 3 stat cards, followed by alternating full-bleed split cards capped at 100rem max-width. Each section features one side completely filled edge-to-edge with high-res AI artwork (alternating left/right) and the other side with structured instructional text, actionable steps, and tips.
-    - Visual Assets (src/assets/wellness/): High-resolution 16:9 AI digital art illustrations specifically composed with subject on one side and clean negative space on the other (wellness-diag-bg, box-breathing-bg, grounding-bg, study-focus-bg, sleep-routine-bg, ergonomics-bg, perspective-calm-bg).
-    - Architecture: 100% client-side with zero backend/Firebase/analytics storage.
-    - Page Sections:
-      * Hero Section: Academic overview, 3 key metrics cards (4-4-4-4, 25/5 min, 20-20-20).
-      * Section 01 (Text Left, Image Right): Pre-Study Cognitive State Diagnosis (4-state matrix: Acute Panic, Mental Fog, Distracted, Time Pressure & wellness-diag-bg.jpg).
-      * Section 02 (Text Right, Image Left): 4-4-4-4 Box Breathing vagal reset protocol & box-breathing-bg.jpg.
-      * Section 03 (Text Left, Image Right): 5-4-3-2-1 Sensory Grounding panic de-escalation & grounding-bg.jpg.
-      * Section 04 (Text Right, Image Left): 25/5 Study Sprint Architecture & study-focus-bg.jpg.
-      * Section 05 (Text Left, Image Right): Sleep Architecture, synaptic memory consolidation & sleep-routine-bg.jpg.
-      * Section 06 (Text Right, Image Left): Programmer Ergonomics & Mobility (interactive tabs for posture, stretches, energizer circuit & ergonomics-bg.jpg).
-      * Section 07 (Text Left, Image Right): Long-Term Perspective & Self-Care (warning signs, reframing exams, educational disclaimer & perspective-calm-bg.jpg).
-      * Section 08: Academic Return CTA banner (direct transitions to /books, /questions, /programming-solutions).
-    - Design Details: Unnumbered category badges (e.g., COGNITIVE BASELINE, VAGUS NERVE REGULATION, HEALTHY MINDSET), viewport-filling 16:9 / 16:10 min-height (clamp(38rem, 82vh, 52rem)), pure SVG icons without emojis, and seamless borderless negative-space image blending across all cards.
+    - Audience & Purpose: Purely reading-only (non-interactive) editorial guide on caring for mental health during studies, avoiding excessive screen time, sitting posture and eye-to-screen distance, and understanding why taking study breaks is essential.
+    - Format & Layout: Modern calm editorial reading shell matching the Questions page container width (`width: 95%; max-width: 100rem; border-radius: 1.875rem;`), built strictly for reading comfort—no interactive tabs, toggles, timers, or clickable forms. Features generous prose measure, clean hairline dividers, asymmetric split spreads, pull-quote callout, screen-habit comparison panels, and 6 cleanly framed editorial illustrations (`wellness-hero.jpg`, `perspective-calm.jpg`, `screen-balance.jpg`, `study-break.jpg`, `posture-guide.jpg`, `sleep-routine.jpg`).
+    - Visual Assets (src/assets/wellness/): Clean 16:9 illustrations framed in rounded aspect-ratio containers with captions positioned beneath the artwork rather than overlaid with text.
+    - Architecture: 100% client-side static reading content with zero backend/Firebase storage and zero interactive state.
+    - Page Sections (plain titles without "Chapter" prefixes):
+      * Cover Masthead: Editorial opener with 4-pillar summary (Mental Health, Screen Balance, Study Breaks, Posture & Sleep) and framed hero visual.
+      * Mental Health: Recognizing silent burnout, perspective pull-quote, 4 everyday mental habits, and a read-only 4-4-4-4 calm breathing guide.
+      * Screen Time Balance: Double screen fatigue, 4 practical reduction habits (paper notes, phone distance, 20-20-20 eye rule, pre-sleep curfew), and screen fatigue vs. healthier swaps comparison.
+      * Necessary Study Breaks: Why breaks aid memory consolidation, 3-step study/break cadence, and real breaks vs. fake scrolling breaks comparison.
+      * Posture & Eye Distance: Side-profile sitting posture illustration (`posture-guide.jpg`), neutral neck/chin alignment, 50-70 cm (arm-length) eye-to-screen distance, 90-degree chair/elbow/foot alignment, and 4 posture habit cards.
+      * Sleep & Everyday Care: Sleep, hydration, natural daylight, pause/reach-out signals, educational reading disclaimer, and quiet editorial sign-off.
+    - Design Details: Page-scoped CSS custom properties (`--w-accent`, `--w-surface`, `--w-surface-soft`, `--w-surface-muted`, `--w-border`) tuned across all 7 themes (light, dark, midnight, vintage, ocean, nord, sunset) for consistent text contrast and zero emojis.
 
 ================================================================================
 8. FIRESTORE DATABASE SCHEMA & SECURITY RULES SPECIFICATION

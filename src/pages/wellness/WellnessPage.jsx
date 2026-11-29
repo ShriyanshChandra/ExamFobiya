@@ -1,613 +1,638 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React from 'react';
 import useSEO from '../../utils/useSEO';
 import {
-  WindIcon,
-  ClockIcon,
   ActivityIcon,
-  EyeIcon,
-  DropletIcon,
-  MoonIcon,
-  CheckIcon,
-  SparklesIcon,
   BookOpenIcon,
-  HeartIcon,
-  ArrowRightIcon,
+  ClockIcon,
   CompassIcon,
-  ShieldAlertIcon
+  DropletIcon,
+  EyeIcon,
+  HeartIcon,
+  MoonIcon,
+  ShieldAlertIcon,
+  WindIcon
 } from './WellnessIcons';
 
-// Background images specifically composed with subject on one side & negative space on the other
-import wellnessDiagBg from '../../assets/wellness/wellness-diag-bg.jpg';
-import boxBreathingBg from '../../assets/wellness/box-breathing-bg.jpg';
-import groundingBg from '../../assets/wellness/grounding-bg.jpg';
-import studyFocusBg from '../../assets/wellness/study-focus-bg.jpg';
-import sleepRoutineBg from '../../assets/wellness/sleep-routine-bg.jpg';
-import ergonomicsBg from '../../assets/wellness/ergonomics-bg.jpg';
-import perspectiveCalmBg from '../../assets/wellness/perspective-calm-bg.jpg';
+import wellnessHeroImg from '../../assets/wellness/wellness-hero.jpg';
+import perspectiveCalmImg from '../../assets/wellness/perspective-calm.jpg';
+import screenBalanceImg from '../../assets/wellness/screen-balance.jpg';
+import studyBreakImg from '../../assets/wellness/study-break.jpg';
+import postureGuideImg from '../../assets/wellness/posture-guide.jpg';
+import sleepRoutineImg from '../../assets/wellness/sleep-routine.jpg';
 
 import './Wellness.css';
 
+const OVERVIEW_PILLARS = [
+  {
+    index: '01',
+    title: 'Mental Health',
+    summary: 'Notice overwhelm early, keep exams in perspective, and drop the guilt around resting.'
+  },
+  {
+    index: '02',
+    title: 'Screen Balance',
+    summary: 'Protect your eyes and focus from nonstop phone, laptop, and late-night display exposure.'
+  },
+  {
+    index: '03',
+    title: 'Study Breaks',
+    summary: 'Step away regularly so your brain can process, organize, and retain what you studied.'
+  },
+  {
+    index: '04',
+    title: 'Posture & Sleep',
+    summary: 'Keep your spine upright, neck aligned, eyes at safe distance, and nights screen-free.'
+  }
+];
+
+const MENTAL_HABITS = [
+  {
+    title: 'Put Racing Thoughts on Paper',
+    text: 'Keep a plain sheet next to your notebook. When a worry or unrelated task interrupts your focus, write it down in one short line so your mind does not keep repeating it.'
+  },
+  {
+    title: 'Shrink the Horizon to One Topic',
+    text: 'Looking at an entire semester syllabus at once triggers freeze and dread. Choose one chapter, one past question, or one small problem and let that be enough for the current hour.'
+  },
+  {
+    title: 'Drop Comparison During Prep',
+    text: 'Everyone learns at a different pace and revises differently. Hearing how many hours someone else studied rarely tells you how well they understood or rested.'
+  },
+  {
+    title: 'Stay Connected to Real People',
+    text: 'Long days alone in one room make small worries feel overwhelming. Eat meals with family, talk honestly with a close friend, or check in with a mentor when stress starts building.'
+  }
+];
+
+const BREATH_PHASES = [
+  { step: '01', label: 'Inhale Slowly', duration: '4 seconds', detail: 'Breathe in gently through your nose without lifting your shoulders.' },
+  { step: '02', label: 'Hold Lightly', duration: '4 seconds', detail: 'Keep your jaw and neck relaxed; let the breath settle calmly.' },
+  { step: '03', label: 'Exhale Smoothly', duration: '4 seconds', detail: 'Let the air leave slowly through your mouth or nose in one steady stream.' },
+  { step: '04', label: 'Pause Quietly', duration: '4 seconds', detail: 'Wait four quiet seconds before the next breath; repeat three or four times.' }
+];
+
+const SCREEN_HABITS = [
+  {
+    title: 'Shift Reading & Revision to Paper',
+    text: 'Whenever possible, read printed notes, sketch flowcharts by hand, or trace code logic in a notebook so part of your study day happens away from bright glass.',
+    icon: BookOpenIcon
+  },
+  {
+    title: 'Keep Your Phone Out of Arm Reach',
+    text: 'Even a silent screen lighting up beside your keyboard pulls attention away. Leaving your phone across the room removes dozens of unconscious interruptions every hour.',
+    icon: CompassIcon
+  },
+  {
+    title: 'Practice the 20-20-20 Eye Rule',
+    text: 'Every 20 minutes of reading or coding, lift your gaze and focus on something roughly 20 feet away for 20 seconds. It relaxes focusing muscles and cuts eye soreness.',
+    icon: EyeIcon
+  },
+  {
+    title: 'Set a Pre-Sleep Screen Curfew',
+    text: 'Close laptops and put your phone away 45 to 60 minutes before bed. Bright evening screens trick your brain into staying alert and fragment deep sleep.',
+    icon: MoonIcon
+  }
+];
+
+const SCREEN_COMPARISONS = {
+  drains: [
+    'Keeping ten distracting browser tabs open beside a single PDF or code editor',
+    'Switching straight from study screens to short-form social feeds during breaks',
+    'Reading on full screen brightness in a dark room late at night',
+    'Looking downward at a low laptop screen for hours without raising your posture'
+  ],
+  protects: [
+    'Keeping only the current textbook, editor, or question paper open on screen',
+    'Taking completely screen-free pauses between focus blocks to rest your eyes',
+    'Using soft warm room lighting behind your monitor and comfortable screen contrast',
+    'Elevating your screen closer to eye level and using paper for quick summaries'
+  ]
+};
+
+const BREAK_RHYTHM = [
+  {
+    window: '40 to 50 min',
+    stage: 'Steady Study Block',
+    detail: 'Focus on one unit, algorithm, or past-year paper at a calm pace without juggling messages or extra tabs.'
+  },
+  {
+    window: '5 to 10 min',
+    stage: 'Screen-Free Reset',
+    detail: 'Stand up immediately, drink water, roll your shoulders back, look out a window, and give your eyes total rest from displays.'
+  },
+  {
+    window: '30 to 45 min',
+    stage: 'Deep Recovery After 3 Blocks',
+    detail: 'Step out of the study space for a proper meal, daylight walk, or unhurried rest before deciding whether another block makes sense.'
+  }
+];
+
+const REAL_VS_FAKE_BREAKS = {
+  real: [
+    'Standing up, stretching your neck and upper back, and walking around the room',
+    'Drinking a full glass of water or having a quiet cup of tea away from your desk',
+    'Stepping near a window or balcony to look at distant trees, sky, or street movement',
+    'Closing your eyes for three quiet minutes to let mental noise settle'
+  ],
+  fake: [
+    'Scrolling social feeds, reels, or short videos while still slumped in your chair',
+    'Reading anxious exam group chats that multiply stress during a supposed pause',
+    'Switching from a textbook PDF to news headlines, games, or messaging apps',
+    'Checking the clock every sixty seconds and feeling guilty for stepping away'
+  ]
+};
+
+const POSTURE_METRICS = [
+  {
+    window: '50 to 70 cm',
+    stage: 'Eye-to-Screen Distance',
+    detail: 'Sit roughly one full arm length away from your monitor or laptop. If small text makes you lean forward, zoom in slightly instead of pulling closer.'
+  },
+  {
+    window: 'Eye Level',
+    stage: 'Neutral Neck & Chin',
+    detail: 'Keep your ears stacked above your shoulders with the top third of your screen near eye height so your gaze tilts down gently by 10 to 15 degrees.'
+  },
+  {
+    window: '90 Degrees',
+    stage: 'Chair, Elbows & Feet',
+    detail: 'Rest your lower back against the chair support, keep forearms level with the desk at around 90 degrees, and plant both feet flat on the floor.'
+  }
+];
+
+const POSTURE_HABITS = [
+  {
+    title: 'Elevate Your Laptop to Eye Height',
+    text: 'Looking downward at a laptop placed flat on a low desk pulls your head forward and strains your upper neck. Raise it on a stand or sturdy books and pair a keyboard when possible.'
+  },
+  {
+    title: 'Keep Ears Stacked Over Shoulders',
+    text: 'Even shifting your head a few centimeters forward multiplies tension along your neck and upper back. Gently tuck your chin back so your head stays balanced.'
+  },
+  {
+    title: 'Support Your Lower Back',
+    text: 'Sit all the way back in your chair instead of perching on the front edge. If your chair lacks lumbar support, place a small firm cushion or folded towel behind your lower back.'
+  },
+  {
+    title: 'Zoom Text Instead of Leaning In',
+    text: 'Leaning toward small code or textbook PDFs rounds your shoulders quickly. Increasing page zoom keeps text clear from a comfortable arm-length viewing distance.'
+  }
+];
+
+const DAILY_BODY_BASICS = [
+  {
+    label: 'Sleep 7 to 8 Hours',
+    detail: 'Memory settles during deep sleep. Staying up until 3 AM slows recall and makes simple exam questions feel confusing.',
+    icon: MoonIcon
+  },
+  {
+    label: 'Keep Water Nearby',
+    detail: 'Even mild dehydration quietly causes afternoon sluggishness and headaches. Take steady sips across every study block.',
+    icon: DropletIcon
+  },
+  {
+    label: 'Step Into Natural Daylight',
+    detail: 'Spending 15 minutes outdoors or beside natural daylight during the day boosts alertness and helps your body fall asleep more easily at night.',
+    icon: CompassIcon
+  }
+];
+
+const PAUSE_SIGNALS = [
+  'Several nights in a row of broken sleep or noticeably lost appetite',
+  'Persistent tightness in your chest, trembling, or feeling frozen over simple pages',
+  'Withdrawing completely from friends, family, and ordinary daily routines',
+  'Feeling as though one exam grade decides your entire future or personal worth'
+];
+
 export default function WellnessPage() {
   useSEO({
-    title: 'Student Wellness & Exam Stress Guide - ExamFobiya',
-    description: 'Evidence-based exam stress and wellness guide for BCA, DCA, and PGDCA students. Learn 4-4-4-4 box breathing, 5-4-3-2-1 sensory grounding, 25/5 study sprints, sleep consolidation, and programmer desk ergonomics.',
+    title: 'Wellness & Health Guide - Mental Health, Screen Balance, Posture & Study Breaks',
+    description:
+      'A calm reading guide for students on caring for mental health during exams, avoiding excessive screen time, sitting posture and eye-to-screen distance, and taking regular study breaks.',
     path: '/wellness',
-    keywords: 'exam stress guide, student mental health, BCA study wellness, exam anxiety relief, 4-4-4-4 box breathing, 25/5 study method, programmer ergonomics'
+    keywords:
+      'student mental health, avoid too much screen time, importance of study breaks, sitting posture for students, eye to screen distance, neck alignment, healthy study habits'
   });
 
-  const [activeTab, setActiveTab] = useState('posture');
-
-  const cognitiveStates = [
-    {
-      num: '01',
-      title: 'Acute Panic & Freeze',
-      signal: 'Racing heart, shallow breath, feeling blank.',
-      action: 'Apply 4-4-4-4 Box Breathing immediately.'
-    },
-    {
-      num: '02',
-      title: 'Mental Fog & Fatigue',
-      signal: 'Rereading the same lines of code 4 times.',
-      action: 'Drink 250ml water and walk 2 minutes.'
-    },
-    {
-      num: '03',
-      title: 'Distracted & Scattered',
-      signal: 'Compulsive tab-switching and notification checking.',
-      action: 'Apply 5-4-3-2-1 Sensory Grounding.'
-    },
-    {
-      num: '04',
-      title: 'Time Pressure Paralysis',
-      signal: 'Obsessing over passing marks and days remaining.',
-      action: 'Commit strictly to one 25-minute study sprint.'
-    }
-  ];
-
-  const breathingPhases = [
-    { step: '1', name: 'Inhale (4s)', desc: 'Breathe in slowly through the nose, expanding your lower diaphragm completely.' },
-    { step: '2', name: 'Hold (4s)', desc: 'Retain the breath with relaxed shoulders and jaw; avoid clamping the throat.' },
-    { step: '3', name: 'Exhale (4s)', desc: 'Release smoothly through the mouth, emptying lungs to engage the vagus nerve.' },
-    { step: '4', name: 'Hold (4s)', desc: 'Pause empty for 4 seconds before the next cycle to clear cortisol spikes.' }
-  ];
-
-  const sensorySteps = [
-    { count: '5', label: 'SEE', text: '5 concrete objects: monitor edge, textbook spine, pen grip, ceiling corner, clock.' },
-    { count: '4', label: 'FEEL', text: '4 physical textures: cool desk surface, chair back support, shoes on floor, shirt fabric.' },
-    { count: '3', label: 'HEAR', text: '3 ambient sounds: fan hum, distant traffic or keyboard clicks, your own calm breath.' },
-    { count: '2', label: 'SMELL', text: '2 subtle scents: fresh printer paper or pencil graphite, faint coffee or tea aroma.' },
-    { count: '1', label: 'TASTE', text: '1 intentional sip of cold water, noticing temperature and swallowing sensation.' }
-  ];
-
-  const sprintPhases = [
-    {
-      time: '25 MIN',
-      phase: 'Deep Focus Sprint',
-      desc: 'Monotask on one single syllabus unit, past-year question paper, or algorithm. Mute phone notifications.'
-    },
-    {
-      time: '5 MIN',
-      phase: 'Zero-Screen Recovery',
-      desc: 'Stand up immediately. Drink 200ml water, do 3 shoulder rolls, look into the distance. Avoid social media.'
-    },
-    {
-      time: '4 CYCLES',
-      phase: '30-Min Restorative Milestone',
-      desc: 'After four sprints (100 mins study time), take an extended restorative break: light meal, walk, or full rest.'
-    }
-  ];
-
-  const sleepPillars = [
-    {
-      title: 'Synaptic Storage',
-      text: 'During slow-wave NREM sleep, the hippocampus transfers daytime formulas, algorithms, and theory into stable neocortical long-term memory.'
-    },
-    {
-      title: '60-Min Screen Curfew',
-      text: 'IDE blue light aggressively suppresses melatonin secretion. Power down screens 1 hour before sleep; use physical paper notes for final review.'
-    },
-    {
-      title: '3:00 PM Caffeine Cutoff',
-      text: 'Caffeine has a 5 to 7 hour half-life. Afternoon energy drinks delay deep restorative sleep stages, causing morning brain fog.'
-    }
-  ];
-
-  const eveChecklist = [
-    'Admit card / hall ticket printed and checked',
-    '3 tested ballpoint pens, pencil, ruler packed',
-    'College ID & water bottle placed beside bag by 8:30 PM',
-    '2 alarms set 20 mins apart; lights out by 10:30 PM'
-  ];
-
-  const posturePoints = [
-    {
-      title: '90° Biomechanical Alignment',
-      desc: 'Monitor top third at eye level. Elbows and knees bent at 90°. Lumbar backrest firmly supported; feet flat on floor.'
-    },
-    {
-      title: 'The 20-20-20 Eye Rule',
-      desc: 'Every 20 minutes, gaze at an object 20 feet away for 20 seconds. Relaxes the ciliary muscles and eliminates ocular strain.'
-    },
-    {
-      title: 'Cervical Spine Protection',
-      desc: 'Elevate laptop on books or stand to eye level. Looking down at a screen exerts up to 27kg of strain on the neck.'
-    },
-    {
-      title: 'Hydration Brain Anchor',
-      desc: 'Brain tissue is ~75% water. A mild 2% dehydration drop reduces concentration by 15%. Keep water within arm\'s reach.'
-    }
-  ];
-
-  const chairStretches = [
-    { name: 'Neck & Chin Tucks', duration: '60s', desc: 'Tuck chin straight back into neck, hold 5s, then tilt ear gently to shoulder.' },
-    { name: 'Wrist Flexor Stretch', duration: '45s', desc: 'Extend arm with palm facing up, pull fingers gently back with opposite hand.' },
-    { name: 'Seated Spinal Twist', duration: '45s', desc: 'Sit upright, place hand on opposite knee, rotate torso gently and look back.' },
-    { name: 'Shoulder Blade Retraction', duration: '30s', desc: 'Pinch shoulder blades firmly together for 5s, release, and repeat 6 times.' }
-  ];
-
-  const energizerCircuit = [
-    { step: '01', title: 'Spot March & Arm Circles', time: '2 mins', desc: 'March in place with high knees and rotate arms to boost blood circulation.' },
-    { step: '02', title: 'Bodyweight Chair Squats', time: '2 mins', desc: 'Stand up and sit down lightly on chair edge, keeping chest open and spine straight.' },
-    { step: '03', title: 'Wall Push-Ups', time: '2 mins', desc: 'Place palms on wall shoulder-width apart, lower chest slowly and push back firmly.' },
-    { step: '04', title: 'Standing Quad & Calf Stretch', time: '2 mins', desc: 'Hold chair for balance, bend knee to pull heel to glute for 30s per leg.' },
-    { step: '05', title: 'Deep Breaths & 250ml Water', time: '2 mins', desc: 'Take 4 deep belly breaths, drink a glass of room-temperature water, and resume.' }
-  ];
-
-  const warningSigns = [
-    'Inability to sleep or eat continuously for multiple consecutive days',
-    'Severe physical tremors, hyperventilation, or persistent panic episodes',
-    'Overwhelming thoughts that one exam defines your entire future worth',
-    'Complete withdrawal from family, friends, and basic daily care'
-  ];
-
   return (
-    <div className="wellness-container wellness-page">
-      {/* ── Hero Banner Section (Modeled after About_us hero) ── */}
-      <div className="wellness-hero-section">
-        <div className="wellness-hero-inner">
-          <p className="wellness-eyebrow">Student Health &amp; Wellness</p>
-          <h1 className="wellness-hero-title">Wellness &amp; Exam Stress Guide</h1>
-          <p className="wellness-hero-subtitle">
-            Calm, evidence-based practices designed to reset test anxiety, sharpen study focus, and protect physical stamina throughout your exam semester.
-          </p>
-
-          <div className="wellness-hero-stats">
-            <div className="wellness-stat-card">
-              <span className="wellness-stat-value">4-4-4-4</span>
-              <span className="wellness-stat-label">Box Breathing Reset</span>
-            </div>
-            <div className="wellness-stat-card">
-              <span className="wellness-stat-value">25 / 5 min</span>
-              <span className="wellness-stat-label">Study Sprint Intervals</span>
-            </div>
-            <div className="wellness-stat-card">
-              <span className="wellness-stat-value">20-20-20</span>
-              <span className="wellness-stat-label">Posture &amp; Eye Care</span>
-            </div>
+    <div className="wellness-page">
+      <article className="wellness-editorial-shell" aria-label="Student Wellness and Health Reading Guide">
+        {/* ── Cover Masthead ── */}
+        <header className="wellness-masthead">
+          <div className="wellness-masthead-meta">
+            <span className="wellness-meta-tag">Student Wellness &amp; Health</span>
+            <span className="wellness-meta-note">Quiet Reading Guide</span>
           </div>
-        </div>
-      </div>
 
-      {/* ── Content Wrapper with Full-Bleed Image Background Cards (Alternating Left/Right) ── */}
-      <div className="wellness-content-wrapper">
-        {/* ── Module 01: Pre-Study Cognitive Baseline (Main Image on RIGHT, Text on LEFT) ── */}
-        <section className="wellness-heroic-card wellness-heroic-card--text-left">
-          <img
-            src={wellnessDiagBg}
-            alt="Aesthetic student desk setup in warm sunlight"
-            className="wellness-heroic-bg"
-            loading="eager"
-          />
-          <div className="wellness-heroic-overlay" />
-          <div className="wellness-heroic-content">
-            <span className="wellness-feature-badge">COGNITIVE BASELINE</span>
-            <h2 className="wellness-feature-title">Recognize Your Mental State Before Opening Books</h2>
-            <p className="wellness-feature-text">
-              High stress and anxiety constrict working memory and logical synthesis. Check your current physiological signal to apply the matching countermeasure:
-            </p>
-
-            <div className="wellness-mini-matrix-grid">
-              {cognitiveStates.map((state) => (
-                <div key={state.num} className="wellness-mini-matrix-card">
-                  <div className="wellness-mini-matrix-top">
-                    <span className="wellness-mini-matrix-num">STATE {state.num}</span>
-                    <strong className="wellness-mini-matrix-title">{state.title}</strong>
-                  </div>
-                  <p className="wellness-mini-matrix-signal"><strong>Signal:</strong> {state.signal}</p>
-                  <p className="wellness-mini-matrix-action"><strong>Action:</strong> {state.action}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="wellness-tip-strip">
-              <span className="wellness-tip-accent" />
-              <p className="wellness-tip-text">
-                <strong>Optimal Performance Rule:</strong> A moderate level of alertness sharpens recall, but panic shuts down executive function. Ground your physiology first.
+          <div className="wellness-hero-grid">
+            <div className="wellness-hero-copy">
+              <h1 className="wellness-hero-title">
+                Care for Your Mind, Ease Screen Overload, and Let Yourself Take Real Breaks
+              </h1>
+              <p className="wellness-hero-lead">
+                Good preparation is not built by staring at a glowing screen for six straight hours until you feel numb. This page is meant simply for unhurried reading—a quiet reminder on how to protect your mental health, cut back on excessive screen time, and use real study breaks to keep your mind clear.
               </p>
-            </div>
-          </div>
 
-          <div className="wellness-artwork-anchor-pill">
-            <SparklesIcon size={16} />
-            <span>Pre-Study Mindset &amp; Cognitive Baseline</span>
-          </div>
-        </section>
-
-        {/* ── Module 02: 4-4-4-4 Box Breathing (Main Image on LEFT, Text on RIGHT) ── */}
-        <section className="wellness-heroic-card wellness-heroic-card--text-right">
-          <img
-            src={boxBreathingBg}
-            alt="Student sitting calmly in deep box breathing meditation with glowing airflow waves"
-            className="wellness-heroic-bg"
-            loading="lazy"
-          />
-          <div className="wellness-heroic-overlay" />
-          <div className="wellness-heroic-content">
-            <span className="wellness-feature-badge">VAGUS NERVE REGULATION</span>
-            <h2 className="wellness-feature-title">The 4-4-4-4 Box Breathing Protocol</h2>
-            <p className="wellness-feature-text">
-              When test anxiety strikes, shallow chest breathing reduces arterial CO2 and elevates heart rate. Box breathing directly stimulates the parasympathetic vagus nerve, calming your cardiovascular system within 60 seconds.
-            </p>
-
-            <div className="wellness-step-list">
-              {breathingPhases.map((phase) => (
-                <div key={phase.step} className="wellness-step-item">
-                  <div className="wellness-step-num">{phase.step}</div>
-                  <div className="wellness-step-content">
-                    <strong className="wellness-step-title">{phase.name}</strong>
-                    <p className="wellness-step-desc">{phase.desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="wellness-tip-strip">
-              <span className="wellness-tip-accent" />
-              <p className="wellness-tip-text">
-                <strong>Execution Rule:</strong> Repeat 4 full cycles (~60 seconds) in your chair before reading the question paper or after encountering a difficult coding question.
-              </p>
-            </div>
-          </div>
-
-          <div className="wellness-artwork-anchor-pill">
-            <WindIcon size={16} />
-            <span>Vagus Nerve Parasympathetic Reset</span>
-          </div>
-        </section>
-
-        {/* ── Module 03: 5-4-3-2-1 Sensory Grounding (Main Image on RIGHT, Text on LEFT) ── */}
-        <section className="wellness-heroic-card wellness-heroic-card--text-left">
-          <img
-            src={groundingBg}
-            alt="Tactile grounding arrangement with stacked zen stones, teacup, and green leaf"
-            className="wellness-heroic-bg"
-            loading="lazy"
-          />
-          <div className="wellness-heroic-overlay" />
-          <div className="wellness-heroic-content">
-            <span className="wellness-feature-badge">PANIC DE-ESCALATION</span>
-            <h2 className="wellness-feature-title">5-4-3-2-1 Sensory Grounding Method</h2>
-            <p className="wellness-feature-text">
-              During exam dread, the amygdala triggers rapid catastrophe loops (&ldquo;What if I fail this semester?&rdquo;). Grounding forcefully reclaims working memory by anchoring your attention to immediate physical sensations.
-            </p>
-
-            <div className="wellness-step-list">
-              {sensorySteps.map((step) => (
-                <div key={step.count} className="wellness-step-item">
-                  <div className="wellness-step-num wellness-step-num--badge">
-                    <span>{step.count}</span>
-                    <small>{step.label}</small>
-                  </div>
-                  <div className="wellness-step-content">
-                    <p className="wellness-step-desc wellness-step-desc--sensory">{step.text}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="wellness-tip-strip">
-              <span className="wellness-tip-accent" />
-              <p className="wellness-tip-text">
-                <strong>Why it works:</strong> The brain cannot run a high-intensity panic narrative while simultaneously cataloging multi-sensory environmental inputs.
-              </p>
-            </div>
-          </div>
-
-          <div className="wellness-artwork-anchor-pill">
-            <CompassIcon size={16} />
-            <span>Sensory Working Memory Reclaim</span>
-          </div>
-        </section>
-
-        {/* ── Module 04: 25/5 Study Sprint Architecture (Main Image on LEFT, Text on RIGHT) ── */}
-        <section className="wellness-heroic-card wellness-heroic-card--text-right">
-          <img
-            src={studyFocusBg}
-            alt="Minimalist productivity workspace with glowing hourglass timer and open notebook"
-            className="wellness-heroic-bg"
-            loading="lazy"
-          />
-          <div className="wellness-heroic-overlay" />
-          <div className="wellness-heroic-content">
-            <span className="wellness-feature-badge">ATTENTION RETENTION</span>
-            <h2 className="wellness-feature-title">The 25/5 Study Sprint Architecture</h2>
-            <p className="wellness-feature-text">
-              Unbroken 4-hour cramming sessions trigger severe synaptic fatigue and an illusion of competence. Controlled intervals sustain high-density working memory and preserve study stamina.
-            </p>
-
-            <div className="wellness-sprint-cards">
-              {sprintPhases.map((sprint, idx) => (
-                <div key={idx} className="wellness-sprint-item">
-                  <div className="wellness-sprint-tag">{sprint.time}</div>
-                  <div className="wellness-sprint-details">
-                    <strong className="wellness-sprint-name">{sprint.phase}</strong>
-                    <p className="wellness-sprint-desc">{sprint.desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="wellness-tip-strip">
-              <span className="wellness-tip-accent" />
-              <p className="wellness-tip-text">
-                <strong>Attention Reality:</strong> Quality of revision beats raw desk hours. 100 minutes of structured sprints yield greater retention than 5 hours of distracted fatigue.
-              </p>
-            </div>
-          </div>
-
-          <div className="wellness-artwork-anchor-pill">
-            <ClockIcon size={16} />
-            <span>Ultradian Attention Cycle Optimization</span>
-          </div>
-        </section>
-
-        {/* ── Module 05: Sleep Architecture & Exam Eve (Main Image on RIGHT, Text on LEFT) ── */}
-        <section className="wellness-heroic-card wellness-heroic-card--text-left">
-          <img
-            src={sleepRoutineBg}
-            alt="Nocturnal bedroom scene with glowing bedside lamp and moonlit window"
-            className="wellness-heroic-bg"
-            loading="lazy"
-          />
-          <div className="wellness-heroic-overlay" />
-          <div className="wellness-heroic-content">
-            <span className="wellness-feature-badge">BRAIN RECHARGE</span>
-            <h2 className="wellness-feature-title">Protect Your Biological Hard Drive</h2>
-            <p className="wellness-feature-text">
-              Pulling an all-nighter before an exam degrades cognitive processing speed by 38%. Sleep is not time lost—it is the biological process of permanent memory encoding and write-back.
-            </p>
-
-            <div className="wellness-pillars-grid">
-              {sleepPillars.map((pillar, idx) => (
-                <div key={idx} className="wellness-pillar-box">
-                  <h4 className="wellness-pillar-heading">{pillar.title}</h4>
-                  <p className="wellness-pillar-body">{pillar.text}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="wellness-checklist-card">
-              <div className="wellness-checklist-top">
-                <CheckIcon size={16} />
-                <span className="wellness-checklist-title">Exam Eve Checklist (Completed by 8:30 PM)</span>
-              </div>
-              <div className="wellness-checklist-grid">
-                {eveChecklist.map((item, idx) => (
-                  <div key={idx} className="wellness-check-point">
-                    <span className="wellness-check-dot" />
-                    <span>{item}</span>
+              <div className="wellness-overview-grid">
+                {OVERVIEW_PILLARS.map((pillar) => (
+                  <div key={pillar.index} className="wellness-overview-item">
+                    <span className="wellness-overview-index">{pillar.index}</span>
+                    <h2 className="wellness-overview-title">{pillar.title}</h2>
+                    <p className="wellness-overview-text">{pillar.summary}</p>
                   </div>
                 ))}
               </div>
             </div>
-          </div>
 
-          <div className="wellness-artwork-anchor-pill">
-            <MoonIcon size={16} />
-            <span>Synaptic Long-Term Memory Transfer</span>
-          </div>
-        </section>
-
-        {/* ── Module 06: Programmer Ergonomics & Mobility (Main Image on LEFT, Text on RIGHT) ── */}
-        <section className="wellness-heroic-card wellness-heroic-card--text-right">
-          <img
-            src={ergonomicsBg}
-            alt="Modern programmer ergonomic workstation with mesh chair and elevated monitor"
-            className="wellness-heroic-bg"
-            loading="lazy"
-          />
-          <div className="wellness-heroic-overlay" />
-          <div className="wellness-heroic-content">
-            <span className="wellness-feature-badge">PHYSICAL ALIGNMENT</span>
-            <h2 className="wellness-feature-title">Combat Slouching &amp; Screen Fatigue</h2>
-            <p className="wellness-feature-text">
-              Hunched posture restricts thoracic expansion and reduces cerebral oxygenation by up to 20%. Counteract long coding and study marathons with physical alignment.
-            </p>
-
-            {/* Interactive Tabs */}
-            <div className="wellness-tab-bar" role="tablist" aria-label="Physical resilience modes">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'posture'}
-                className={`wellness-tab-btn ${activeTab === 'posture' ? 'wellness-tab-btn--active' : ''}`}
-                onClick={() => setActiveTab('posture')}
-              >
-                <ActivityIcon size={15} />
-                <span>Posture &amp; Eye Care</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'stretches'}
-                className={`wellness-tab-btn ${activeTab === 'stretches' ? 'wellness-tab-btn--active' : ''}`}
-                onClick={() => setActiveTab('stretches')}
-              >
-                <EyeIcon size={15} />
-                <span>3-Min Chair Stretches</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'energizer'}
-                className={`wellness-tab-btn ${activeTab === 'energizer' ? 'wellness-tab-btn--active' : ''}`}
-                onClick={() => setActiveTab('energizer')}
-              >
-                <DropletIcon size={15} />
-                <span>10-Min Energizer Circuit</span>
-              </button>
-            </div>
-
-            {/* Tab Contents */}
-            <div className="wellness-tab-content">
-              {activeTab === 'posture' && (
-                <div className="wellness-points-grid">
-                  {posturePoints.map((pt, idx) => (
-                    <div key={idx} className="wellness-point-card">
-                      <h4 className="wellness-point-title">{pt.title}</h4>
-                      <p className="wellness-point-desc">{pt.desc}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {activeTab === 'stretches' && (
-                <div className="wellness-stretches-list">
-                  {chairStretches.map((s, idx) => (
-                    <div key={idx} className="wellness-stretch-row">
-                      <span className="wellness-stretch-duration">{s.duration}</span>
-                      <div className="wellness-stretch-info">
-                        <strong className="wellness-stretch-name">{s.name}</strong>
-                        <p className="wellness-stretch-guide">{s.desc}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {activeTab === 'energizer' && (
-                <div className="wellness-energizer-list">
-                  {energizerCircuit.map((item, idx) => (
-                    <div key={idx} className="wellness-circuit-item">
-                      <span className="wellness-circuit-step">{item.step}</span>
-                      <div className="wellness-circuit-body">
-                        <div className="wellness-circuit-header">
-                          <strong className="wellness-circuit-name">{item.title}</strong>
-                          <span className="wellness-circuit-time">{item.time}</span>
-                        </div>
-                        <p className="wellness-circuit-desc">{item.desc}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="wellness-artwork-anchor-pill">
-            <ActivityIcon size={16} />
-            <span>Spinal Alignment &amp; Ciliary Eye Relief</span>
-          </div>
-        </section>
-
-        {/* ── Module 07: Long-Term Perspective & Self-Care (Main Image on RIGHT, Text on LEFT) ── */}
-        <section className="wellness-heroic-card wellness-heroic-card--text-left">
-          <img
-            src={perspectiveCalmBg}
-            alt="Inspiring tranquil mountain sunrise through study window"
-            className="wellness-heroic-bg"
-            loading="lazy"
-          />
-          <div className="wellness-heroic-overlay" />
-          <div className="wellness-heroic-content">
-            <span className="wellness-feature-badge">HEALTHY MINDSET</span>
-            <h2 className="wellness-feature-title">Exams Test Preparation, Not Your Human Worth</h2>
-            <p className="wellness-feature-text">
-              Semester exams evaluate specific syllabus coverage in a single 3-hour window—they do not define your intelligence, problem-solving capability, or future career potential.
-            </p>
-
-            <div className="wellness-warning-card">
-              <div className="wellness-warning-header">
-                <HeartIcon size={18} />
-                <span className="wellness-warning-label">Warning Signs to Pause &amp; Seek Rest</span>
+            <figure className="wellness-figure wellness-figure--hero">
+              <div className="wellness-figure-frame">
+                <img
+                  src={wellnessHeroImg}
+                  alt="Student studying calmly by a sunlit window with notebook and warm desk lamp"
+                  className="wellness-figure-img"
+                  loading="eager"
+                />
               </div>
-              <ul className="wellness-warning-items">
-                {warningSigns.map((sign, idx) => (
-                  <li key={idx} className="wellness-warning-item">
-                    <span className="wellness-warning-bullet" />
-                    <span>{sign}</span>
-                  </li>
+              <figcaption className="wellness-figure-caption">
+                Balanced study routines pair steady effort with daylight, offline notebooks, and unhurried rest.
+              </figcaption>
+            </figure>
+          </div>
+        </header>
+
+        {/* ── Mental Health ── */}
+        <section className="wellness-chapter" aria-labelledby="section-mental-health">
+          <div className="wellness-chapter-header">
+            <span className="wellness-kicker">
+              <HeartIcon size={15} />
+              <span>Mental Health</span>
+            </span>
+            <h2 id="section-mental-health" className="wellness-chapter-title">
+              Your Mind Needs Calm Stability, Not Constant Pressure
+            </h2>
+          </div>
+
+          <div className="wellness-split-grid">
+            <div className="wellness-prose-col">
+              <p className="wellness-paragraph">
+                Study stress rarely arrives all at once. More often it creeps in quietly: you begin rereading the same paragraph three times without remembering a line, feel guilty the moment you close your textbook, or measure your worth by how tired you look at the end of the day.
+              </p>
+              <p className="wellness-paragraph">
+                When your nervous system stays on high alert for days, memory and clear thinking are the first things to shrink. Treating your mental health gently is not lowering your standards—it is how you keep the clarity needed to actually understand what you are studying.
+              </p>
+
+              <blockquote className="wellness-pullquote">
+                An exam measures how much of a syllabus you recalled in three hours on one afternoon. It never measures your intelligence, your character, or the life you are capable of building.
+              </blockquote>
+            </div>
+
+            <figure className="wellness-figure">
+              <div className="wellness-figure-frame">
+                <img
+                  src={perspectiveCalmImg}
+                  alt="Calm student sitting with warm tea looking out at quiet morning mountains"
+                  className="wellness-figure-img"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption className="wellness-figure-caption">
+                Stepping back mentally for a few minutes restores perspective when exam worries begin feeling larger than life.
+              </figcaption>
+            </figure>
+          </div>
+
+          <div className="wellness-cards-grid wellness-cards-grid--four">
+            {MENTAL_HABITS.map((habit) => (
+              <div key={habit.title} className="wellness-reading-card">
+                <h3 className="wellness-card-title">{habit.title}</h3>
+                <p className="wellness-card-text">{habit.text}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="wellness-breath-panel">
+            <div className="wellness-breath-header">
+              <WindIcon size={18} />
+              <div>
+                <h3 className="wellness-breath-title">A Quiet One-Minute Reset When Stress Spikes</h3>
+                <p className="wellness-breath-subtitle">
+                  If your heart starts racing over a difficult chapter or upcoming test, read through this steady rhythm slowly before returning to your page:
+                </p>
+              </div>
+            </div>
+
+            <div className="wellness-breath-steps">
+              {BREATH_PHASES.map((phase) => (
+                <div key={phase.step} className="wellness-breath-step">
+                  <div className="wellness-breath-top">
+                    <span className="wellness-step-index">{phase.step}</span>
+                    <span className="wellness-breath-duration">{phase.duration}</span>
+                  </div>
+                  <strong className="wellness-breath-label">{phase.label}</strong>
+                  <p className="wellness-breath-detail">{phase.detail}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ── Screen Time Balance ── */}
+        <section className="wellness-chapter" aria-labelledby="section-screen-time">
+          <div className="wellness-chapter-header">
+            <span className="wellness-kicker">
+              <EyeIcon size={15} />
+              <span>Screen Time Balance</span>
+            </span>
+            <h2 id="section-screen-time" className="wellness-chapter-title">
+              Avoid Too Much Screen Time So Your Eyes and Attention Can Recover
+            </h2>
+          </div>
+
+          <div className="wellness-split-grid wellness-split-grid--reverse">
+            <figure className="wellness-figure">
+              <div className="wellness-figure-frame">
+                <img
+                  src={screenBalanceImg}
+                  alt="Sunlit wooden study desk with a closed laptop, phone placed away on a shelf, and open paper textbook and notebook"
+                  className="wellness-figure-img"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption className="wellness-figure-caption">
+                Closing the laptop for paper revision, keeping your phone across the room, and sitting near daylight relieve continuous eye strain.
+              </figcaption>
+            </figure>
+
+            <div className="wellness-prose-col">
+              <p className="wellness-paragraph">
+                Modern students carry a hidden double load of screen hours. You read PDFs, watch lectures, write code, and check assignments on a screen—and then pick up your phone to relax on yet another screen. Because your eyes and attention never get a true change of environment, mental exhaustion builds much faster than it used to.
+              </p>
+              <p className="wellness-paragraph">
+                Dry or aching eyes, mild tension headaches behind your forehead, stiff shoulders, and restless sleep are everyday signs that your screen time has outpaced your recovery. Cutting down unnecessary screen exposure gives your brain breathing room and brings back deeper concentration.
+              </p>
+            </div>
+          </div>
+
+          <div className="wellness-cards-grid wellness-cards-grid--four">
+            {SCREEN_HABITS.map((item) => {
+              const IconComponent = item.icon;
+              return (
+                <div key={item.title} className="wellness-reading-card">
+                  <div className="wellness-card-icon-row">
+                    <span className="wellness-icon-chip">
+                      <IconComponent size={18} />
+                    </span>
+                    <h3 className="wellness-card-title">{item.title}</h3>
+                  </div>
+                  <p className="wellness-card-text">{item.text}</p>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="wellness-comparison-grid">
+            <div className="wellness-comparison-col wellness-comparison-col--muted">
+              <h3 className="wellness-comparison-heading">Habits That Compound Screen Fatigue</h3>
+              <ul className="wellness-plain-list">
+                {SCREEN_COMPARISONS.drains.map((line) => (
+                  <li key={line}>{line}</li>
                 ))}
               </ul>
             </div>
 
-            <div className="wellness-disclaimer-box" role="note">
-              <ShieldAlertIcon size={18} className="wellness-disclaimer-icon" />
-              <p className="wellness-disclaimer-text">
-                <strong>Educational Disclaimer:</strong> This guide provides general lifestyle and self-care tips for academic preparation. It is not clinical or medical advice. If experiencing acute distress, reach out to trusted mentors, campus counselors, or medical professionals.
-              </p>
-            </div>
-          </div>
-
-          <div className="wellness-artwork-anchor-pill">
-            <HeartIcon size={16} />
-            <span>Perspective &amp; Self-Worth Re-anchoring</span>
-          </div>
-        </section>
-
-        {/* ── Section 8: Academic Return CTA ── */}
-        <section className="wellness-cta-section">
-          <div className="wellness-cta-container">
-            <p className="wellness-section-kicker">Back to Exam Prep</p>
-            <h2 className="wellness-cta-heading">Ready to Return to Your Studies?</h2>
-            <p className="wellness-cta-subheading">
-              Now that your mind is centered and your physiology is grounded, take this clarity back to your coursework with focused determination.
-            </p>
-
-            <div className="wellness-cta-grid">
-              <Link to="/books" className="wellness-cta-tile wellness-cta-tile--primary">
-                <div className="wellness-cta-tile-icon">
-                  <BookOpenIcon size={24} />
-                </div>
-                <div className="wellness-cta-tile-content">
-                  <strong className="wellness-cta-tile-title">Textbooks &amp; Notes</strong>
-                  <span className="wellness-cta-tile-desc">Curated BCA, DCA &amp; PGDCA semester books</span>
-                </div>
-                <ArrowRightIcon size={18} className="wellness-cta-tile-arrow" />
-              </Link>
-
-              <Link to="/questions" className="wellness-cta-tile">
-                <div className="wellness-cta-tile-icon">
-                  <SparklesIcon size={24} />
-                </div>
-                <div className="wellness-cta-tile-content">
-                  <strong className="wellness-cta-tile-title">Question Bank</strong>
-                  <span className="wellness-cta-tile-desc">Solved exam papers &amp; recurring topics</span>
-                </div>
-                <ArrowRightIcon size={18} className="wellness-cta-tile-arrow" />
-              </Link>
-
-              <Link to="/programming-solutions" className="wellness-cta-tile">
-                <div className="wellness-cta-tile-icon">
-                  <ArrowRightIcon size={24} />
-                </div>
-                <div className="wellness-cta-tile-content">
-                  <strong className="wellness-cta-tile-title">Programming Solutions</strong>
-                  <span className="wellness-cta-tile-desc">C, C++, Java, Python lab programs &amp; notes</span>
-                </div>
-                <ArrowRightIcon size={18} className="wellness-cta-tile-arrow" />
-              </Link>
-            </div>
-
-            <div className="wellness-closing-banner">
-              <p className="wellness-closing-note">
-                <strong className="brand-name">ExamFobiya</strong> Academic Companion: Study smart, rest intentionally, and remember that consistent preparation triumphs over last-minute panic.
-              </p>
+            <div className="wellness-comparison-col wellness-comparison-col--accent">
+              <h3 className="wellness-comparison-heading">Simple Swaps That Protect Focus</h3>
+              <ul className="wellness-plain-list">
+                {SCREEN_COMPARISONS.protects.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
             </div>
           </div>
         </section>
-      </div>
+
+        {/* ── Necessary Study Breaks ── */}
+        <section className="wellness-chapter" aria-labelledby="section-study-breaks">
+          <div className="wellness-chapter-header">
+            <span className="wellness-kicker">
+              <ClockIcon size={15} />
+              <span>Necessary Study Breaks</span>
+            </span>
+            <h2 id="section-study-breaks" className="wellness-chapter-title">
+              Taking Breaks Is Necessary for Memory—Not Time Taken Away from Studying
+            </h2>
+          </div>
+
+          <div className="wellness-split-grid">
+            <div className="wellness-prose-col">
+              <p className="wellness-paragraph">
+                Many students treat breaks like a reward you only earn after finishing an entire subject. In reality, your brain cannot absorb complex material continuously for hours without pausing. After roughly 45 to 50 minutes of heavy reading or debugging, focus narrows and you slip into passive staring—looking at notes while very little actually sticks.
+              </p>
+              <p className="wellness-paragraph">
+                Short, intentional pauses do the opposite of slowing you down. When you step away from your desk for a few minutes, your brain quietly sorts and links what you just read so you return sharper for the next session. Two focused blocks separated by real rest almost always beat four exhausted hours at the same chair.
+              </p>
+
+              <blockquote className="wellness-pullquote">
+                Rest is not a break from learning—it is the quiet half of learning where your brain sorts, stabilizes, and holds onto what you read.
+              </blockquote>
+            </div>
+
+            <figure className="wellness-figure">
+              <div className="wellness-figure-frame">
+                <img
+                  src={studyBreakImg}
+                  alt="College student standing by an open sunlit window holding a glass of water during a calm screen-free study break"
+                  className="wellness-figure-img"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption className="wellness-figure-caption">
+                Stepping up from your desk for water, daylight, and a screen-free view out the window resets attention cleanly.
+              </figcaption>
+            </figure>
+          </div>
+
+          <div className="wellness-rhythm-grid">
+            {BREAK_RHYTHM.map((block, idx) => (
+              <div key={block.stage} className="wellness-rhythm-card">
+                <div className="wellness-rhythm-top">
+                  <span className="wellness-step-index">0{idx + 1}</span>
+                  <span className="wellness-rhythm-window">{block.window}</span>
+                </div>
+                <h3 className="wellness-rhythm-stage">{block.stage}</h3>
+                <p className="wellness-rhythm-detail">{block.detail}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="wellness-comparison-grid">
+            <div className="wellness-comparison-col wellness-comparison-col--accent">
+              <h3 className="wellness-comparison-heading">What Counts as a Real Study Break</h3>
+              <ul className="wellness-plain-list">
+                {REAL_VS_FAKE_BREAKS.real.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="wellness-comparison-col wellness-comparison-col--muted">
+              <h3 className="wellness-comparison-heading">What Only Feels Like a Break</h3>
+              <ul className="wellness-plain-list">
+                {REAL_VS_FAKE_BREAKS.fake.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* ── Posture & Eye Distance ── */}
+        <section className="wellness-chapter" aria-labelledby="section-posture">
+          <div className="wellness-chapter-header">
+            <span className="wellness-kicker">
+              <ActivityIcon size={15} />
+              <span>Posture &amp; Eye Distance</span>
+            </span>
+            <h2 id="section-posture" className="wellness-chapter-title">
+              How to Sit, Keep Your Neck Aligned, and Distance Your Eyes from the Screen
+            </h2>
+          </div>
+
+          <div className="wellness-split-grid wellness-split-grid--reverse">
+            <figure className="wellness-figure">
+              <div className="wellness-figure-frame">
+                <img
+                  src={postureGuideImg}
+                  alt="Side profile of a student sitting upright in a supportive chair with ears aligned over shoulders, elevated laptop at eye level and arm length away, elbows and knees near 90 degrees, and feet flat on the floor"
+                  className="wellness-figure-img"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption className="wellness-figure-caption">
+                Sit back with lower back supported, ears over relaxed shoulders, knees and elbows near 90 degrees, and the screen at eye height roughly an arm&apos;s length away.
+              </figcaption>
+            </figure>
+
+            <div className="wellness-prose-col">
+              <p className="wellness-paragraph">
+                Long reading or coding sessions put quiet strain on your neck, shoulders, and eyes when your desk height forces you to hunch forward. Proper sitting posture keeps breathing relaxed and stops soreness from pulling your concentration off your work.
+              </p>
+              <p className="wellness-paragraph">
+                Sit all the way back so the chair supports your lower spine, plant both feet flat on the floor with knees near 90 degrees, and keep your elbows resting loosely by your sides. Just as importantly, keep your ears aligned directly over your shoulders with a level chin instead of leaning your head forward—and position your screen roughly 50 to 70 cm (an arm&apos;s length) away with its top third near eye level.
+              </p>
+
+              <blockquote className="wellness-pullquote">
+                Bring the screen up to your eyes rather than dropping your neck down to the screen. Your shoulders and eyes will both feel noticeably lighter by evening.
+              </blockquote>
+            </div>
+          </div>
+
+          <div className="wellness-rhythm-grid">
+            {POSTURE_METRICS.map((metric, idx) => (
+              <div key={metric.stage} className="wellness-rhythm-card">
+                <div className="wellness-rhythm-top">
+                  <span className="wellness-step-index">0{idx + 1}</span>
+                  <span className="wellness-rhythm-window">{metric.window}</span>
+                </div>
+                <h3 className="wellness-rhythm-stage">{metric.stage}</h3>
+                <p className="wellness-rhythm-detail">{metric.detail}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="wellness-cards-grid wellness-cards-grid--four">
+            {POSTURE_HABITS.map((item) => (
+              <div key={item.title} className="wellness-reading-card">
+                <h3 className="wellness-card-title">{item.title}</h3>
+                <p className="wellness-card-text">{item.text}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ── Sleep & Everyday Care ── */}
+        <section className="wellness-chapter wellness-chapter--last" aria-labelledby="section-recovery">
+          <div className="wellness-chapter-header">
+            <span className="wellness-kicker">
+              <MoonIcon size={15} />
+              <span>Sleep &amp; Everyday Care</span>
+            </span>
+            <h2 id="section-recovery" className="wellness-chapter-title">
+              Protect Your Sleep, Body, and Know When to Close the Books
+            </h2>
+          </div>
+
+          <div className="wellness-split-grid">
+            <div className="wellness-prose-col">
+              <p className="wellness-paragraph">
+                Mental clarity, eye comfort, and steady concentration all rest on ordinary physical habits. Pulling an all-nighter before a morning exam weakens recall far more than stopping an hour earlier for proper sleep. Deep sleep is when your brain strengthens the pathways you worked hard to build during the day.
+              </p>
+
+              <div className="wellness-basics-stack">
+                {DAILY_BODY_BASICS.map((item) => {
+                  const IconComponent = item.icon;
+                  return (
+                    <div key={item.label} className="wellness-basic-row">
+                      <span className="wellness-icon-chip">
+                        <IconComponent size={18} />
+                      </span>
+                      <div>
+                        <strong className="wellness-basic-label">{item.label}</strong>
+                        <p className="wellness-basic-detail">{item.detail}</p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <figure className="wellness-figure">
+              <div className="wellness-figure-frame">
+                <img
+                  src={sleepRoutineImg}
+                  alt="Quiet evening bedroom with warm bedside lamp and physical book instead of screens"
+                  className="wellness-figure-img"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption className="wellness-figure-caption">
+                Ending the evening with calm lighting and zero screens helps deep sleep lock in what you learned.
+              </figcaption>
+            </figure>
+          </div>
+
+          <div className="wellness-care-grid">
+            <div className="wellness-signals-card">
+              <h3 className="wellness-signals-title">Signs It Is Time to Pause and Reach Out</h3>
+              <p className="wellness-signals-lead">
+                Studying hard should feel challenging at times, never unbearable. If you notice any of these signs, step away from your desk and talk with someone you trust:
+              </p>
+              <ul className="wellness-plain-list">
+                {PAUSE_SIGNALS.map((signal) => (
+                  <li key={signal}>{signal}</li>
+                ))}
+              </ul>
+            </div>
+
+            <aside className="wellness-disclaimer-panel" aria-label="Reading guide disclaimer">
+              <div className="wellness-disclaimer-head">
+                <ShieldAlertIcon size={18} />
+                <span>Educational Reading Note</span>
+              </div>
+              <p className="wellness-disclaimer-body">
+                This page offers general everyday reflections on student mental well-being, reducing excessive screen time, and taking healthy study breaks. It is written strictly for reading and reflection, not as medical or clinical advice. Whenever stress feels persistent or heavy, please speak openly with family, trusted teachers, campus counselors, or a qualified healthcare professional.
+              </p>
+            </aside>
+          </div>
+        </section>
+
+        {/* ── Quiet Editorial Sign-Off ── */}
+        <footer className="wellness-signoff">
+          <p className="wellness-signoff-text">
+            <strong className="brand-name">ExamFobiya</strong> — Study steadily, give your eyes time off screens, and never hesitate to rest when your mind asks for air.
+          </p>
+        </footer>
+      </article>
     </div>
   );
 }

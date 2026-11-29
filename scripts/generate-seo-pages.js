@@ -91,25 +91,24 @@ const routes = [
   },
   {
     path: '/wellness',
-    title: 'Student Wellness & Exam Stress Management Visual Guide',
-    description: 'A visual academic guide and presentation on exam stress management, 4-4-4-4 box breathing diagram, 5-4-3-2-1 grounding, 25/5 study interval method, sleep consolidation, and desk ergonomics for BCA, DCA, and PGDCA students.',
-    keywords: 'exam stress guide, student mental health presentation, BCA study wellness, exam anxiety relief, 4-4-4-4 box breathing, 25/5 study method, desk ergonomics for programmers',
+    title: 'Wellness & Health Guide - Mental Health, Screen Balance, Posture & Study Breaks',
+    description: 'A calm reading guide for students on caring for mental health during exams, avoiding excessive screen time, sitting posture and eye-to-screen distance, and taking regular study breaks.',
+    keywords: 'student mental health, avoid too much screen time, importance of study breaks, sitting posture for students, eye to screen distance, neck alignment, healthy study habits',
     bodyContent: `
-      <main class="seo-shell-container" style="max-width:1600px;margin:0 auto;padding:2rem 1.5rem;font-family:Nunito,Quicksand,-apple-system,sans-serif;color:#182848;">
+      <main class="seo-shell-container" style="max-width:1200px;margin:0 auto;padding:2rem 1.5rem;font-family:Nunito,Quicksand,-apple-system,sans-serif;color:#182848;">
         <header style="margin-bottom:2rem;">
-          <span style="font-size:0.875rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#0d9488;">Visual Presentation &amp; Guide</span>
-          <h1 style="font-size:2.25rem;font-weight:800;margin:0.5rem 0 1rem;color:#0f172a;">Student Wellness &amp; Exam Stress Visual Guide</h1>
-          <p style="font-size:1.125rem;line-height:1.7;color:#475569;max-width:900px;">BCA, DCA, and PGDCA exam preparation requires sustained cognitive stamina and theoretical focus. Access this visual presentation covering cognitive state diagnosis, the 4-4-4-4 box breathing sequence diagram, 5-4-3-2-1 sensory grounding, the 25/5 focus interval timeline, sleep architecture, and programmer desk ergonomics.</p>
+          <span style="font-size:0.875rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#1d4ed8;">Quiet Reading Guide</span>
+          <h1 style="font-size:2.25rem;font-weight:800;margin:0.5rem 0 1rem;color:#0f172a;">Student Wellness &amp; Health Guide</h1>
+          <p style="font-size:1.125rem;line-height:1.7;color:#475569;max-width:900px;">A calm editorial reading guide for BCA, DCA, and PGDCA students covering how to protect mental health during exam preparation, avoid excessive screen time, maintain healthy sitting posture and eye-to-screen distance, and build necessary study breaks into daily routines.</p>
         </header>
         <section style="margin-bottom:2rem;background:#f8fafc;padding:1.5rem;border-radius:1rem;border:1px solid #e2e8f0;">
-          <h2 style="font-size:1.5rem;font-weight:700;margin-bottom:1rem;color:#0f172a;">Visual Presentation Modules</h2>
+          <h2 style="font-size:1.5rem;font-weight:700;margin-bottom:1rem;color:#0f172a;">Guide Sections</h2>
           <ul style="line-height:2;color:#334155;padding-left:1.25rem;">
-            <li><strong>Module 01: Pre-Study Cognitive State Diagnosis:</strong> Quick visual identification of panic, fatigue, distraction, and time pressure.</li>
-            <li><strong>Module 02: Neurological Reset Protocols:</strong> The 4-4-4-4 box breathing visual diagram and 5-4-3-2-1 sensory grounding infographic.</li>
-            <li><strong>Module 03: The 25/5 Cognitive Pacing Architecture:</strong> Visual timeline of the Pomodoro study interval methodology.</li>
-            <li><strong>Module 04: Cognitive Consolidation &amp; Sleep:</strong> Evening wind-down timeline, blue-light curfew, and exam eve logistics.</li>
-            <li><strong>Module 05: Desk Ergonomics &amp; Physical Resilience:</strong> Posture alignment illustration, 20-20-20 ocular rule graphic, and 3-minute chair stretches.</li>
-            <li><strong>Module 06: Perspective &amp; Self-Care:</strong> Educational self-care guidance and medical disclaimer.</li>
+            <li><strong>Mental Health:</strong> Recognizing silent burnout, keeping exams in perspective, practical mental habits, and a calm one-minute breathing reset.</li>
+            <li><strong>Screen Time Balance:</strong> Shifting revision onto paper, phone distance, the 20-20-20 eye habit, and setting a pre-sleep screen curfew.</li>
+            <li><strong>Necessary Study Breaks:</strong> Why breaks strengthen memory consolidation, sustainable study cadence, and real rest vs. fake scrolling breaks.</li>
+            <li><strong>Posture &amp; Eye Distance:</strong> How to sit upright with back and foot support, neutral neck alignment, and maintaining 50 to 70 cm (arm-length) eye-to-screen distance.</li>
+            <li><strong>Sleep &amp; Everyday Care:</strong> Restorative sleep, hydration, natural daylight, pause signals, and educational reading notice.</li>
           </ul>
         </section>
       </main>
