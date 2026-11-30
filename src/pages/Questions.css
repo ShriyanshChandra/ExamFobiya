@@ -104,8 +104,7 @@
 
 /* Light theme explicit border polish */
 :root:not([data-theme='dark']):not([data-theme='midnight']):not([data-theme='sunset']) .course-tab-pill:not(.active),
-[data-theme='light'] .course-tab-pill:not(.active),
-body:not(.dark-mode) .course-tab-pill:not(.active) {
+[data-theme='light'] .course-tab-pill:not(.active) {
   border: 1.5px solid #cbd5e1 !important;
   background: #f8fafc !important;
   color: #334155 !important;
@@ -113,8 +112,7 @@ body:not(.dark-mode) .course-tab-pill:not(.active) {
 }
 
 :root:not([data-theme='dark']):not([data-theme='midnight']):not([data-theme='sunset']) .course-tab-pill:not(.active):hover,
-[data-theme='light'] .course-tab-pill:not(.active):hover,
-body:not(.dark-mode) .course-tab-pill:not(.active):hover {
+[data-theme='light'] .course-tab-pill:not(.active):hover {
   border-color: var(--primary-color) !important;
   background: #ffffff !important;
   color: var(--primary-color) !important;

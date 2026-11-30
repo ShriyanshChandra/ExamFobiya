@@ -14,6 +14,10 @@ export const QuestionProvider = ({ children }) => {
     // We will stick to watching "universities" globally as it's a flat list.
     const [universities, setUniversities] = useState([]);
     const [questionPdfs, setQuestionPdfs] = useState([]);
+    const [solvedPyqs, setSolvedPyqs] = useState([]);
+    const [solvedPyqsLoading, setSolvedPyqsLoading] = useState(true);
+
+    const getSolvedPyqsCollection = () => collection(db, 'courses', 'solved_pyqs', 'items');
 
     useEffect(() => {
         // 1. Fetch ALL questions using collectionGroup
@@ -55,12 +59,32 @@ export const QuestionProvider = ({ children }) => {
             console.error('Error fetching question PDFs:', error);
         });
 
+        // 4. Fetch ALL Solved PYQ's under courses/solved_pyqs/items
+        const unsubscribeSolvedPyqs = onSnapshot(getSolvedPyqsCollection(), (snapshot) => {
+            const data = snapshot.docs
+                .map(d => ({
+                    id: d.id,
+                    ...d.data()
+                }))
+                .sort((a, b) => {
+                    const timeA = Date.parse(a.createdAt || a.updatedAt || '') || 0;
+                    const timeB = Date.parse(b.createdAt || b.updatedAt || '') || 0;
+                    return timeB - timeA;
+                });
+            setSolvedPyqs(data);
+            setSolvedPyqsLoading(false);
+        }, (error) => {
+            console.error('Error fetching solved PYQs:', error);
+            setSolvedPyqsLoading(false);
+        });
+
         setLoading(false);
 
         return () => {
             unsubscribeQuestions();
             unsubscribeUniversities();
             unsubscribePdfs();
+            unsubscribeSolvedPyqs();
         };
     }, []);
 
@@ -225,6 +249,64 @@ export const QuestionProvider = ({ children }) => {
         }
     };
 
+    // Solved PYQ's CRUD (Path: courses/solved_pyqs/items)
+    const sanitizeSolvedPyqFields = (pyqData) => ({
+        question: String(pyqData?.question || '').trim(),
+        solution: String(pyqData?.solution || '').trim(),
+        year: String(pyqData?.year || '').trim(),
+        subject: String(pyqData?.subject || '').trim(),
+        course: String(pyqData?.course || '').trim()
+    });
+
+    const addSolvedPyq = async (pyqData) => {
+        try {
+            const fields = sanitizeSolvedPyqFields(pyqData);
+            if (!fields.question || !fields.solution || !fields.year || !fields.subject || !fields.course) {
+                throw new Error('Question, Solution, Year, Subject, and Course are all required.');
+            }
+            const now = new Date().toISOString();
+            const docRef = await addDoc(getSolvedPyqsCollection(), {
+                ...fields,
+                createdAt: now,
+                updatedAt: now
+            });
+            notifyIndexNow(['/solved-pyqs']);
+            return docRef.id;
+        } catch (error) {
+            console.error('Error adding solved PYQ:', error);
+            throw error;
+        }
+    };
+
+    const updateSolvedPyq = async (id, pyqData) => {
+        try {
+            if (!id) throw new Error('Solved PYQ ID is required.');
+            const fields = sanitizeSolvedPyqFields(pyqData);
+            if (!fields.question || !fields.solution || !fields.year || !fields.subject || !fields.course) {
+                throw new Error('Question, Solution, Year, Subject, and Course are all required.');
+            }
+            await updateDoc(doc(db, 'courses', 'solved_pyqs', 'items', id), {
+                ...fields,
+                updatedAt: new Date().toISOString()
+            });
+            notifyIndexNow(['/solved-pyqs']);
+        } catch (error) {
+            console.error('Error updating solved PYQ:', error);
+            throw error;
+        }
+    };
+
+    const deleteSolvedPyq = async (id) => {
+        try {
+            if (!id) throw new Error('Solved PYQ ID is required.');
+            await deleteDoc(doc(db, 'courses', 'solved_pyqs', 'items', id));
+            notifyIndexNow(['/solved-pyqs']);
+        } catch (error) {
+            console.error('Error deleting solved PYQ:', error);
+            throw error;
+        }
+    };
+
     // Helper to get subjects (snapshot listener for specific course dropdown?)
     // Or just a one-time fetch helper
     // Helper to get subjects
@@ -236,6 +318,11 @@ export const QuestionProvider = ({ children }) => {
         <QuestionContext.Provider value={{
             questions,
             questionPdfs,
+            solvedPyqs,
+            solvedPyqsLoading,
+            addSolvedPyq,
+            updateSolvedPyq,
+            deleteSolvedPyq,
             updateQuestionPdf,
             deleteQuestionPdf,
             universities,

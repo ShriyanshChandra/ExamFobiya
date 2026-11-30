@@ -188,6 +188,20 @@ const Navbar = ({ setSearchQuery }) => {
           <li><Link to="/books" onMouseEnter={handleNavMouseEnter} onMouseLeave={handleNavMouseLeave} onClick={() => setIsOpen(false)}>Books</Link></li>
           <li><Link to="/questions" onMouseEnter={handleNavMouseEnter} onMouseLeave={handleNavMouseLeave} onClick={() => setIsOpen(false)}>Questions</Link></li>
           <li><Link to="/programming-solutions" onMouseEnter={handleNavMouseEnter} onMouseLeave={handleNavMouseLeave} onClick={() => setIsOpen(false)}>Programming Solutions</Link></li>
+          <li className="nav-item-has-badge">
+            <Link
+              to="/solved-pyqs"
+              className="nav-link-with-badge"
+              onMouseEnter={handleNavMouseEnter}
+              onMouseLeave={handleNavMouseLeave}
+              onClick={() => setIsOpen(false)}
+            >
+              <span className="nav-label-badge-anchor">
+                <span>Solved PYQ&apos;s</span>
+                <span className="nav-new-badge" aria-label="New">NEW</span>
+              </span>
+            </Link>
+          </li>
           <li><Link to="/about" onMouseEnter={handleNavMouseEnter} onMouseLeave={handleNavMouseLeave} onClick={() => setIsOpen(false)}>About Us</Link></li>
 
           {user?.role === 'admin' && (

@@ -71,6 +71,7 @@ const Maintenance = lazyWithRetry(() => import("./pages/Maintenance"));
 const Settings = lazyWithRetry(() => import("./pages/Settings"));
 const ProgrammingSolutions = lazyWithRetry(() => import("./pages/ProgrammingSolutions"));
 const AddProgrammingSolution = lazyWithRetry(() => import("./pages/AddProgrammingSolution"));
+const SolvedPyqs = lazyWithRetry(() => import("./pages/SolvedPyqs"));
 const ResetPassword = lazyWithRetry(() => import("./pages/ResetPassword"));
 const Wellness = lazyWithRetry(() => import("./pages/Wellness"));
 
@@ -113,6 +114,7 @@ function MainContent({ searchQuery }) {
             <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
             <Route path="/programming-solutions" element={<ProgrammingSolutions />} />
             <Route path="/programming-solutions/:id" element={<ProgrammingSolutions />} />
+            <Route path="/solved-pyqs" element={<SolvedPyqs />} />
             <Route path="/add-programming-solution" element={<ProtectedRoute requiredRole="admin"><AddProgrammingSolution /></ProtectedRoute>} />
             <Route path="/edit-programming-solution/:bookId/:solutionId" element={<ProtectedRoute requiredRole="admin"><AddProgrammingSolution /></ProtectedRoute>} />
             <Route path="/admin" element={<ProtectedRoute requiredRole="admin"><AdminDashboard /></ProtectedRoute>} />

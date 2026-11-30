@@ -67,6 +67,21 @@ const routes = [
     `
   },
   {
+    path: '/solved-pyqs',
+    title: "Solved PYQ's for BCA, DCA & PGDCA",
+    description: "Browse text-based solved previous year questions (Solved PYQ's) and answers for BCA, DCA, and PGDCA courses organized by year, subject, and course.",
+    keywords: "solved PYQs, solved previous year questions, BCA solved questions, DCA solved questions, PGDCA solved questions, university exam answers",
+    bodyContent: `
+      <main class="seo-shell-container" style="max-width:1200px;margin:0 auto;padding:2rem 1.5rem;font-family:Nunito,Quicksand,-apple-system,sans-serif;color:#182848;">
+        <header style="margin-bottom:2rem;">
+          <span style="font-size:0.875rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#2575fc;">Solved Question Bank</span>
+          <h1 style="font-size:2.25rem;font-weight:800;margin:0.5rem 0 1rem;color:#0f172a;">Solved PYQ&#39;s for BCA, DCA &amp; PGDCA</h1>
+          <p style="font-size:1.125rem;line-height:1.7;color:#475569;max-width:800px;">Review text-based solved previous year questions and structured exam answers for BCA, DCA, and PGDCA subjects filtered by course, year, and subject.</p>
+        </header>
+      </main>
+    `
+  },
+  {
     path: '/questions',
     title: 'BCA, DCA & PGDCA Previous Year Questions',
     description: 'Find previous year question papers for BCA, DCA, and PGDCA courses. Filter by course, year, and subject with PDF previews.',

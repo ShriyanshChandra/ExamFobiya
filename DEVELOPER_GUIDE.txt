@@ -123,6 +123,7 @@ ExamFobiya/
 │   │   ├── PWAInstallBanner.jsx                 : Custom bottom sheet handling beforeinstallprompt PWA install
 │   │   ├── ProtectedRoute.jsx                   : React Router wrapper enforcing auth and role requirements
 │   │   ├── RemoveBookModal.jsx                  : Specialized confirmation modal for deleting catalog books
+│   │   ├── SolvedPyqCard.jsx                    : Reusable text-based Solved PYQ card with expandable solution and copy control
 │   │   ├── SpotlightSection.jsx                 : Unified course spotlight showcase with capsule pill tabs and auto-scrolling marquee
 │   │   └── TopBar.jsx                           : Top header bar with social links, scroll-direction show/hide, user dropdown
 │   ├── context/
@@ -153,6 +154,8 @@ ExamFobiya/
 │   │   ├── ResetPassword.css                    : Glassmorphism styles, animated criteria SVGs, theme contrast rules
 │   │   ├── Search.jsx                           : Global cross-entity search results view with in-page PDF preview modal
 │   │   ├── Settings.jsx                         : User profile settings (username, password update, saved library tabs)
+│   │   ├── SolvedPyqs.jsx                       : Text-based Solved PYQ's explorer with inline admin add/edit modal & filters
+│   │   ├── SolvedPyqs.css                       : Theme-compatible styles for Solved PYQ's page, cards, and add/edit modal
 │   │   ├── TermsAndConditions.jsx               : User agreement and service terms
 │   │   ├── UploadQuestions.jsx                  : Batch question / PDF uploader with AI parsing and DOCX ingestion
 │   │   ├── Welcome.jsx                          : Post-signup onboarding welcome screen
@@ -284,6 +287,7 @@ B. Complete Route Matrix:
    /questions                       | Questions               | Public         | MaintenanceGuard
    /programming-solutions           | ProgrammingSolutions    | Public         | MaintenanceGuard
    /programming-solutions/:id       | ProgrammingSolutions    | Public         | MaintenanceGuard
+   /solved-pyqs                     | SolvedPyqs              | Public         | MaintenanceGuard
    /search                          | Search                  | Public         | MaintenanceGuard
    /about                           | About_us                | Public         | MaintenanceGuard
    /wellness                        | Wellness                | Public         | MaintenanceGuard
@@ -343,9 +347,14 @@ B. Complete Route Matrix:
    - State:
      * questions: Array<QuestionObject> (CollectionGroup 'questions')
      * questionPdfs: Array<PdfObject> (CollectionGroup 'questionPdfs')
+     * solvedPyqs: Array<SolvedPyqObject> (Collection 'courses/solved_pyqs/items', sorted newest first)
+     * solvedPyqsLoading: boolean
      * universities: Array<UniversityObject> (Collection 'universities')
      * loading: boolean
    - Methods:
+     * addSolvedPyq({ question, solution, year, subject, course }) -> Promise<string (docId)> (Target: /courses/solved_pyqs/items; notifies IndexNow for '/solved-pyqs')
+     * updateSolvedPyq(id, { question, solution, year, subject, course }) -> Promise<void>
+     * deleteSolvedPyq(id) -> Promise<void>
      * addQuestion(newQuestion) -> Promise<void> (Target: /courses/{course}/subjects/{subject}/questions)
      * updateQuestion(id, updates, parentPath) -> Promise<void>
      * deleteQuestion(id, parentPath) -> Promise<void>
@@ -417,7 +426,7 @@ B. Complete Route Matrix:
 10. Navbar:
     - File: src/components/Navbar.jsx
     - Props: { onSearch, searchQuery }
-    - Elements: Brand logo, search input, nav links (Books, Questions, Programming Solutions, About Us, Dashboard), Theme Switcher Dropdown (7 themes with active tick indicator), mobile drawer toggle, desktop user dropdown.
+    - Elements: Brand logo, search input, nav links (Home, Books, Questions, Programming Solutions, Solved PYQ's [with top-corner "NEW" badge], About Us, Dashboard), Theme Switcher Dropdown (7 themes with active tick indicator), mobile drawer toggle, desktop user dropdown.
     - Behavior: Desktop-only top navigation links with 7-second textWaveRipple animation on public links (suppressed on /admin Dashboard); links use stationary .nav-menu li hover triggers, vertical padding buffers, and pointer-events: none on ::after underline to prevent rapid mouseenter/mouseleave hover boundary flickering.
 
 11. NetworkStatusNotification:
@@ -471,9 +480,12 @@ B. Complete Route Matrix:
    - Description content is normalized to remove table borders, divider rows, extra blank lines, indentation, and repeated spaces while preserving coding-term backticks, function parentheses, formulas, and arrow separators.
    - The live Programming Solutions content includes the BCA Python Programming question bank through Question 150, the PGDCA Programming using C & C++ bank with 68 C and 66 C++ solutions, and 45 C# solutions for BCA Programming in .NET (Questions 1–31 and 33–46; Question 32 is omitted because the supplied prompt was incomplete). Records remain stored in the book document's `programmingSolutions` array.
 
+4b. SolvedPyqs (src/pages/SolvedPyqs.jsx):
+    - Features: Fully text-based Solved PYQ's repository matching the shared 95% / max-width: 100rem page shell. Includes course filter pills (All, BCA, DCA, PGDCA, plus custom courses), live search across question/solution/subject/year/course, dropdown filters (Course, Year, Subject), expandable solution panels with copy-to-clipboard, and an admin-only Add/Edit modal ordered as: Course (dropdown of available courses), Subject (dependent dropdown populated from Books/Questions under the selected course), Year (dropdown covering the past 15 years from current year), Question (textarea), and Solution (textarea), plus Delete confirmation.
+
 5. AdminDashboard (src/pages/AdminDashboard.jsx):
    - Features: Multi-tab administrative portal:
-     * Tab 1 (Analytics): Aggregated books, questions, and solutions counts; category charts.
+     * Tab 1 (Analytics): Aggregated books, questions, programming solutions, and Solved PYQ's counts; Content Breakdown / Distribution segmented bars (Books, Questions, Programming Solutions, Solved PYQ's).
      * Tab 2 (User Management): Registered user table with live keyword search, pagination, interactive column sorting on User Name, Role, and Joining Date via SVG chevron arrow indicators (^), action dropdown (Promote to Admin / Demote to User with notification email dispatch, Send Password Reset Email, Delete User Account).
      * Tab 3 (API Keys & Keep-Alive): Masked Brevo and Gemini key health, ping logs, manual ping triggers.
      * Tab 4 (System Controls): Global Maintenance Mode toggle.
@@ -493,7 +505,7 @@ B. Complete Route Matrix:
    - Features: Admin interface to update or delete uploaded question paper PDFs, edit labels, update exam years, and manage document links.
 
 10. Search (src/pages/Search.jsx):
-    - Features: Global cross-entity search results spanning Books, Question Papers, and Code Solutions; query parameter synchronization; in-page PDF preview modal; inline code viewer.
+    - Features: Global cross-entity search results spanning Books, Question Papers, Code Solutions, and Solved PYQ's; query parameter synchronization; in-page PDF preview modal; inline code/solution viewers.
 
 11. Login (src/pages/Login.jsx):
     - Features: Interactive 3D book-flip authentication portal styled with cloth cover, edge-leaf depth, and running heads:
@@ -638,6 +650,18 @@ C. Authentication & Authorization Middleware (verifyAdminToken):
      * uploadedAt: string (ISO timestamp)
    - Note: Queried globally via collectionGroup(db, 'questionPdfs').
 
+4b. Nested Collection: /courses/solved_pyqs/items/{pyqId}
+    - Document ID: Auto-generated string.
+    - Fields:
+      * question: string (plain text)
+      * solution: string (plain text)
+      * year: string (e.g. "2024")
+      * subject: string
+      * course: string (e.g. "BCA")
+      * createdAt: string (ISO timestamp)
+      * updatedAt: string (ISO timestamp)
+    - Note: Covered by Firestore rule match /courses/{document=**} (public read, admin write).
+
 5. Collection: /universities/{universityId}
    - Document ID: Auto-generated string.
    - Fields:
@@ -764,7 +788,7 @@ POST   | /api/send-welcome-email                    | Public      | Sends welcom
 POST   | /api/auth/send-password-reset              | Public      | Generates Firebase reset link & sends via Brevo
 POST   | /api/admin/send-password-reset             | Admin       | Admin-triggered password reset email dispatch
 POST   | /api/admin/notify-role-change              | Public/Admin| Sends promotion/demotion notification email
-GET    | /api/admin/analytics                       | Admin       | Aggregates books, questions, and solutions counts
+GET    | /api/admin/analytics                       | Admin       | Aggregates books, questions, programming solutions, and Solved PYQ's counts & breakdowns
 GET    | /api/admin/api-keys-status                 | Admin       | Returns Brevo and Gemini key health & ping history
 POST   | /api/admin/keepalive-ping                  | Admin       | Manually triggers keep-alive pings for API keys
 POST   | /api/admin/maintenance-mode                | Admin       | Enables or disables global site maintenance mode
@@ -1060,7 +1084,8 @@ All 7 Supported Themes & Visual Profiles:
 
 Theme Contrast & Accessibility Mandates:
 - All custom components must use var(--text-color) or var(--text-muted) for text and var(--card-bg) or var(--surface-bg) for backgrounds.
-- For accent badges and pill buttons (.pdf-card-course, .pdf-view-btn, .questions-search-btn, .pdf-edit-btn, .course-tab-pill.active, .lang-tab-pill.active), icon and text colors are governed by var(--on-accent).
+- For accent badges and action buttons (.pdf-card-course, .pdf-view-btn, .questions-search-btn, .pdf-edit-btn), icon and text colors are governed by var(--on-accent).
+- Active filter pills (.course-tab-pill.active, .lang-tab-pill.active) use #ffffff text on --primary-color backgrounds in Light, Vintage, Ocean, and Nord themes, and dark high-contrast text (var(--surface-text) / #000000) on bright accent backgrounds in Dark, Midnight, and Sunset themes; inactive pill light overrides exclude sunset and midnight (avoid body:not(.dark-mode) selectors).
 - In dark themes (dark, midnight, sunset), borders and glassmorphic overlays use rgba with light alpha channels (rgba(255,255,255,0.12) to rgba(255,255,255,0.25)) to guarantee visible separation from dark background canvases.
 
 ================================================================================
