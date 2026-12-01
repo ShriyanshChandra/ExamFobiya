@@ -139,39 +139,6 @@
   margin-bottom: 0;
 }
 
-.solved-pyq-copy-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.32rem 0.7rem;
-  border-radius: 0.45rem;
-  border: 1px solid var(--surface-border);
-  background: var(--card-bg);
-  color: var(--text-color);
-  font-size: 0.8rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
-}
-
-.solved-pyq-copy-btn:hover:not(:disabled) {
-  border-color: var(--primary-color);
-  color: var(--primary-color);
-  transform: translateY(-1px);
-}
-
-[data-theme='dark'] .solved-pyq-copy-btn:hover:not(:disabled),
-[data-theme='midnight'] .solved-pyq-copy-btn:hover:not(:disabled),
-[data-theme='sunset'] .solved-pyq-copy-btn:hover:not(:disabled) {
-  border-color: var(--accent-color);
-  color: var(--accent-color);
-}
-
-.solved-pyq-copy-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 .solved-pyq-solution-text {
   font-size: 0.96rem;
   line-height: 1.72;
@@ -179,6 +146,78 @@
   white-space: pre-wrap;
   word-break: break-word;
   font-weight: 500;
+}
+
+/* Login-required placeholder panel below search bar */
+.solved-pyq-auth-gate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.15rem;
+  max-width: 61.25rem;
+  margin: 1.75rem auto 0;
+  padding: 2.5rem 1.5rem;
+  border-radius: 0.75rem;
+  border: 1px dashed var(--surface-border);
+  background: color-mix(in srgb, var(--text-color) 2%, var(--card-bg));
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.solved-pyq-auth-gate-message {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--text-color);
+}
+
+.solved-pyq-login-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 9rem;
+  padding: 0.72rem 1.85rem;
+  border-radius: 62.5rem;
+  border: none;
+  background: var(--primary-color);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.96rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--primary-color) 32%, transparent);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.solved-pyq-login-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--primary-color) 40%, transparent);
+}
+
+.solved-pyq-login-btn:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent-color) 40%, transparent);
+  outline-offset: 0.1875rem;
+}
+
+[data-theme='dark'] .solved-pyq-login-btn {
+  background: linear-gradient(135deg, var(--accent-color), #f5c800);
+  color: #000000;
+  box-shadow: 0 4px 18px color-mix(in srgb, var(--accent-color) 30%, transparent);
+}
+
+[data-theme='midnight'] .solved-pyq-login-btn {
+  background: linear-gradient(135deg, var(--accent-color), #06b6d4);
+  color: var(--surface-text);
+  box-shadow: 0 4px 18px color-mix(in srgb, var(--accent-color) 30%, transparent);
+}
+
+[data-theme='sunset'] .solved-pyq-login-btn {
+  background: linear-gradient(135deg, #ff7e5f, #feb47b);
+  color: #4a2f4f;
+  box-shadow: 0 4px 18px rgba(255, 126, 95, 0.35);
 }
 
 /* Add / Edit Modal */
@@ -394,6 +433,20 @@
 
   .solved-pyq-solution-box {
     padding: 0.85rem;
+  }
+
+  .solved-pyq-auth-gate {
+    padding: 1.75rem 1rem;
+    margin-top: 1.25rem;
+  }
+
+  .solved-pyq-auth-gate-message {
+    font-size: 0.98rem;
+  }
+
+  .solved-pyq-login-btn {
+    width: 100%;
+    max-width: 14rem;
   }
 
   .solved-pyq-modal-actions {

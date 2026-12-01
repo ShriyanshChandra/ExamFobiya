@@ -100,7 +100,7 @@ ExamFobiya/
 │   │   ├── PWAInstallBanner.jsx                 : Custom bottom sheet handling beforeinstallprompt PWA install
 │   │   ├── ProtectedRoute.jsx                   : React Router wrapper enforcing auth and role requirements
 │   │   ├── RemoveBookModal.jsx                  : Specialized confirmation modal for deleting catalog books
-│   │   ├── SolvedPyqCard.jsx                    : Reusable text-based Solved PYQ card with expandable solution and copy control
+│   │   ├── SolvedPyqCard.jsx                    : Reusable text-based Solved PYQ card with expandable solution panel
 │   │   ├── SpotlightSection.jsx                 : Unified course spotlight showcase with capsule pill tabs and auto-scrolling marquee
 │   │   └── TopBar.jsx                           : Top header bar with social links, scroll-direction show/hide, user dropdown
 │   ├── context/
@@ -359,7 +359,7 @@ C. Maintenance Guard Flow:
    - State:
      * questions: Array<QuestionObject> (CollectionGroup 'questions')
      * questionPdfs: Array<PdfObject> (CollectionGroup 'questionPdfs')
-     * solvedPyqs: Array<SolvedPyqObject> (Collection 'courses/solved_pyqs/items', sorted newest first)
+     * solvedPyqs: Array<SolvedPyqObject> (Collection 'courses/solved_pyqs/items', subscribed only when authenticated via AuthContext; sorted newest first)
      * solvedPyqsLoading: boolean
      * universities: Array<UniversityObject> (Collection 'universities')
      * loading: boolean
@@ -496,7 +496,7 @@ C. Maintenance Guard Flow:
 14b. SolvedPyqCard:
     - File: src/components/SolvedPyqCard.jsx
     - Props: { pyq, isExpanded, onToggleExpand, isAdmin, onEdit, onDelete }
-    - Behavior: Renders a sectioned text-based Solved PYQ card (Course badge, Subject, Year pill, Question text, View/Hide Solution accordion, Solution text box with clipboard Copy button, and optional Admin Edit/Delete buttons). Shared between SolvedPyqs.jsx and Search.jsx.
+    - Behavior: Renders a sectioned text-based Solved PYQ card (Course badge, Subject, Year pill, Question text, View/Hide Solution accordion, plain-text Solution panel, and optional Admin Edit/Delete buttons). Shared between SolvedPyqs.jsx and Search.jsx.
 
 15. SpotlightSection:
     - File: src/components/SpotlightSection.jsx
@@ -530,7 +530,7 @@ C. Maintenance Guard Flow:
    - The live Programming Solutions content includes the BCA Python Programming question bank through Question 150, the PGDCA Programming using C & C++ bank with 68 C and 66 C++ solutions, and 45 C# solutions for BCA Programming in .NET (Questions 1–31 and 33–46; Question 32 is omitted because the supplied prompt was incomplete). Records remain stored in the book document's `programmingSolutions` array.
 
 4b. SolvedPyqs (src/pages/SolvedPyqs.jsx):
-    - Features: Fully text-based Solved PYQ's repository matching the shared 95% / max-width: 100rem page shell. Includes course filter pills (All, BCA, DCA, PGDCA, plus custom courses), live search across question/solution/subject/year/course, dropdown filters (Course, Year, Subject), expandable solution panels with copy-to-clipboard, and an admin-only Add/Edit modal ordered as: Course (dropdown of available courses), Subject (dependent dropdown populated from Books/Questions under the selected course), Year (dropdown covering the past 15 years from current year), Question (textarea), and Solution (textarea), plus Delete confirmation.
+    - Features: Fully text-based Solved PYQ's repository matching the shared 95% / max-width: 100rem page shell. Includes course filter pills (All, BCA, DCA, PGDCA, plus custom courses), live search across question/solution/subject/year/course, dropdown filters (Course, Year, Subject), expandable solution panels, and an admin-only Add/Edit modal ordered as: Course (dropdown of available courses), Subject (dependent dropdown populated from Books/Questions under the selected course), Year (dropdown covering the past 15 years from current year), Question (textarea), and Solution (textarea), plus Delete confirmation. Non-logged-in visitors can open the page header/search bar but see an inline login gate ("You have not Logged In. Please log in to access." with a Login button navigating to /login) instead of questions.
 
 5. AdminDashboard (src/pages/AdminDashboard.jsx):
    - Features: Multi-tab administrative portal:
@@ -683,7 +683,7 @@ A. Collections & Data Schemas:
       * course: string (e.g. "BCA")
       * createdAt: string (ISO timestamp)
       * updatedAt: string (ISO timestamp)
-    - Security: Covered by match /courses/{document=**} (public read, admin write).
+    - Security: Covered by match /courses/{course} (requires request.auth != null when course == 'solved_pyqs'; public read for other courses, admin write for all). Also gated client-side in QuestionContext, SolvedPyqs, and Search.
 
 5. /universities/{universityId}
    - Document ID: Auto-generated string

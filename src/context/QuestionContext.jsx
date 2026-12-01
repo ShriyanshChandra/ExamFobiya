@@ -1,11 +1,13 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import { db } from '../firebase';
 import { collection, collectionGroup, onSnapshot, addDoc, deleteDoc, doc, updateDoc, writeBatch, setDoc, getDocs } from 'firebase/firestore';
+import { useAuth } from './AuthContext';
 import { notifyIndexNow } from '../services/IndexNowService';
 
 const QuestionContext = createContext();
 
 export const QuestionProvider = ({ children }) => {
+    const { user, loading: authLoading } = useAuth();
     const [questions, setQuestions] = useState([]);
     const [loading, setLoading] = useState(true);
     // Subjects and Universities will likely be fetched on demand or derived, 
@@ -59,7 +61,29 @@ export const QuestionProvider = ({ children }) => {
             console.error('Error fetching question PDFs:', error);
         });
 
-        // 4. Fetch ALL Solved PYQ's under courses/solved_pyqs/items
+        setLoading(false);
+
+        return () => {
+            unsubscribeQuestions();
+            unsubscribeUniversities();
+            unsubscribePdfs();
+        };
+    }, []);
+
+    // 4. Fetch ALL Solved PYQ's under courses/solved_pyqs/items only for authenticated users
+    useEffect(() => {
+        if (authLoading) {
+            setSolvedPyqsLoading(true);
+            return undefined;
+        }
+
+        if (!user) {
+            setSolvedPyqs([]);
+            setSolvedPyqsLoading(false);
+            return undefined;
+        }
+
+        setSolvedPyqsLoading(true);
         const unsubscribeSolvedPyqs = onSnapshot(getSolvedPyqsCollection(), (snapshot) => {
             const data = snapshot.docs
                 .map(d => ({
@@ -78,15 +102,8 @@ export const QuestionProvider = ({ children }) => {
             setSolvedPyqsLoading(false);
         });
 
-        setLoading(false);
-
-        return () => {
-            unsubscribeQuestions();
-            unsubscribeUniversities();
-            unsubscribePdfs();
-            unsubscribeSolvedPyqs();
-        };
-    }, []);
+        return () => unsubscribeSolvedPyqs();
+    }, [user?.uid, authLoading]);
 
     // Helper to add question to nested path
     // Path: courses/{course}/subjects/{subject}/questions

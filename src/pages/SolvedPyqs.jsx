@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useBooks } from '../context/BookContext';
 import { useQuestions } from '../context/QuestionContext';
@@ -26,7 +26,8 @@ const EMPTY_FORM = {
 
 const SolvedPyqs = () => {
   const location = useLocation();
-  const { user } = useAuth();
+  const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
   const { books, loading: booksLoading } = useBooks();
   const {
     questionPdfs,
@@ -498,8 +499,25 @@ const SolvedPyqs = () => {
           </div>
         )}
 
-        {/* Results */}
-        {solvedPyqsLoading ? (
+        {/* Results (Questions visible only to logged-in users) */}
+        {authLoading ? (
+          <div className="questions-loading-container" style={{ minHeight: '240px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Loader text="Checking access..." size={140} />
+          </div>
+        ) : !user ? (
+          <div className="solved-pyq-auth-gate" role="status" data-nosnippet="true">
+            <p className="solved-pyq-auth-gate-message">
+              You have not Logged In. Please log in to access.
+            </p>
+            <button
+              type="button"
+              className="solved-pyq-login-btn"
+              onClick={() => navigate('/login', { state: { resetCover: Date.now() } })}
+            >
+              Login
+            </button>
+          </div>
+        ) : solvedPyqsLoading ? (
           <div className="questions-loading-container" style={{ minHeight: '240px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Loader text="Loading solved PYQ's..." size={140} />
           </div>

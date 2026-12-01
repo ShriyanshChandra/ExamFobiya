@@ -406,9 +406,9 @@ function Search({ searchQuery: searchQueryProp }) {
     return rows;
   }, [searchQuery, books]);
 
-  // Filter solved PYQs
+  // Filter solved PYQs (only accessible to logged-in users)
   const filteredSolvedPyqs = React.useMemo(() => {
-    if (!searchQuery) return [];
+    if (!user || !searchQuery) return [];
     const q = searchQuery.toLowerCase();
     return solvedPyqs.filter(pyq =>
       (pyq.question && pyq.question.toLowerCase().includes(q)) ||
@@ -417,7 +417,7 @@ function Search({ searchQuery: searchQueryProp }) {
       (pyq.course && pyq.course.toLowerCase().includes(q)) ||
       (pyq.year && String(pyq.year).toLowerCase().includes(q))
     );
-  }, [searchQuery, solvedPyqs]);
+  }, [user, searchQuery, solvedPyqs]);
 
   const canAddBook = user && user.role === 'admin';
 
@@ -503,7 +503,7 @@ function Search({ searchQuery: searchQueryProp }) {
         <p className="search-summary-text" style={{ margin: 0, padding: 0, background: "transparent", boxShadow: "none" }}>
           Showing results for: "{searchQuery}"<br />
           <span style={{ fontSize: '0.9rem', marginTop: '5px', display: 'block' }}>
-            Found {filteredBooks.length} Books, {filteredQuestions.length} Questions, {filteredSolutions.length} Solutions &amp; {filteredSolvedPyqs.length} Solved PYQ&apos;s
+            Found {filteredBooks.length} Books, {filteredQuestions.length} Questions{user ? `, ${filteredSolutions.length} Solutions & ${filteredSolvedPyqs.length} Solved PYQ's` : <> &amp; {filteredSolutions.length} Solutions</>}
           </span>
         </p>
       </div>
@@ -742,7 +742,7 @@ function Search({ searchQuery: searchQueryProp }) {
       )}
 
       {/* --- SOLVED PYQ'S SECTION --- */}
-      {filteredSolvedPyqs.length > 0 && (
+      {user && filteredSolvedPyqs.length > 0 && (
         <div className="search-section-block">
           <h2 className="search-section-heading">Solved PYQ&apos;s</h2>
           <div className="pdf-results-list">
