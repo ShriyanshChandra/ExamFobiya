@@ -169,7 +169,7 @@ ExamFobiya/
 │   │       ├── Wellness.css                     : Editorial magazine styling, Questions-matched 95%/100rem shell, 7-theme contrast tokens
 │   │       └── WellnessIcons.jsx                : Pure SVG line icons avoiding emojis for accessibility & compliance
 │   ├── services/
-│   │   ├── AnalyticsService.js                  : Admin analytics fetcher, API status, manual ping trigger
+│   │   ├── AnalyticsService.js                  : Admin analytics fetcher, API status, manual ping trigger, localStorage cache & admin-only parallel loader
 │   │   ├── ErrorLoggerService.js                : Firestore client error logger (excludes localhost)
 │   │   ├── IndexNowService.js                   : Instant search engine indexation client
 │   │   ├── SystemSettingsService.js             : Maintenance mode fetcher, setter, and subscriber
@@ -520,7 +520,7 @@ B. Complete Route Matrix:
     - Features: Fully text-based Solved PYQ's repository matching the shared 95% / max-width: 100rem page shell. Includes course filter pills (All, BCA, DCA, PGDCA, plus custom courses), live search across question/solution/subject/year/course, dropdown filters (Course, Year, Subject), expandable solution panels, and an admin-only Add/Edit modal ordered as: Course (dropdown of available courses), Subject (dependent dropdown populated from Books/Questions under the selected course), Year (dropdown covering the past 15 years from current year), Question (textarea), and Solution (textarea), plus Delete confirmation. Non-logged-in visitors can open the page header/search bar but see an inline login gate ("You have not Logged In. Please log in to access." with a Login button navigating to /login) instead of questions.
 
 5. AdminDashboard (src/pages/AdminDashboard.jsx):
-   - Features: Multi-tab administrative portal:
+   - Features: Multi-tab administrative portal with instant cached/progressive rendering (no full-screen blocking loader) and admin-gated parallel data fetching (MainContent evaluates startup auth once and preloads /admin + parallel telemetry only for already-logged-in admins; guests, regular users, and later admin logins skip startup preload, while verified admins mounting /admin load all 5 dashboard sections concurrently with localStorage cache + pulsing stat skeletons):
      * Tab 1 (Analytics): Aggregated books, questions, programming solutions, and Solved PYQ's counts; Content Breakdown / Distribution segmented bars (Books, Questions, Programming Solutions, Solved PYQ's).
      * Tab 2 (User Management): Registered user table with live keyword search, pagination, interactive column sorting on User Name, Role, and Joining Date via SVG chevron arrow indicators (^), action dropdown (Promote to Admin / Demote to User with notification email dispatch, Send Password Reset Email, Delete User Account).
      * Tab 3 (API Keys & Keep-Alive): Masked Brevo and Gemini key health, ping logs, manual ping triggers.
@@ -825,7 +825,7 @@ POST   | /api/send-welcome-email                    | Public      | Sends welcom
 POST   | /api/auth/send-password-reset              | Public      | Generates Firebase reset link & sends via Brevo
 POST   | /api/admin/send-password-reset             | Admin       | Admin-triggered password reset email dispatch
 POST   | /api/admin/notify-role-change              | Public/Admin| Sends promotion/demotion notification email
-GET    | /api/admin/analytics                       | Admin       | Aggregates books, questions, programming solutions, and Solved PYQ's counts & breakdowns
+GET    | /api/admin/analytics                       | Admin       | Aggregates books, questions, programming solutions, and Solved PYQ's counts & breakdowns (uses Firestore .select() field projections, 60s TTL cache, and in-flight deduplication; supports ?refresh=1)
 GET    | /api/admin/api-keys-status                 | Admin       | Returns Brevo and Gemini key health & ping history
 POST   | /api/admin/keepalive-ping                  | Admin       | Manually triggers keep-alive pings for API keys
 POST   | /api/admin/maintenance-mode                | Admin       | Enables or disables global site maintenance mode

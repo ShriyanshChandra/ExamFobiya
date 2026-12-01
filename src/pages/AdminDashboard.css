@@ -2853,3 +2853,22 @@ body.dark-mode .system-kicker {
         max-width: 6.5rem;
     }
 }
+
+.dashboard-stat-skeleton {
+    display: inline-block;
+    width: 3.4rem;
+    height: 0.9em;
+    border-radius: 0.65rem;
+    vertical-align: middle;
+    background: color-mix(in srgb, var(--text-color) 14%, transparent);
+    animation: dashboard-skeleton-pulse 1.3s ease-in-out infinite;
+}
+
+@keyframes dashboard-skeleton-pulse {
+    0%, 100% {
+        opacity: 0.45;
+    }
+    50% {
+        opacity: 0.85;
+    }
+}

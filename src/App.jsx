@@ -1,5 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, useLocation, Navigate, useNavigate } from "react-router-dom";
-import React, { useEffect, useState, Suspense } from "react";
+import React, { useEffect, useRef, useState, Suspense } from "react";
 import Navbar from "./components/Navbar";
 import TopBar from "./components/TopBar";
 import Footer from "./components/Footer";
@@ -11,7 +11,8 @@ import { ThemeProvider } from "./context/ThemeContext";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { BookProvider } from "./context/BookContext";
 import { QuestionProvider, useQuestions } from "./context/QuestionContext";
-import { routeLoaders, prefetchPrimaryRoutes } from "./utils/routes";
+import { routeLoaders, prefetchPrimaryRoutes, prefetchRoute } from "./utils/routes";
+import { isAdminUser, preloadAdminDashboardData } from "./services/AnalyticsService";
 import { subscribeToMaintenanceMode, fetchMaintenanceMode, getCachedMaintenanceMode } from "./services/SystemSettingsService";
 
 import PWAInstallBanner from "./components/PWAInstallBanner";
@@ -98,6 +99,8 @@ function MainContent({ searchQuery }) {
   const { pathname } = useLocation();
   const isHomePage = pathname === '/';
   const { ensureQuestionPdfsLoaded } = useQuestions();
+  const { user, loading: authLoading } = useAuth();
+  const adminStartupCheckedRef = useRef(false);
 
   // Warm primary route chunks and question PDF cache in idle time after initial load
   useEffect(() => {
@@ -127,6 +130,42 @@ function MainContent({ searchQuery }) {
       }
     };
   }, [ensureQuestionPdfsLoaded]);
+
+  // Evaluate once when auth settles at startup: only pre-warm & parallel-load Admin Dashboard
+  // if the visitor is already authenticated as an admin. Guests, regular users, and sessions
+  // that log into admin later skip this startup preload.
+  useEffect(() => {
+    if (authLoading || adminStartupCheckedRef.current) return;
+    adminStartupCheckedRef.current = true;
+
+    if (!isAdminUser(user)) return;
+
+    let cancelled = false;
+    let idleId = null;
+    let timerId = null;
+
+    const warmAdmin = () => {
+      if (cancelled) return;
+      prefetchRoute('/admin');
+      preloadAdminDashboardData(user);
+    };
+
+    if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+      idleId = window.requestIdleCallback(warmAdmin, { timeout: 1200 });
+    } else {
+      timerId = window.setTimeout(warmAdmin, 300);
+    }
+
+    return () => {
+      cancelled = true;
+      if (idleId !== null && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId);
+      }
+      if (timerId !== null) {
+        window.clearTimeout(timerId);
+      }
+    };
+  }, [authLoading, user]);
 
   return (
     <main className={`p-6 ${isHomePage ? 'home-main' : 'page-main'}`} style={{ paddingTop: "5rem" }}>

@@ -1,11 +1,19 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { fetchAnalyticsData, fetchApiKeysStatus, triggerApiKeyPing } from '../services/AnalyticsService';
-import { fetchRecentClientErrors, toggleErrorResolved, purgeErrorsFromFirebase } from '../services/ErrorLoggerService';
-import { fetchRegisteredUsers, updateUserRole, sendPasswordResetEmailToUser, deleteUserAccount } from '../services/UserService';
-import { fetchMaintenanceMode, setMaintenanceMode } from '../services/SystemSettingsService';
+import {
+    DEFAULT_ANALYTICS,
+    DEFAULT_API_KEYS_DATA,
+    fetchApiKeysStatus,
+    getCachedAdminDashboardData,
+    isAdminUser,
+    startAdminDashboardParallelLoad,
+    triggerApiKeyPing
+} from '../services/AnalyticsService';
+import { toggleErrorResolved, purgeErrorsFromFirebase } from '../services/ErrorLoggerService';
+import { updateUserRole, sendPasswordResetEmailToUser, deleteUserAccount } from '../services/UserService';
+import { getCachedMaintenanceMode, setMaintenanceMode } from '../services/SystemSettingsService';
+import { useAuth } from '../context/AuthContext';
 import { useQuestions } from '../context/QuestionContext';
 import { exportToCSV } from '../utils/csvExporter';
-import Loader from '../components/Loader';
 import ConfirmationModal from '../components/ConfirmationModal';
 import CodeXmlIcon from '../components/CodeXmlIcon';
 import useSEO from '../utils/useSEO';
@@ -19,19 +27,15 @@ const AdminDashboard = () => {
         noindex: true
     });
 
+    const { user, loading: authLoading } = useAuth();
     const { solvedPyqs } = useQuestions();
+    const initialCachedDashboard = useMemo(
+        () => (isAdminUser(user) ? getCachedAdminDashboardData(user.uid) : null),
+        [user]
+    );
 
-    const [stats, setStats] = useState({
-        totalBooks: 0,
-        genreData: [],
-        totalQuestions: 0,
-        questionsData: [],
-        totalProgrammingSolutions: 0,
-        programmingData: [],
-        totalSolvedPyqs: 0,
-        solvedPyqsData: [],
-        hasSolvedPyqsData: false
-    });
+    const [stats, setStats] = useState(() => initialCachedDashboard?.stats || DEFAULT_ANALYTICS);
+    const [loadingStats, setLoadingStats] = useState(() => !initialCachedDashboard?.stats);
     const [clientErrors, setClientErrors] = useState([]);
     const [loadingErrors, setLoadingErrors] = useState(true);
     const [expandedErrorId, setExpandedErrorId] = useState(null);
@@ -39,14 +43,13 @@ const AdminDashboard = () => {
     const [confirmResolveTarget, setConfirmResolveTarget] = useState(null);
     const [confirmPurgeErrorsTarget, setConfirmPurgeErrorsTarget] = useState(false);
     const [purgingErrors, setPurgingErrors] = useState(false);
-    const [loading, setLoading] = useState(true);
 
-    const [maintenanceMode, setMaintenanceModeState] = useState(false);
+    const [maintenanceMode, setMaintenanceModeState] = useState(() => getCachedMaintenanceMode());
     const [togglingMaintenance, setTogglingMaintenance] = useState(false);
     const [confirmMaintenanceTarget, setConfirmMaintenanceTarget] = useState(false);
 
-    const [apiKeysData, setApiKeysData] = useState({ lastPingFormatted: 'Never', keys: [] });
-    const [loadingApiKeys, setLoadingApiKeys] = useState(true);
+    const [apiKeysData, setApiKeysData] = useState(() => initialCachedDashboard?.apiKeysData || DEFAULT_API_KEYS_DATA);
+    const [loadingApiKeys, setLoadingApiKeys] = useState(() => !initialCachedDashboard?.apiKeysData);
     const [pingingKeyId, setPingingKeyId] = useState(null);
     const [pingFeedback, setPingFeedback] = useState(null);
 
@@ -76,6 +79,7 @@ const AdminDashboard = () => {
     }, []);
 
     const loadApiKeysStatus = async () => {
+        if (!isAdminUser(user)) return;
         try {
             const data = await fetchApiKeysStatus();
             setApiKeysData(data);
@@ -86,39 +90,66 @@ const AdminDashboard = () => {
         }
     };
 
-    const loadUsersData = async () => {
-        try {
-            const data = await fetchRegisteredUsers();
-            setUsers(data);
-        } catch (err) {
-            console.error("Failed to load users:", err);
-        } finally {
-            setLoadingUsers(false);
-        }
-    };
-
     useEffect(() => {
-        const loadDashboardData = async () => {
-            const data = await fetchAnalyticsData();
-            setStats(data);
-            setLoading(false);
-            loadApiKeysStatus();
-            loadUsersData();
+        // Only run parallel dashboard loading when auth is settled and confirmed as admin
+        if (authLoading || !isAdminUser(user)) {
+            return undefined;
+        }
 
-            fetchMaintenanceMode().then(isMaint => setMaintenanceModeState(isMaint)).catch(() => {});
+        const cached = getCachedAdminDashboardData(user.uid);
+        if (cached?.stats) {
+            setStats(cached.stats);
+            setLoadingStats(false);
+        }
+        if (cached?.apiKeysData) {
+            setApiKeysData(cached.apiKeysData);
+            setLoadingApiKeys(false);
+        }
 
-            try {
-                const errors = await fetchRecentClientErrors(50);
-                setClientErrors(errors);
-            } catch (err) {
-                console.error("Failed to load client errors:", err);
-            } finally {
-                setLoadingErrors(false);
+        const parallelBatch = startAdminDashboardParallelLoad(user);
+        if (!parallelBatch) {
+            return undefined;
+        }
+
+        let isMounted = true;
+
+        parallelBatch.analyticsPromise.then((res) => {
+            if (!isMounted) return;
+            if (res?.ok || !cached?.stats) {
+                setStats(res?.value || DEFAULT_ANALYTICS);
             }
-        };
+            setLoadingStats(false);
+        });
 
-        loadDashboardData();
-    }, []);
+        parallelBatch.apiKeysPromise.then((res) => {
+            if (!isMounted) return;
+            if (res?.ok || !cached?.apiKeysData) {
+                setApiKeysData(res?.value || DEFAULT_API_KEYS_DATA);
+            }
+            setLoadingApiKeys(false);
+        });
+
+        parallelBatch.usersPromise.then((data) => {
+            if (!isMounted) return;
+            setUsers(Array.isArray(data) ? data : []);
+            setLoadingUsers(false);
+        });
+
+        parallelBatch.maintenancePromise.then((isMaint) => {
+            if (!isMounted || isMaint === null) return;
+            setMaintenanceModeState(isMaint);
+        });
+
+        parallelBatch.errorsPromise.then((errors) => {
+            if (!isMounted) return;
+            setClientErrors(Array.isArray(errors) ? errors : []);
+            setLoadingErrors(false);
+        });
+
+        return () => {
+            isMounted = false;
+        };
+    }, [authLoading, user]);
 
     const handlePingKey = async (targetId) => {
         setPingingKeyId(targetId);
@@ -460,7 +491,9 @@ const AdminDashboard = () => {
                 <div className="segmented-bar-row">
                     <div className="segmented-bar-label">{label}</div>
                     <div className="segmented-bar-track">
-                        <div className="segmented-bar-empty">No data</div>
+                        <div className="segmented-bar-empty">
+                            {loadingStats ? 'Loading distribution...' : 'No data'}
+                        </div>
                     </div>
                 </div>
             );
@@ -507,73 +540,76 @@ const AdminDashboard = () => {
         );
     };
 
-    const summaryCards = useMemo(() => ([
-        {
-            label: 'Total Users',
-            value: users.length,
-            accentClass: 'accent-accent',
-            iconClass: 'icon-accent',
-            icon: (
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                    <circle cx="9" cy="7" r="4"></circle>
-                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                </svg>
-            )
-        },
-        {
-            label: 'Total Books',
-            value: stats.totalBooks,
-            accentClass: 'accent-secondary',
-            iconClass: 'icon-secondary',
-            icon: (
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-                </svg>
-            )
-        },
-        {
-            label: 'Questions',
-            value: stats.totalQuestions,
-            accentClass: 'accent-primary',
-            iconClass: 'icon-primary',
-            icon: (
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                    <polyline points="14 2 14 8 20 8"></polyline>
-                    <line x1="16" y1="13" x2="8" y2="13"></line>
-                    <line x1="16" y1="17" x2="8" y2="17"></line>
-                    <polyline points="10 9 9 9 8 9"></polyline>
-                </svg>
-            )
-        },
-        {
-            label: 'Programming Solutions',
-            value: stats.totalProgrammingSolutions,
-            accentClass: 'accent-secondary',
-            iconClass: 'icon-secondary',
-            icon: <CodeXmlIcon size="1.5rem" />
-        },
-        {
-            label: "Solved PYQ's",
-            value: resolvedTotalSolvedPyqs,
-            accentClass: 'accent-primary',
-            iconClass: 'icon-primary',
-            icon: (
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                    <polyline points="14 2 14 8 20 8"></polyline>
-                    <polyline points="9 15 11 17 15 13"></polyline>
-                </svg>
-            )
-        }
-    ]), [stats, users, resolvedTotalSolvedPyqs]);
+    const summaryCards = useMemo(() => {
+        const formatValue = (val, isCardLoading) => (
+            isCardLoading ? <span className="dashboard-stat-skeleton" aria-label="Loading" /> : val
+        );
+        const solvedPyqsStillLoading = loadingStats && !stats.hasSolvedPyqsData && solvedPyqs.length === 0;
 
-    if (loading) {
-        return <Loader text="Loading Dashboard..." size={150} fullScreen />;
-    }
+        return [
+            {
+                label: 'Total Users',
+                value: formatValue(users.length, loadingUsers),
+                accentClass: 'accent-accent',
+                iconClass: 'icon-accent',
+                icon: (
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                )
+            },
+            {
+                label: 'Total Books',
+                value: formatValue(stats.totalBooks, loadingStats),
+                accentClass: 'accent-secondary',
+                iconClass: 'icon-secondary',
+                icon: (
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                )
+            },
+            {
+                label: 'Questions',
+                value: formatValue(stats.totalQuestions, loadingStats),
+                accentClass: 'accent-primary',
+                iconClass: 'icon-primary',
+                icon: (
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                )
+            },
+            {
+                label: 'Programming Solutions',
+                value: formatValue(stats.totalProgrammingSolutions, loadingStats),
+                accentClass: 'accent-secondary',
+                iconClass: 'icon-secondary',
+                icon: <CodeXmlIcon size="1.5rem" />
+            },
+            {
+                label: "Solved PYQ's",
+                value: formatValue(resolvedTotalSolvedPyqs, solvedPyqsStillLoading),
+                accentClass: 'accent-primary',
+                iconClass: 'icon-primary',
+                icon: (
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <polyline points="9 15 11 17 15 13"></polyline>
+                    </svg>
+                )
+            }
+        ];
+    }, [stats, users.length, loadingUsers, loadingStats, resolvedTotalSolvedPyqs, solvedPyqs.length]);
 
     return (
         <div className="admin-dashboard-container">

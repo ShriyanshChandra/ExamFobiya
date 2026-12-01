@@ -146,7 +146,7 @@ ExamFobiya/
 │   │       ├── Wellness.css                     : Editorial magazine styling, Questions-matched 95%/100rem shell, 7-theme contrast tokens
 │   │       └── WellnessIcons.jsx                : Pure SVG line icons avoiding emojis for accessibility & compliance
 │   ├── services/
-│   │   ├── AnalyticsService.js                  : Admin analytics fetcher, API status, manual ping trigger
+│   │   ├── AnalyticsService.js                  : Admin analytics fetcher, API status, manual ping trigger, localStorage cache & admin-only parallel loader
 │   │   ├── ErrorLoggerService.js                : Firestore client error logger (excludes localhost)
 │   │   ├── IndexNowService.js                   : Instant search engine indexation client
 │   │   ├── SystemSettingsService.js             : Maintenance mode fetcher, setter, and subscriber
@@ -574,7 +574,7 @@ C. Maintenance Guard Flow:
     - Features: Fully text-based Solved PYQ's repository matching the shared 95% / max-width: 100rem page shell. Includes course filter pills (All, BCA, DCA, PGDCA, plus custom courses), live search across question/solution/subject/year/course, dropdown filters (Course, Year, Subject), expandable solution panels, and an admin-only Add/Edit modal ordered as: Course (dropdown of available courses), Subject (dependent dropdown populated from Books/Questions under the selected course), Year (dropdown covering the past 15 years from current year), Question (textarea), and Solution (textarea), plus Delete confirmation. Non-logged-in visitors can open the page header/search bar but see an inline login gate ("You have not Logged In. Please log in to access." with a Login button navigating to /login) instead of questions.
 
 5. AdminDashboard (src/pages/AdminDashboard.jsx):
-   - Features: Multi-tab administrative portal:
+   - Features: Multi-tab administrative portal with progressive rendering and admin-gated parallel data loading (MainContent checks auth once at startup and preloads /admin + parallel telemetry strictly for already-authenticated admins; guests, regular users, and sessions logging in later skip startup preload, while verified admins mounting /admin fetch all 5 sections in parallel with localStorage caching and skeleton placeholders):
      * Tab 1 (Analytics): Aggregated books, questions, programming solutions, and Solved PYQ's counts; Content Breakdown / Distribution segmented bars (Books, Questions, Programming Solutions, Solved PYQ's).
      * Tab 2 (User Management): Registered user table with live keyword search, pagination, interactive column sorting on User Name, Role, and Joining Date via SVG chevron arrow indicators (^), action dropdown (Promote to Admin / Demote to User with notification email dispatch, Send Password Reset Email, Delete User Account).
      * Tab 3 (API Keys & Keep-Alive): Masked Brevo and Gemini key health, ping logs, manual ping triggers.
@@ -914,6 +914,7 @@ Base URL Resolution: src/utils/api.js (DEV: http://127.0.0.1:5000, PROD: VITE_AP
 
 9. GET /api/admin/analytics [Requires verifyAdminToken]
    - Auth: Admin
+   - Query optimization: Uses Firestore .select() projections on books, questionPdfs, and courses/solved_pyqs/items with a 60s in-memory cache + concurrent request deduplication (?refresh=1 bypasses cache).
    - Responses:
      * 200: {
          "totalBooks": number,

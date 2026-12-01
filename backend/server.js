@@ -528,72 +528,106 @@ app.post('/api/reset-password', sensitiveActionLimiter, async (req, res) => {
     }
 });
 
+const ADMIN_ANALYTICS_CACHE_TTL_MS = 60 * 1000;
+let adminAnalyticsCache = {
+    data: null,
+    expiresAt: 0
+};
+let inFlightAdminAnalyticsPromise = null;
+
+const computeAdminAnalytics = async () => {
+    const database = getFirestore();
+    const [booksSnapshot, questionPdfsSnapshot, solvedPyqsSnapshot] = await Promise.all([
+        database.collection('books')
+            .select('createdAt', 'genre', 'category', 'programmingSolutions', 'hasProgrammingSolution')
+            .get(),
+        database.collectionGroup('questionPdfs')
+            .select('course')
+            .get(),
+        database.collection('courses').doc('solved_pyqs').collection('items')
+            .select('course')
+            .get()
+    ]);
+
+    const genreCounts = {};
+    let newBooksCount = 0;
+    let totalProgrammingSolutions = 0;
+    const programmingByGenre = {};
+
+    booksSnapshot.forEach((bookDoc) => {
+        const data = bookDoc.data();
+
+        if (isRecentDate(data.createdAt)) {
+            newBooksCount += 1;
+        }
+
+        const genre = data.genre || data.category || 'Uncategorized';
+        genreCounts[genre] = (genreCounts[genre] || 0) + 1;
+
+        // Count programming solutions
+        const solCount = Array.isArray(data.programmingSolutions)
+            ? data.programmingSolutions.length
+            : (data.hasProgrammingSolution ? 1 : 0);
+        totalProgrammingSolutions += solCount;
+        if (solCount > 0) {
+            programmingByGenre[genre] = (programmingByGenre[genre] || 0) + solCount;
+        }
+    });
+
+    // Count questions by course
+    const questionsByCourse = {};
+    questionPdfsSnapshot.forEach((qDoc) => {
+        const data = qDoc.data();
+        const course = data.course || 'Other';
+        questionsByCourse[course] = (questionsByCourse[course] || 0) + 1;
+    });
+
+    // Count solved PYQs by course
+    const solvedPyqsByCourse = {};
+    solvedPyqsSnapshot.forEach((pyqDoc) => {
+        const data = pyqDoc.data();
+        const course = (data.course || '').trim() || 'Other';
+        solvedPyqsByCourse[course] = (solvedPyqsByCourse[course] || 0) + 1;
+    });
+
+    return {
+        totalBooks: booksSnapshot.size,
+        newBooksCount,
+        genreData: Object.entries(genreCounts).map(([name, value]) => ({ name, value })),
+        totalQuestions: questionPdfsSnapshot.size,
+        questionsData: Object.entries(questionsByCourse).map(([name, value]) => ({ name, value })),
+        totalProgrammingSolutions,
+        programmingData: Object.entries(programmingByGenre).map(([name, value]) => ({ name, value })),
+        totalSolvedPyqs: solvedPyqsSnapshot.size,
+        solvedPyqsData: Object.entries(solvedPyqsByCourse).map(([name, value]) => ({ name, value }))
+    };
+};
+
 app.get('/api/admin/analytics', verifyAdminToken, async (req, res) => {
     try {
-        const database = getFirestore();
-        const [booksSnapshot, questionPdfsSnapshot, solvedPyqsSnapshot] = await Promise.all([
-            database.collection('books').get(),
-            database.collectionGroup('questionPdfs').get(),
-            database.collection('courses').doc('solved_pyqs').collection('items').get()
-        ]);
+        const forceRefresh = req.query.refresh === '1';
+        const now = Date.now();
 
-        const genreCounts = {};
-        let newBooksCount = 0;
-        let totalProgrammingSolutions = 0;
-        const programmingByGenre = {};
+        if (!forceRefresh && adminAnalyticsCache.data && now < adminAnalyticsCache.expiresAt) {
+            return res.status(200).json(adminAnalyticsCache.data);
+        }
 
-        booksSnapshot.forEach((bookDoc) => {
-            const data = bookDoc.data();
+        if (!inFlightAdminAnalyticsPromise || forceRefresh) {
+            inFlightAdminAnalyticsPromise = computeAdminAnalytics()
+                .then((analyticsPayload) => {
+                    adminAnalyticsCache = {
+                        data: analyticsPayload,
+                        expiresAt: Date.now() + ADMIN_ANALYTICS_CACHE_TTL_MS
+                    };
+                    return analyticsPayload;
+                })
+                .finally(() => {
+                    inFlightAdminAnalyticsPromise = null;
+                });
+        }
 
-            if (isRecentDate(data.createdAt)) {
-                newBooksCount += 1;
-            }
-
-            const genre = data.genre || data.category || 'Uncategorized';
-            genreCounts[genre] = (genreCounts[genre] || 0) + 1;
-
-            // Count programming solutions
-            const solCount = Array.isArray(data.programmingSolutions)
-                ? data.programmingSolutions.length
-                : (data.hasProgrammingSolution ? 1 : 0);
-            totalProgrammingSolutions += solCount;
-            if (solCount > 0) {
-                programmingByGenre[genre] = (programmingByGenre[genre] || 0) + solCount;
-            }
-        });
-
-        // Count questions by course
-        const questionsByCourse = {};
-        questionPdfsSnapshot.forEach((qDoc) => {
-            const data = qDoc.data();
-            const course = data.course || 'Other';
-            questionsByCourse[course] = (questionsByCourse[course] || 0) + 1;
-        });
-
-        // Count solved PYQs by course
-        const solvedPyqsByCourse = {};
-        solvedPyqsSnapshot.forEach((pyqDoc) => {
-            const data = pyqDoc.data();
-            const course = (data.course || '').trim() || 'Other';
-            solvedPyqsByCourse[course] = (solvedPyqsByCourse[course] || 0) + 1;
-        });
-
-        const genreData = Object.entries(genreCounts).map(([name, value]) => ({ name, value }));
-        const questionsData = Object.entries(questionsByCourse).map(([name, value]) => ({ name, value }));
-        const programmingData = Object.entries(programmingByGenre).map(([name, value]) => ({ name, value }));
-        const solvedPyqsData = Object.entries(solvedPyqsByCourse).map(([name, value]) => ({ name, value }));
-
-        res.status(200).json({
-            totalBooks: booksSnapshot.size,
-            newBooksCount,
-            genreData,
-            totalQuestions: questionPdfsSnapshot.size,
-            questionsData,
-            totalProgrammingSolutions,
-            programmingData,
-            totalSolvedPyqs: solvedPyqsSnapshot.size,
-            solvedPyqsData
-        });
+        const payload = await inFlightAdminAnalyticsPromise;
+        res.status(200).json(payload);
     } catch (error) {
         console.error('Error fetching admin analytics:', error);
         res.status(500).json({ error: 'Failed to fetch analytics data.' });

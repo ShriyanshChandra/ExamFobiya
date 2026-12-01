@@ -4,6 +4,7 @@ import { onAuthStateChanged, signInWithEmailAndPassword, signOut, createUserWith
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { getApiUrl } from '../utils/api';
 import { sendWelcomeEmail } from '../services/UserService';
+import { clearAdminDashboardCache } from '../services/AnalyticsService';
 
 const AuthContext = createContext(null);
 
@@ -35,6 +36,7 @@ export const AuthProvider = ({ children }) => {
                     setUser(item);
                 }
             } else {
+                clearAdminDashboardCache();
                 setUser(null);
             }
             setLoading(false);
@@ -157,6 +159,7 @@ export const AuthProvider = ({ children }) => {
     }, []);
 
     const logout = useCallback(() => {
+        clearAdminDashboardCache();
         return signOut(auth);
     }, []);
 
