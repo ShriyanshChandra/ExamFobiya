@@ -37,10 +37,21 @@
     }
 }
 
+@keyframes bookCardReveal {
+    from {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
 .book-card {
     background-color: var(--card-bg);
     border-radius: 1.125rem;
-    filter: drop-shadow(0 12px 24px rgba(17, 24, 39, 0.12));
+    box-shadow: 0 12px 24px rgba(17, 24, 39, 0.12);
     text-align: left;
     border: 1px solid rgba(15, 23, 42, 0.08);
     height: auto;
@@ -48,42 +59,44 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.4s ease, border-color 0.4s ease;
+    transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.35s ease, border-color 0.35s ease;
     cursor: pointer;
     overflow: hidden;
     position: relative;
     padding: 0;
     contain: layout paint;
-    transform: translateZ(0);
-    will-change: transform;
 }
 
-.book-card:not(.is-marquee) {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 420px;
+.book-card--reveal {
+    animation: bookCardReveal 0.28s ease-out both;
 }
 
-/* ─── Balanced Water Drop Ripple Wave (GPU Composited) ─── */
+@media (prefers-reduced-motion: reduce) {
+    .book-card--reveal {
+        animation: none;
+    }
+}
+
+/* ─── Balanced Water Drop Ripple Wave (activated on hover only) ─── */
 .book-card::after {
     content: '';
     position: absolute;
     top: var(--card-mouse-y, 50%);
     left: var(--card-mouse-x, 50%);
-    width: 750px;
-    height: 750px;
+    width: 480px;
+    height: 480px;
     border-radius: 50%;
     border: 2px solid color-mix(in srgb, var(--primary-color) 65%, white);
-    box-shadow: 0 0 18px color-mix(in srgb, var(--primary-color) 50%, transparent),
-                inset 0 0 18px color-mix(in srgb, var(--primary-color) 30%, transparent);
-    filter: blur(5px);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--primary-color) 45%, transparent),
+                inset 0 0 14px color-mix(in srgb, var(--primary-color) 25%, transparent);
     transform: translate3d(-50%, -50%, 0) scale(0);
     pointer-events: none;
     opacity: 0;
     z-index: 3;
-    will-change: transform, opacity;
 }
 
 .book-card:hover::after {
+    will-change: transform, opacity;
     animation: waterRippleWave 0.85s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
 }
 
@@ -103,19 +116,19 @@
 
 .book-card:hover {
     transform: translateY(-6px);
-    filter: drop-shadow(0 18px 30px rgba(15, 23, 42, 0.16));
+    box-shadow: 0 18px 30px rgba(15, 23, 42, 0.16);
     border-color: color-mix(in srgb, var(--primary-color) 45%, transparent);
 }
 
 [data-theme='dark'] .book-card {
     background: #1e1e1e;
     border: 1px solid rgba(255, 255, 255, 0.15);
-    filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.45));
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.45);
     color: #eee;
 }
 
 [data-theme='dark'] .book-card:hover {
-    filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.6));
+    box-shadow: 0 16px 28px rgba(0, 0, 0, 0.6);
     border-color: color-mix(in srgb, var(--primary-color) 60%, transparent);
 }
 

@@ -4,7 +4,6 @@ import { useBooks } from "../context/BookContext";
 import { useQuestions } from "../context/QuestionContext";
 import { useAuth } from "../context/AuthContext";
 import BookCard from "../components/BookCard";
-import RemoveBookModal from "../components/RemoveBookModal";
 import ConfirmationModal from "../components/ConfirmationModal";
 import SolvedPyqCard from "../components/SolvedPyqCard";
 import Loader from "../components/Loader";
@@ -14,6 +13,8 @@ import "./Questions.css";
 import "./ProgrammingSolutions.css";
 import "./SolvedPyqs.css";
 import "./Search.css";
+
+const RemoveBookModal = React.lazy(() => import("../components/RemoveBookModal"));
 
 // Language run instructions helper for programming solutions
 const getRunInstructions = (language) => {
@@ -167,7 +168,7 @@ function Search({ searchQuery: searchQueryProp }) {
   const [searchParams] = useSearchParams();
   const searchQuery = searchParams.get('q') || searchQueryProp || "";
   const { books, removeBook, updateBook, deleteProgrammingSolution, loading } = useBooks(); 
-  const { questionPdfs, deleteQuestionPdf, solvedPyqs, deleteSolvedPyq } = useQuestions();
+  const { questionPdfs, deleteQuestionPdf, solvedPyqs, deleteSolvedPyq } = useQuestions({ subscribePdfs: true });
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -785,12 +786,14 @@ function Search({ searchQuery: searchQueryProp }) {
       )}
 
       {bookToRemove && (
-        <RemoveBookModal
-          isOpen={isRemoveModalOpen}
-          onClose={handleCloseModal}
-          onConfirm={handleConfirmRemove}
-          book={bookToRemove}
-        />
+        <React.Suspense fallback={null}>
+          <RemoveBookModal
+            isOpen={isRemoveModalOpen}
+            onClose={handleCloseModal}
+            onConfirm={handleConfirmRemove}
+            book={bookToRemove}
+          />
+        </React.Suspense>
       )}
 
       <ConfirmationModal

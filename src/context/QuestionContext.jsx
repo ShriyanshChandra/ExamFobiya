@@ -1,4 +1,4 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
+import React, { createContext, useState, useContext, useEffect, useCallback, useMemo } from 'react';
 import { db } from '../firebase';
 import { collection, collectionGroup, onSnapshot, addDoc, deleteDoc, doc, updateDoc, writeBatch, setDoc, getDocs } from 'firebase/firestore';
 import { useAuth } from './AuthContext';
@@ -9,11 +9,6 @@ const QuestionContext = createContext();
 export const QuestionProvider = ({ children }) => {
     const { user, loading: authLoading } = useAuth();
     const [questions, setQuestions] = useState([]);
-    const [loading, setLoading] = useState(true);
-    // Subjects and Universities will likely be fetched on demand or derived, 
-    // but for now we can keep global lists or refetch based on course.
-    // However, with nested structure, watching ALL subjects globally might be expensive if scaled.
-    // We will stick to watching "universities" globally as it's a flat list.
     const [universities, setUniversities] = useState([]);
     const [questionPdfs, setQuestionPdfs] = useState([]);
     const [solvedPyqs, setSolvedPyqs] = useState([]);
@@ -21,35 +16,27 @@ export const QuestionProvider = ({ children }) => {
 
     const getSolvedPyqsCollection = () => collection(db, 'courses', 'solved_pyqs', 'items');
 
+    const [pdfsRequested, setPdfsRequested] = useState(false);
+    const [pdfsLoaded, setPdfsLoaded] = useState(false);
+    const [questionsRequested, setQuestionsRequested] = useState(false);
+    const [universitiesRequested, setUniversitiesRequested] = useState(false);
+
+    const ensureQuestionPdfsLoaded = useCallback(() => {
+        setPdfsRequested(true);
+    }, []);
+
+    const ensureQuestionsLoaded = useCallback(() => {
+        setQuestionsRequested(true);
+    }, []);
+
+    const ensureUniversitiesLoaded = useCallback(() => {
+        setUniversitiesRequested(true);
+    }, []);
+
+    // Lazy subscription: only subscribe to questionPdfs when a page that displays them mounts
     useEffect(() => {
-        // 1. Fetch ALL questions using collectionGroup
-        // This effectively flattens the nested structure for display
-        const unsubscribeQuestions = onSnapshot(collectionGroup(db, 'questions'), (snapshot) => {
-            const data = snapshot.docs.map(doc => ({
-                id: doc.id,
-                ...doc.data(),
-                // We might want to store the parent reference path for easy updates
-                parentPath: doc.ref.parent.path
-            }));
+        if (!pdfsRequested) return undefined;
 
-            if (data.length === 0) {
-                // seeding logic might need adjustment for nested, skipping auto-seed for now to avoid mess
-            } else {
-                setQuestions(data);
-            }
-        }, (error) => {
-            console.error("Error fetching questions:", error);
-        });
-
-        const unsubscribeUniversities = onSnapshot(collection(db, 'universities'), (snapshot) => {
-            const data = snapshot.docs.map(doc => ({
-                id: doc.id,
-                ...doc.data()
-            }));
-            setUniversities(data);
-        });
-
-        // 3. Fetch ALL question PDFs using collectionGroup
         const unsubscribePdfs = onSnapshot(collectionGroup(db, 'questionPdfs'), (snapshot) => {
             const data = snapshot.docs.map(d => ({
                 id: d.id,
@@ -57,18 +44,53 @@ export const QuestionProvider = ({ children }) => {
                 ...d.data()
             }));
             setQuestionPdfs(data);
+            setPdfsLoaded(true);
         }, (error) => {
             console.error('Error fetching question PDFs:', error);
+            setPdfsLoaded(true);
         });
 
-        setLoading(false);
+        return () => unsubscribePdfs();
+    }, [pdfsRequested]);
 
-        return () => {
-            unsubscribeQuestions();
-            unsubscribeUniversities();
-            unsubscribePdfs();
-        };
-    }, []);
+    // Lazy subscription for nested questions (only if explicitly requested)
+    useEffect(() => {
+        if (!questionsRequested) return undefined;
+
+        const unsubscribeQuestions = onSnapshot(collectionGroup(db, 'questions'), (snapshot) => {
+            const data = snapshot.docs.map(d => ({
+                id: d.id,
+                ...d.data(),
+                parentPath: d.ref.parent.path
+            }));
+            if (data.length > 0) {
+                setQuestions(data);
+            }
+        }, (error) => {
+            console.error("Error fetching questions:", error);
+        });
+
+        return () => unsubscribeQuestions();
+    }, [questionsRequested]);
+
+    // Lazy subscription for universities (only if explicitly requested)
+    useEffect(() => {
+        if (!universitiesRequested) return undefined;
+
+        const unsubscribeUniversities = onSnapshot(collection(db, 'universities'), (snapshot) => {
+            const data = snapshot.docs.map(d => ({
+                id: d.id,
+                ...d.data()
+            }));
+            setUniversities(data);
+        }, (error) => {
+            console.error("Error fetching universities:", error);
+        });
+
+        return () => unsubscribeUniversities();
+    }, [universitiesRequested]);
+
+    const loading = pdfsRequested && !pdfsLoaded;
 
     // 4. Fetch ALL Solved PYQ's under courses/solved_pyqs/items only for authenticated users
     useEffect(() => {
@@ -331,32 +353,64 @@ export const QuestionProvider = ({ children }) => {
         return collection(db, 'courses', course, 'subjects');
     }
 
+    const value = useMemo(() => ({
+        questions,
+        questionPdfs,
+        solvedPyqs,
+        solvedPyqsLoading,
+        addSolvedPyq,
+        updateSolvedPyq,
+        deleteSolvedPyq,
+        updateQuestionPdf,
+        deleteQuestionPdf,
+        universities,
+        addQuestion,
+        updateQuestion,
+        deleteQuestion,
+        addSubject,
+        deleteSubject,
+        addUniversity,
+        deleteUniversity,
+        addQuestionPdfs,
+        loading,
+        pdfsLoaded,
+        ensureQuestionPdfsLoaded,
+        ensureQuestionsLoaded,
+        ensureUniversitiesLoaded,
+        getSubjects
+    }), [
+        questions,
+        questionPdfs,
+        solvedPyqs,
+        solvedPyqsLoading,
+        universities,
+        loading,
+        pdfsLoaded,
+        ensureQuestionPdfsLoaded,
+        ensureQuestionsLoaded,
+        ensureUniversitiesLoaded
+    ]);
+
     return (
-        <QuestionContext.Provider value={{
-            questions,
-            questionPdfs,
-            solvedPyqs,
-            solvedPyqsLoading,
-            addSolvedPyq,
-            updateSolvedPyq,
-            deleteSolvedPyq,
-            updateQuestionPdf,
-            deleteQuestionPdf,
-            universities,
-            addQuestion,
-            updateQuestion,
-            deleteQuestion,
-            addSubject,
-            deleteSubject,
-            addUniversity,
-            deleteUniversity,
-            addQuestionPdfs,
-            loading,
-            getSubjects // Export helper to fetch subcollections
-        }}>
+        <QuestionContext.Provider value={value}>
             {children}
         </QuestionContext.Provider>
     );
 };
 
-export const useQuestions = () => useContext(QuestionContext);
+export const useQuestions = ({ subscribePdfs = false } = {}) => {
+    const ctx = useContext(QuestionContext);
+    const ensurePdfs = ctx?.ensureQuestionPdfsLoaded;
+
+    useEffect(() => {
+        if (subscribePdfs && ensurePdfs) {
+            ensurePdfs();
+        }
+    }, [subscribePdfs, ensurePdfs]);
+
+    if (!ctx) return ctx;
+    if (subscribePdfs && !ctx.pdfsLoaded) {
+        return { ...ctx, loading: true };
+    }
+    return ctx;
+};

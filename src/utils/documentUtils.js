@@ -1,12 +1,11 @@
-import * as pdfjsLib from 'pdfjs-dist';
-import mammoth from 'mammoth';
-
-// Use CDN for worker to avoid bundler configuration issues with pdfjs-dist
-// Ensure the version matches the installed version
-pdfjsLib.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
-
 export const extractTextFromPdf = async (file) => {
     try {
+        const pdfjsLib = await import('pdfjs-dist');
+        // Use CDN for worker to avoid bundler configuration issues with pdfjs-dist
+        // Ensure the version matches the installed version
+        if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
+        }
         const arrayBuffer = await file.arrayBuffer();
         const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
         let pItems = [];
@@ -150,6 +149,8 @@ export const extractTextFromPdf = async (file) => {
 
 export const extractTextFromDocx = async (file) => {
     try {
+        const mammothModule = await import('mammoth');
+        const mammoth = mammothModule.default || mammothModule;
         const arrayBuffer = await file.arrayBuffer();
         const result = await mammoth.convertToHtml({ arrayBuffer });
         return result.value; // Returns HTML which is great for the rich text editor

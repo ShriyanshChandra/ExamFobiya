@@ -1,9 +1,22 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import ReactDOM from 'react-dom';
 import 'react-quill-new/dist/quill.core.css';
+import { optimizeBookImageUrl } from '../utils/imageUtils';
 import './BookDetailsModal.css';
 
+const MODAL_PLACEHOLDER = 'https://via.placeholder.com/300x450?text=No+Image';
+
 const BookDetailsModal = ({ book, onClose }) => {
+    const optimizedImage = React.useMemo(
+        () => optimizeBookImageUrl(book?.image || '', 800),
+        [book?.image]
+    );
+    const [imgSrc, setImgSrc] = useState(() => optimizedImage || MODAL_PLACEHOLDER);
+
+    useEffect(() => {
+        setImgSrc(optimizedImage || MODAL_PLACEHOLDER);
+    }, [optimizedImage]);
+
     // Prevent body/html scroll when modal is open
     useEffect(() => {
         // Save original styles
@@ -32,13 +45,17 @@ const BookDetailsModal = ({ book, onClose }) => {
                     {/* Left Section - Book Image and Title */}
                     <div className="modal-left-section">
                         <img
-                            src={book.image}
+                            src={imgSrc}
                             alt={book.title}
                             className="modal-book-image"
                             referrerPolicy="no-referrer"
-                            onError={(e) => {
-                                e.target.onerror = null;
-                                e.target.src = 'https://via.placeholder.com/300x450?text=No+Image';
+                            onError={() => {
+                                setImgSrc((currentSrc) => {
+                                    if (book.image && currentSrc !== book.image && currentSrc !== MODAL_PLACEHOLDER) {
+                                        return book.image;
+                                    }
+                                    return MODAL_PLACEHOLDER;
+                                });
                             }}
                         />
                         <h3 className="modal-book-title">{book.title}</h3>

@@ -1,5 +1,7 @@
-import { useMemo } from "react";
+import { useMemo, useCallback } from "react";
 import { Link } from "react-router-dom";
+import { useQuestions } from "../context/QuestionContext";
+import { createRoutePrefetchHandlers } from "../utils/routes";
 import useSEO from "../utils/useSEO";
 import "./Home.css";
 import NewArrivals from "./NewArrivals";
@@ -7,6 +9,14 @@ import BestSeller from "./BestSeller";
 import SpotlightSection from "../components/SpotlightSection";
 
 const Home = () => {
+  const { ensureQuestionPdfsLoaded } = useQuestions() || {};
+  const booksPrefetch = useMemo(() => createRoutePrefetchHandlers('/books'), []);
+  const solutionsPrefetch = useMemo(() => createRoutePrefetchHandlers('/programming-solutions'), []);
+  const questionsPrefetch = useMemo(
+    () => createRoutePrefetchHandlers('/questions', ensureQuestionPdfsLoaded),
+    [ensureQuestionPdfsLoaded]
+  );
+
   useSEO({
     title: 'BCA, DCA & PGDCA Books & Study Materials',
     description: 'ExamFobiya — Your ultimate destination for BCA, DCA, and PGDCA books, previous year questions, and programming solutions.',
@@ -14,20 +24,19 @@ const Home = () => {
   });
 
   const fallingBooksData = useMemo(() => {
-    const totalBooks = 24;
+    const totalBooks = 12;
     return Array.from({ length: totalBooks }, (_, i) => {
-      // Distribute evenly across width buckets (2% to 97%) with random jitter
-      const baseSegment = (i / (totalBooks - 1)) * 95; // 0% to 95%
-      const jitter = (Math.random() * 5 - 2.5); // +/- 2.5% random offset
-      const left = Math.max(1, Math.min(97, baseSegment + jitter));
+      // Distribute evenly across width buckets (2% to 97%) with deterministic slight jitter
+      const baseSegment = (i / (totalBooks - 1)) * 94;
+      const jitter = (Math.random() * 4 - 2);
+      const left = Math.max(2, Math.min(96, baseSegment + jitter));
       
-      const size = 18 + Math.random() * 47; // Random size (18px - 65px)
-      const duration = 8 + Math.random() * 15; // Random fall duration (8s - 23s)
-      const delay = -Math.random() * 20; // Random start delay (negative for scattered initial positions)
-      const opacity = 0.08 + Math.random() * 0.27; // Random opacity
-      const blur = (Math.random() * 3.5).toFixed(1); // Random blur (0px - 3.5px)
-      const startRot = Math.floor(Math.random() * 360); // Random initial rotation angle
-      const rotDelta = (Math.random() > 0.5 ? 1 : -1) * (180 + Math.random() * 540); // Random rotation direction & speed
+      const size = 22 + Math.random() * 38;
+      const duration = 10 + Math.random() * 12;
+      const delay = -Math.random() * 18;
+      const opacity = 0.1 + Math.random() * 0.22;
+      const startRot = Math.floor(Math.random() * 360);
+      const rotDelta = (Math.random() > 0.5 ? 1 : -1) * (180 + Math.random() * 360);
       const endRot = startRot + rotDelta;
 
       return {
@@ -39,7 +48,6 @@ const Home = () => {
           animationDuration: `${duration.toFixed(2)}s`,
           animationDelay: `${delay.toFixed(2)}s`,
           opacity: opacity.toFixed(2),
-          filter: `blur(${blur}px)`,
           '--start-rot': `${startRot}deg`,
           '--end-rot': `${endRot.toFixed(0)}deg`
         }
@@ -47,7 +55,7 @@ const Home = () => {
     });
   }, []);
 
-  const handleCardMouseEnter = (e) => {
+  const handleCardMouseEnter = useCallback((e) => {
     const rect = e.currentTarget.getBoundingClientRect();
     if (rect.width > 0 && rect.height > 0) {
       const relX = e.clientX - rect.left;
@@ -71,7 +79,7 @@ const Home = () => {
       e.currentTarget.style.setProperty('--edge-x', `${edgeX}%`);
       e.currentTarget.style.setProperty('--edge-y', `${edgeY}%`);
     }
-  };
+  }, []);
 
   return (
     <div className="home-container">
@@ -125,9 +133,9 @@ const Home = () => {
           </div>
 
           <div className="hero-buttons">
-            <Link to="/books" className="primary-btn">Explore Books</Link>
-            <Link to="/programming-solutions" className="accent-hero-btn">Programming Solutions</Link>
-            <Link to="/questions" className="secondary-btn">Search Questions</Link>
+            <Link to="/books" className="primary-btn" {...booksPrefetch}>Explore Books</Link>
+            <Link to="/programming-solutions" className="accent-hero-btn" {...solutionsPrefetch}>Programming Solutions</Link>
+            <Link to="/questions" className="secondary-btn" {...questionsPrefetch}>Search Questions</Link>
           </div>
         </div>
       </section>
@@ -166,11 +174,11 @@ const Home = () => {
             <span className="section-kicker">Browse by course</span>
             <h2>Find your course faster</h2>
           </div>
-          <Link to="/books" className="browse-all-link">Open full library</Link>
+          <Link to="/books" className="browse-all-link" {...booksPrefetch}>Open full library</Link>
         </div>
 
         <div className="course-browse-grid">
-          <Link to="/books" state={{ category: "BCA" }} className="course-browse-card" onMouseEnter={handleCardMouseEnter}>
+          <Link to="/books" state={{ category: "BCA" }} className="course-browse-card" onMouseEnter={handleCardMouseEnter} onFocus={booksPrefetch.onFocus} onTouchStart={booksPrefetch.onTouchStart}>
             <div className="course-icon-bg">
               <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
             </div>
@@ -182,7 +190,7 @@ const Home = () => {
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
             </div>
           </Link>
-          <Link to="/books" state={{ category: "DCA" }} className="course-browse-card" onMouseEnter={handleCardMouseEnter}>
+          <Link to="/books" state={{ category: "DCA" }} className="course-browse-card" onMouseEnter={handleCardMouseEnter} onFocus={booksPrefetch.onFocus} onTouchStart={booksPrefetch.onTouchStart}>
             <div className="course-icon-bg">
               <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
             </div>
@@ -194,7 +202,7 @@ const Home = () => {
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
             </div>
           </Link>
-          <Link to="/books" state={{ category: "PGDCA" }} className="course-browse-card" onMouseEnter={handleCardMouseEnter}>
+          <Link to="/books" state={{ category: "PGDCA" }} className="course-browse-card" onMouseEnter={handleCardMouseEnter} onFocus={booksPrefetch.onFocus} onTouchStart={booksPrefetch.onTouchStart}>
             <div className="course-icon-bg">
               <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
             </div>

@@ -29,7 +29,7 @@ const Questions = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const { questionPdfs, deleteQuestionPdf, loading } = useQuestions();
+  const { questionPdfs, deleteQuestionPdf, loading } = useQuestions({ subscribePdfs: true });
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const skipNextCourseEffect = React.useRef(false);

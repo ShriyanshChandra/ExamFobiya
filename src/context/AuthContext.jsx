@@ -1,4 +1,4 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
+import React, { createContext, useState, useContext, useEffect, useCallback, useMemo } from 'react';
 import { auth, db, googleProvider } from '../firebase';
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut, createUserWithEmailAndPassword, signInWithPopup } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
@@ -43,11 +43,11 @@ export const AuthProvider = ({ children }) => {
         return () => unsubscribe();
     }, []);
 
-    const login = (email, password) => {
+    const login = useCallback((email, password) => {
         return signInWithEmailAndPassword(auth, email, password);
-    };
+    }, []);
 
-    const checkAccountExists = async (email) => {
+    const checkAccountExists = useCallback(async (email) => {
         const normalizedEmail = email.trim().toLowerCase();
         const currentUser = auth.currentUser;
         if (!currentUser || currentUser.email?.toLowerCase() !== normalizedEmail) {
@@ -66,9 +66,9 @@ export const AuthProvider = ({ children }) => {
 
         const result = await response.json();
         return result.exists === true;
-    };
+    }, []);
 
-    const register = async (email, password, _role, username) => {
+    const register = useCallback(async (email, password, _role, username) => {
         const normalizedEmail = email.trim().toLowerCase();
         let result;
 
@@ -95,17 +95,17 @@ export const AuthProvider = ({ children }) => {
         sendWelcomeEmail(normalizedEmail, username);
 
         return result;
-    };
+    }, []);
 
 
-    const updateUsername = async (newUsername) => {
+    const updateUsername = useCallback(async (newUsername) => {
         if (!user?.uid) throw new Error('Not authenticated.');
         const trimmed = newUsername.trim();
         await setDoc(doc(db, 'users', user.uid), { username: trimmed }, { merge: true });
         setUser((current) => ({ ...current, username: trimmed }));
-    };
+    }, [user?.uid]);
 
-    const loginWithGoogle = async () => {
+    const loginWithGoogle = useCallback(async () => {
         let result;
         try {
             result = await signInWithPopup(auth, googleProvider);
@@ -154,14 +154,25 @@ export const AuthProvider = ({ children }) => {
         }
 
         return result;
-    };
+    }, []);
 
-    const logout = () => {
+    const logout = useCallback(() => {
         return signOut(auth);
-    };
+    }, []);
+
+    const value = useMemo(() => ({
+        user,
+        login,
+        register,
+        logout,
+        loading,
+        checkAccountExists,
+        updateUsername,
+        loginWithGoogle
+    }), [user, login, register, logout, loading, checkAccountExists, updateUsername, loginWithGoogle]);
 
     return (
-        <AuthContext.Provider value={{ user, login, register, logout, loading, checkAccountExists, updateUsername, loginWithGoogle }}>
+        <AuthContext.Provider value={value}>
             {children}
         </AuthContext.Provider>
     );

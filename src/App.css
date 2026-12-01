@@ -142,6 +142,13 @@ body::after {
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  body::after {
+    animation: none;
+  }
+}
+
 /* Vintage Theme SVGs */
 [data-theme='vintage'] body::before {
   background-image:

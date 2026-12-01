@@ -28,6 +28,7 @@ const SolvedPyqs = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
+  const isAdmin = user?.role === 'admin';
   const { books, loading: booksLoading } = useBooks();
   const {
     questionPdfs,
@@ -36,9 +37,7 @@ const SolvedPyqs = () => {
     addSolvedPyq,
     updateSolvedPyq,
     deleteSolvedPyq
-  } = useQuestions();
-
-  const isAdmin = user?.role === 'admin';
+  } = useQuestions({ subscribePdfs: isAdmin });
 
   useSEO({
     title: "Solved PYQ's for BCA, DCA & PGDCA",

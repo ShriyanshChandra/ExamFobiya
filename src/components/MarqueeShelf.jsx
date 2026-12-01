@@ -5,11 +5,15 @@ const SCROLL_SPEED = 55;
 
 const MarqueeShelf = ({ books, direction = 'ltr', ariaLabel, className = '' }) => {
   const containerRef = useRef(null);
+  const firstGroupRef = useRef(null);
   const rafRef = useRef(null);
   const isHoveredRef = useRef(false);
   const isTouchingRef = useRef(false);
-  const lastTimestampRef = useRef(null);
   const isDraggingRef = useRef(false);
+  const isInViewportRef = useRef(true);
+  const lastTimestampRef = useRef(null);
+  const halfWidthRef = useRef(0);
+  const virtualScrollRef = useRef(0);
   const dragStartXRef = useRef(0);
   const dragStartScrollLeftRef = useRef(0);
   const prefersReducedMotion = useRef(
@@ -24,40 +28,94 @@ const MarqueeShelf = ({ books, direction = 'ltr', ariaLabel, className = '' }) =
     return arr;
   }, [books]);
 
+  // Measure group width only on mount/resize instead of reading el.scrollWidth every RAF frame
   useEffect(() => {
     const el = containerRef.current;
-    if (!el || prefersReducedMotion.current || items.length === 0) return;
-    const timer = setTimeout(() => {
+    if (!el || items.length === 0) return undefined;
+
+    const measure = () => {
       const half = el.scrollWidth / 2;
-      el.scrollLeft = direction === 'ltr' ? half : 0;
-    }, 50);
-    return () => clearTimeout(timer);
+      if (half > 0) {
+        halfWidthRef.current = half;
+      }
+    };
+
+    measure();
+    if (!prefersReducedMotion.current && halfWidthRef.current > 0) {
+      const initialPos = direction === 'ltr' ? halfWidthRef.current : 0;
+      el.scrollLeft = initialPos;
+      virtualScrollRef.current = initialPos;
+    }
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(measure);
+      observer.observe(el);
+      if (firstGroupRef.current) observer.observe(firstGroupRef.current);
+      return () => observer.disconnect();
+    }
+    return undefined;
   }, [direction, items]);
 
+  // Only tick RAF when shelf is visible in viewport and tab is active
   useEffect(() => {
-    if (prefersReducedMotion.current || items.length === 0) return;
+    if (prefersReducedMotion.current || items.length === 0) return undefined;
     const el = containerRef.current;
-    if (!el) return;
+    if (!el) return undefined;
+
+    let intersectionObserver = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      intersectionObserver = new IntersectionObserver(
+        ([entry]) => {
+          isInViewportRef.current = Boolean(entry?.isIntersecting);
+          if (!isInViewportRef.current) {
+            lastTimestampRef.current = null;
+          } else {
+            virtualScrollRef.current = el.scrollLeft;
+          }
+        },
+        { rootMargin: '100px 0px' }
+      );
+      intersectionObserver.observe(el);
+    }
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        lastTimestampRef.current = null;
+      } else {
+        virtualScrollRef.current = el.scrollLeft;
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
     const tick = (timestamp) => {
-      if (!isHoveredRef.current && !isTouchingRef.current && !isDraggingRef.current) {
+      if (
+        isInViewportRef.current &&
+        !document.hidden &&
+        !isHoveredRef.current &&
+        !isTouchingRef.current &&
+        !isDraggingRef.current
+      ) {
         if (!lastTimestampRef.current) {
           lastTimestampRef.current = timestamp;
+          virtualScrollRef.current = el.scrollLeft;
           rafRef.current = requestAnimationFrame(tick);
           return;
         }
         const dt = Math.min((timestamp - lastTimestampRef.current) / 1000, 0.05);
         lastTimestampRef.current = timestamp;
         const step = SCROLL_SPEED * dt;
-        const half = el.scrollWidth / 2;
+        const half = halfWidthRef.current;
         if (half > 0) {
+          let nextPos = virtualScrollRef.current;
           if (direction === 'ltr') {
-            el.scrollLeft -= step;
-            if (el.scrollLeft <= 0) el.scrollLeft += half;
+            nextPos -= step;
+            if (nextPos <= 0) nextPos += half;
           } else {
-            el.scrollLeft += step;
-            if (el.scrollLeft >= half) el.scrollLeft -= half;
+            nextPos += step;
+            if (nextPos >= half) nextPos -= half;
           }
+          virtualScrollRef.current = nextPos;
+          el.scrollLeft = nextPos;
         }
       } else {
         lastTimestampRef.current = null;
@@ -66,7 +124,11 @@ const MarqueeShelf = ({ books, direction = 'ltr', ariaLabel, className = '' }) =
     };
 
     rafRef.current = requestAnimationFrame(tick);
-    return () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); };
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      if (intersectionObserver) intersectionObserver.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
   }, [direction, items]);
 
   const handleMouseEnter = useCallback(() => { isHoveredRef.current = true; }, []);
@@ -75,11 +137,14 @@ const MarqueeShelf = ({ books, direction = 'ltr', ariaLabel, className = '' }) =
     isHoveredRef.current = false;
     isDraggingRef.current = false;
     lastTimestampRef.current = null;
-    if (containerRef.current) containerRef.current.style.cursor = '';
+    if (containerRef.current) {
+      containerRef.current.style.cursor = '';
+      virtualScrollRef.current = containerRef.current.scrollLeft;
+    }
   }, []);
 
   const handleMouseDown = useCallback((e) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || !containerRef.current) return;
     isDraggingRef.current = true;
     dragStartXRef.current = e.clientX;
     dragStartScrollLeftRef.current = containerRef.current.scrollLeft;
@@ -88,20 +153,31 @@ const MarqueeShelf = ({ books, direction = 'ltr', ariaLabel, className = '' }) =
   }, []);
 
   const handleMouseMove = useCallback((e) => {
-    if (!isDraggingRef.current) return;
+    if (!isDraggingRef.current || !containerRef.current) return;
     const dx = e.clientX - dragStartXRef.current;
-    containerRef.current.scrollLeft = dragStartScrollLeftRef.current - dx;
+    const nextScroll = dragStartScrollLeftRef.current - dx;
+    containerRef.current.scrollLeft = nextScroll;
+    virtualScrollRef.current = nextScroll;
     e.preventDefault();
   }, []);
 
   const handleMouseUp = useCallback(() => {
     if (!isDraggingRef.current) return;
     isDraggingRef.current = false;
-    if (containerRef.current) containerRef.current.style.cursor = '';
+    if (containerRef.current) {
+      containerRef.current.style.cursor = '';
+      virtualScrollRef.current = containerRef.current.scrollLeft;
+    }
   }, []);
 
   const handleTouchStart = useCallback(() => { isTouchingRef.current = true; lastTimestampRef.current = null; }, []);
-  const handleTouchEnd = useCallback(() => { isTouchingRef.current = false; lastTimestampRef.current = null; }, []);
+  const handleTouchEnd = useCallback(() => {
+    isTouchingRef.current = false;
+    lastTimestampRef.current = null;
+    if (containerRef.current) {
+      virtualScrollRef.current = containerRef.current.scrollLeft;
+    }
+  }, []);
 
   if (!books || books.length === 0) return null;
 
@@ -119,7 +195,7 @@ const MarqueeShelf = ({ books, direction = 'ltr', ariaLabel, className = '' }) =
       onTouchEnd={handleTouchEnd}
       onTouchCancel={handleTouchEnd}
     >
-      <div className="home-marquee-group">
+      <div className="home-marquee-group" ref={firstGroupRef}>
         {items.map((book, i) => (
           <BookCard key={`g1-${book.id}-${i}`} book={book} index={i} isMarquee={true} />
         ))}
@@ -133,4 +209,4 @@ const MarqueeShelf = ({ books, direction = 'ltr', ariaLabel, className = '' }) =
   );
 };
 
-export default MarqueeShelf;
+export default React.memo(MarqueeShelf);

@@ -1,38 +1,46 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import React, { useState, useEffect, useCallback, Suspense } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import BookDetailsModal from './BookDetailsModal';
+import CodeXmlIcon from './CodeXmlIcon';
+import { optimizeBookImageUrl } from '../utils/imageUtils';
 import './BookCard.css';
 
-const BookCard = ({ book, index, canEdit, onRemove, onEdit, onSaveClick, isMarquee = false, isDuplicate = false }) => {
+const BookDetailsModal = React.lazy(() => import('./BookDetailsModal'));
+const PLACEHOLDER_IMAGE = 'https://via.placeholder.com/150?text=Load+Error';
+
+const BookCard = React.memo(({ book, index = 0, canEdit, onRemove, isMarquee = false, isDuplicate = false }) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const navigate = useNavigate();
 
-    const openDetails = () => setIsModalOpen(true);
+    const optimizedImage = React.useMemo(
+        () => optimizeBookImageUrl(book.image || '', 400),
+        [book.image]
+    );
+    const [imgSrc, setImgSrc] = useState(() => optimizedImage || PLACEHOLDER_IMAGE);
 
+    useEffect(() => {
+        setImgSrc(optimizedImage || PLACEHOLDER_IMAGE);
+    }, [optimizedImage]);
 
+    const openDetails = useCallback(() => setIsModalOpen(true), []);
+    const closeDetails = useCallback(() => setIsModalOpen(false), []);
 
-    const handleCardKeyDown = (event) => {
+    const handleCardKeyDown = useCallback((event) => {
         if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault();
             openDetails();
         }
-    };
+    }, [openDetails]);
 
-    const optimizedImage = React.useMemo(() => {
-        let url = book.image || '';
-        if (url.includes('lh3.googleusercontent.com')) {
-            // Replace existing size parameters (like =w800) with =w400-rw (400px width, WebP format)
-            if (url.match(/=[ws]\d+/)) {
-                return url.replace(/=[ws]\d+/, '=w400-rw');
+    const handleImageError = useCallback(() => {
+        setImgSrc((currentSrc) => {
+            if (book.image && currentSrc !== book.image && currentSrc !== PLACEHOLDER_IMAGE) {
+                return book.image;
             }
-            // Or append it if it doesn't exist
-            return url.includes('?') ? url + '&sz=w400-rw' : url + '=w400-rw';
-        }
-        return url;
+            return PLACEHOLDER_IMAGE;
+        });
     }, [book.image]);
 
-    const handleCardMouseEnter = (e) => {
+    const handleCardMouseEnter = useCallback((e) => {
         const rect = e.currentTarget.getBoundingClientRect();
         if (rect.width > 0 && rect.height > 0) {
             const relX = e.clientX - rect.left;
@@ -56,7 +64,7 @@ const BookCard = ({ book, index, canEdit, onRemove, onEdit, onSaveClick, isMarqu
             e.currentTarget.style.setProperty('--card-mouse-x', `${edgeX}%`);
             e.currentTarget.style.setProperty('--card-mouse-y', `${edgeY}%`);
         }
-    };
+    }, []);
 
     const hasProgrammingSolution = Boolean(
         book.hasProgrammingSolution ||
@@ -64,21 +72,20 @@ const BookCard = ({ book, index, canEdit, onRemove, onEdit, onSaveClick, isMarqu
         (book.programmingSolution && Object.keys(book.programmingSolution).length > 0)
     );
 
+    const cardDelay = !isMarquee ? `${Math.min(index * 25, 220)}ms` : undefined;
+    const eagerLoad = isMarquee || index < 5;
+
     return (
         <>
-            <motion.div
-                className={`book-card ${isMarquee ? 'is-marquee' : ''}`}
+            <div
+                className={`book-card ${isMarquee ? 'is-marquee' : 'book-card--reveal'}`}
+                style={cardDelay ? { animationDelay: cardDelay } : undefined}
                 role="button"
                 tabIndex={isDuplicate ? -1 : 0}
                 aria-hidden={isDuplicate ? true : undefined}
                 onClick={openDetails}
                 onKeyDown={handleCardKeyDown}
                 onMouseEnter={handleCardMouseEnter}
-                initial={isMarquee ? false : { opacity: 0, scale: 0.92 }}
-                animate={isMarquee ? { opacity: 1, scale: 1 } : undefined}
-                whileInView={isMarquee ? undefined : { opacity: 1, scale: 1 }}
-                transition={isMarquee ? undefined : { duration: 0.35, delay: Math.min(index * 0.03, 0.3), ease: [0.25, 1, 0.5, 1] }}
-                viewport={isMarquee ? undefined : { once: true, margin: "60px" }}
             >
                 {hasProgrammingSolution && (
                     <button
@@ -98,22 +105,20 @@ const BookCard = ({ book, index, canEdit, onRemove, onEdit, onSaveClick, isMarqu
                         aria-label={`Programming solutions for ${book.title}`}
                         title="Programming Solutions"
                     >
-                        <span className="material-symbols-outlined" aria-hidden="true" style={{ fontSize: '1.4rem' }}>
-                            code_xml
-                        </span>
+                        <CodeXmlIcon size="1.35rem" />
                     </button>
                 )}
                 <img
-                    src={optimizedImage}
+                    src={imgSrc}
                     alt={book.title}
+                    width={196}
+                    height={300}
                     className="book-img"
-                    loading="lazy"
+                    loading={eagerLoad ? "eager" : "lazy"}
+                    fetchPriority={!isDuplicate && index < 3 ? "high" : undefined}
                     decoding="async"
                     referrerPolicy="no-referrer"
-                    onError={(e) => {
-                        e.target.onerror = null;
-                        e.target.src = 'https://via.placeholder.com/150?text=Load+Error';
-                    }}
+                    onError={handleImageError}
                 />
                 <div className="book-content">
                     <div className="book-card-meta-row">
@@ -127,6 +132,7 @@ const BookCard = ({ book, index, canEdit, onRemove, onEdit, onSaveClick, isMarqu
                         <div className="book-card-primary-btns">
                             <button
                                 className="action-btn questions-btn"
+                                tabIndex={isDuplicate ? -1 : undefined}
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     navigate('/questions', { 
@@ -141,6 +147,7 @@ const BookCard = ({ book, index, canEdit, onRemove, onEdit, onSaveClick, isMarqu
                             </button>
                             <button
                                 className="action-btn syllabus-btn"
+                                tabIndex={isDuplicate ? -1 : undefined}
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     openDetails();
@@ -165,13 +172,17 @@ const BookCard = ({ book, index, canEdit, onRemove, onEdit, onSaveClick, isMarqu
                         <button onClick={() => onRemove(book)} className="action-btn remove-btn">Remove</button>
                     </div>
                 )}
-            </motion.div>
+            </div>
 
             {isModalOpen && (
-                <BookDetailsModal book={book} onClose={() => setIsModalOpen(false)} />
+                <Suspense fallback={null}>
+                    <BookDetailsModal book={book} onClose={closeDetails} />
+                </Suspense>
             )}
         </>
     );
-};
+});
+
+BookCard.displayName = 'BookCard';
 
 export default BookCard;

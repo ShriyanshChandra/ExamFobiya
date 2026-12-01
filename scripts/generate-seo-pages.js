@@ -24,7 +24,7 @@ const routes = [
     description: 'Browse and discover BCA, DCA, and PGDCA textbooks. Filter by course, semester, and search by title or author.',
     keywords: 'BCA books, DCA books, PGDCA books, computer science textbooks, university study materials, semester books, BCA syllabus books',
     bodyContent: `
-      <main class="seo-shell-container" style="max-width:1200px;margin:0 auto;padding:2rem 1.5rem;font-family:Nunito,Quicksand,-apple-system,sans-serif;color:#182848;">
+      <main class="seo-shell-container" style="max-width:1200px;margin:0 auto;padding:2rem 1.5rem;font-family:Quicksand,-apple-system,sans-serif;color:#182848;">
         <header style="margin-bottom:2rem;">
           <span style="font-size:0.875rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#2575fc;">Library Catalog</span>
           <h1 style="font-size:2.25rem;font-weight:800;margin:0.5rem 0 1rem;color:#0f172a;">Browse BCA, DCA &amp; PGDCA Books</h1>
@@ -47,7 +47,7 @@ const routes = [
     description: 'Access verified programming solutions with source code and compilation guides for BCA, DCA, and PGDCA in C, C++, Java, Python, and C#.',
     keywords: 'programming solutions, BCA practical code, C programming solutions, Python solutions, Java university solutions, C++ code examples, C# lab programs',
     bodyContent: `
-      <main class="seo-shell-container" style="max-width:1200px;margin:0 auto;padding:2rem 1.5rem;font-family:Nunito,Quicksand,-apple-system,sans-serif;color:#182848;">
+      <main class="seo-shell-container" style="max-width:1200px;margin:0 auto;padding:2rem 1.5rem;font-family:Quicksand,-apple-system,sans-serif;color:#182848;">
         <header style="margin-bottom:2rem;">
           <span style="font-size:0.875rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#2575fc;">Code Repository</span>
           <h1 style="font-size:2.25rem;font-weight:800;margin:0.5rem 0 1rem;color:#0f172a;">Programming Solutions for BCA, DCA &amp; PGDCA</h1>
@@ -87,7 +87,7 @@ const routes = [
     description: 'Find previous year question papers for BCA, DCA, and PGDCA courses. Filter by course, year, and subject with PDF previews.',
     keywords: 'previous year questions, BCA question papers, DCA question papers, PGDCA exam questions, university question papers, semester question bank',
     bodyContent: `
-      <main class="seo-shell-container" style="max-width:1200px;margin:0 auto;padding:2rem 1.5rem;font-family:Nunito,Quicksand,-apple-system,sans-serif;color:#182848;">
+      <main class="seo-shell-container" style="max-width:1200px;margin:0 auto;padding:2rem 1.5rem;font-family:Quicksand,-apple-system,sans-serif;color:#182848;">
         <header style="margin-bottom:2rem;">
           <span style="font-size:0.875rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#2575fc;">Exam Archive</span>
           <h1 style="font-size:2.25rem;font-weight:800;margin:0.5rem 0 1rem;color:#0f172a;">BCA, DCA &amp; PGDCA Previous Year Questions</h1>
@@ -135,7 +135,7 @@ const routes = [
     description: 'Learn about ExamFobiya — our mission to empower computer science students with free textbooks, question papers, and programming solutions.',
     keywords: 'about ExamFobiya, computer science education, free textbooks, student resources, university exam preparation',
     bodyContent: `
-      <main class="seo-shell-container" style="max-width:1200px;margin:0 auto;padding:2rem 1.5rem;font-family:Nunito,Quicksand,-apple-system,sans-serif;color:#182848;">
+      <main class="seo-shell-container" style="max-width:1200px;margin:0 auto;padding:2rem 1.5rem;font-family:Quicksand,-apple-system,sans-serif;color:#182848;">
         <header style="margin-bottom:2rem;">
           <span style="font-size:0.875rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#2575fc;">Our Mission</span>
           <h1 style="font-size:2.25rem;font-weight:800;margin:0.5rem 0 1rem;color:#0f172a;">About ExamFobiya</h1>
@@ -150,7 +150,7 @@ const routes = [
     description: 'Sign in to your ExamFobiya account to save notes, download university question papers, and access programming solutions.',
     keywords: 'ExamFobiya login, sign in, student account, study portal access',
     bodyContent: `
-      <main class="seo-shell-container" style="max-width:1200px;margin:0 auto;padding:2rem 1.5rem;font-family:Nunito,Quicksand,-apple-system,sans-serif;color:#182848;">
+      <main class="seo-shell-container" style="max-width:1200px;margin:0 auto;padding:2rem 1.5rem;font-family:Quicksand,-apple-system,sans-serif;color:#182848;">
         <header style="margin-bottom:2rem;">
           <h1 style="font-size:2.25rem;font-weight:800;margin:0.5rem 0 1rem;color:#0f172a;">Sign in to ExamFobiya</h1>
           <p style="font-size:1.125rem;line-height:1.7;color:#475569;max-width:800px;">Access your saved study materials, notes, and previous year question paper downloads.</p>
@@ -164,7 +164,7 @@ const routes = [
     description: 'Privacy Policy for ExamFobiya — learn how we protect your personal information and maintain user privacy.',
     keywords: 'ExamFobiya privacy policy, data protection, student privacy',
     bodyContent: `
-      <main class="seo-shell-container" style="max-width:1200px;margin:0 auto;padding:2rem 1.5rem;font-family:Nunito,Quicksand,-apple-system,sans-serif;color:#182848;">
+      <main class="seo-shell-container" style="max-width:1200px;margin:0 auto;padding:2rem 1.5rem;font-family:Quicksand,-apple-system,sans-serif;color:#182848;">
         <header style="margin-bottom:2rem;">
           <h1 style="font-size:2.25rem;font-weight:800;margin:0.5rem 0 1rem;color:#0f172a;">Privacy Policy</h1>
           <p style="font-size:1.125rem;line-height:1.7;color:#475569;max-width:800px;">Your privacy is critically important to us. Learn how ExamFobiya collects, uses, and safeguards your information.</p>

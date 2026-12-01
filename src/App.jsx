@@ -10,13 +10,12 @@ import Home from "./pages/Home";
 import { ThemeProvider } from "./context/ThemeContext";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { BookProvider } from "./context/BookContext";
-import { QuestionProvider } from "./context/QuestionContext";
-import { subscribeToMaintenanceMode, fetchMaintenanceMode } from "./services/SystemSettingsService";
+import { QuestionProvider, useQuestions } from "./context/QuestionContext";
+import { routeLoaders, prefetchPrimaryRoutes } from "./utils/routes";
+import { subscribeToMaintenanceMode, fetchMaintenanceMode, getCachedMaintenanceMode } from "./services/SystemSettingsService";
 
 import PWAInstallBanner from "./components/PWAInstallBanner";
 import BackToTop from "./components/BackToTop";
-
-import "@fontsource/nunito";
 
 import './App.css';
 
@@ -53,27 +52,27 @@ const lazyWithRetry = (componentImport) =>
     }
   });
 
-// Lazy-loaded pages with auto-reload protection on stale chunks
-const Books = lazyWithRetry(() => import("./pages/Books"));
-const Login = lazyWithRetry(() => import("./pages/Login"));
-const Register = lazyWithRetry(() => import("./pages/Register"));
-const Questions = lazyWithRetry(() => import("./pages/Questions"));
-const Search = lazyWithRetry(() => import("./pages/Search"));
-const Welcome = lazyWithRetry(() => import("./pages/Welcome"));
-const AdminDashboard = lazyWithRetry(() => import("./pages/AdminDashboard"));
-const AddBook = lazyWithRetry(() => import("./pages/AddBook"));
-const UploadQuestions = lazyWithRetry(() => import("./pages/UploadQuestions"));
-const EditQuestionPdf = lazyWithRetry(() => import("./pages/EditQuestionPdf"));
-const AboutUs = lazyWithRetry(() => import("./pages/About_us"));
-const TermsAndConditions = lazyWithRetry(() => import("./pages/TermsAndConditions"));
-const PrivacyPolicy = lazyWithRetry(() => import("./pages/PrivacyPolicy"));
-const Maintenance = lazyWithRetry(() => import("./pages/Maintenance"));
-const Settings = lazyWithRetry(() => import("./pages/Settings"));
-const ProgrammingSolutions = lazyWithRetry(() => import("./pages/ProgrammingSolutions"));
-const AddProgrammingSolution = lazyWithRetry(() => import("./pages/AddProgrammingSolution"));
-const SolvedPyqs = lazyWithRetry(() => import("./pages/SolvedPyqs"));
-const ResetPassword = lazyWithRetry(() => import("./pages/ResetPassword"));
-const Wellness = lazyWithRetry(() => import("./pages/Wellness"));
+// Lazy-loaded pages with auto-reload protection on stale chunks (definitions shared with prefetchers)
+const Books = lazyWithRetry(routeLoaders.books);
+const Login = lazyWithRetry(routeLoaders.login);
+const Register = lazyWithRetry(routeLoaders.login);
+const Questions = lazyWithRetry(routeLoaders.questions);
+const Search = lazyWithRetry(routeLoaders.search);
+const Welcome = lazyWithRetry(routeLoaders.welcome);
+const AdminDashboard = lazyWithRetry(routeLoaders.admin);
+const AddBook = lazyWithRetry(routeLoaders.addBook);
+const UploadQuestions = lazyWithRetry(routeLoaders.uploadQuestions);
+const EditQuestionPdf = lazyWithRetry(routeLoaders.editQuestionPdf);
+const AboutUs = lazyWithRetry(routeLoaders.about);
+const Wellness = lazyWithRetry(routeLoaders.wellness);
+const TermsAndConditions = lazyWithRetry(routeLoaders.terms);
+const PrivacyPolicy = lazyWithRetry(routeLoaders.privacy);
+const Maintenance = lazyWithRetry(routeLoaders.maintenance);
+const Settings = lazyWithRetry(routeLoaders.settings);
+const ProgrammingSolutions = lazyWithRetry(routeLoaders.programmingSolutions);
+const AddProgrammingSolution = lazyWithRetry(routeLoaders.addProgrammingSolution);
+const SolvedPyqs = lazyWithRetry(routeLoaders.solvedPyqs);
+const ResetPassword = lazyWithRetry(routeLoaders.resetPassword);
 
 // Lightweight CSS-only fallback (avoids importing DotLottie in the main bundle)
 const SuspenseFallback = () => (
@@ -98,6 +97,36 @@ function ScrollToTop() {
 function MainContent({ searchQuery }) {
   const { pathname } = useLocation();
   const isHomePage = pathname === '/';
+  const { ensureQuestionPdfsLoaded } = useQuestions();
+
+  // Warm primary route chunks and question PDF cache in idle time after initial load
+  useEffect(() => {
+    let cancelled = false;
+    let idleId = null;
+    let timerId = null;
+
+    const warmInIdle = () => {
+      if (cancelled) return;
+      prefetchPrimaryRoutes();
+      ensureQuestionPdfsLoaded();
+    };
+
+    if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+      idleId = window.requestIdleCallback(warmInIdle, { timeout: 1800 });
+    } else {
+      timerId = window.setTimeout(warmInIdle, 1000);
+    }
+
+    return () => {
+      cancelled = true;
+      if (idleId !== null && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId);
+      }
+      if (timerId !== null) {
+        window.clearTimeout(timerId);
+      }
+    };
+  }, [ensureQuestionPdfsLoaded]);
 
   return (
     <main className={`p-6 ${isHomePage ? 'home-main' : 'page-main'}`} style={{ paddingTop: "5rem" }}>
@@ -139,25 +168,28 @@ function MaintenanceGuard({ children }) {
   const { user, loading } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const [isMaintenance, setIsMaintenance] = useState(false);
+  const [isMaintenance, setIsMaintenance] = useState(getCachedMaintenanceMode);
 
   useEffect(() => {
-    // Initial quick fetch
-    fetchMaintenanceMode().then(active => setIsMaintenance(!!active)).catch(() => {});
+    let pollInterval = null;
 
-    // Real-time Firestore listener
-    const unsubscribe = subscribeToMaintenanceMode((active) => {
-      setIsMaintenance(!!active);
-    });
-
-    // 8-second polling backup for PWA / offline recovery
-    const pollInterval = setInterval(() => {
-      fetchMaintenanceMode().then(active => setIsMaintenance(!!active)).catch(() => {});
-    }, 8000);
+    // Real-time Firestore listener (backed by persistent cache) with fallback polling only on error
+    const unsubscribe = subscribeToMaintenanceMode(
+      (active) => {
+        setIsMaintenance(!!active);
+      },
+      () => {
+        if (!pollInterval) {
+          pollInterval = setInterval(() => {
+            fetchMaintenanceMode().then(active => setIsMaintenance(!!active)).catch(() => {});
+          }, 30000);
+        }
+      }
+    );
 
     return () => {
       unsubscribe();
-      clearInterval(pollInterval);
+      if (pollInterval) clearInterval(pollInterval);
     };
   }, []);
 

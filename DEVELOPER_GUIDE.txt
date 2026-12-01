@@ -21,7 +21,7 @@ TABLE OF CONTENTS
 12. Complete API Endpoints Reference Specification (18 Endpoints)
 13. Third-Party Services, Cloud Platforms & Integrations
 14. Complete Environment Variables & API Key Directory
-15. AI Integrations & Model Pipelines (Google Gemini 3.7)
+15. AI Integrations & Model Pipelines (Google Gemini Multi-Model Fallback)
 16. Transactional Email Infrastructure (Brevo API v3)
 17. Search Engine Indexing Pipeline (IndexNow)
 18. Diagnostic Error Logging & Health Monitoring System
@@ -63,9 +63,9 @@ The application is structured into two primary tiers:
 
 [Client Tier (SPA)]
   React 19.2.8 + Vite 8.1.5 Single-Page Application (SPA)
-  Context Providers: HelmetProvider (react-helmet-async), ThemeContext, AuthContext, BookContext, QuestionContext
+  Context Providers: ThemeContext, AuthContext, BookContext, QuestionContext (lazy on-demand subscriptions)
   Error Handlers: GlobalErrorMonitor, ErrorBoundary, ErrorLoggerService
-  Router: React Router DOM v7.18.1 (with lazyWithRetry chunk healing)
+  Router: React Router DOM v7.18.1 (with lazyWithRetry chunk healing & Rolldown vendor splitting)
   Styling: CSS custom properties (variables) with 7 comprehensive theme profiles
   Hosting: Vercel / Firebase Hosting
 
@@ -95,7 +95,9 @@ ExamFobiya/
 ├── backend/
 │   ├── routes/
 │   │   └── ai.js                                : Express route handlers for Gemini AI features (question parsing, similarity check)
-│   ├── .env                                     : Backend environment variables (PORT, HOST, EMAIL_PASS, SENDER_EMAIL, GEMINI_API_KEY, FIREBASE_SERVICE_ACCOUNT, APP_URL, INDEXNOW_KEY)
+│   ├── utils/
+│   │   └── geminiClient.js                      : Shared Gemini API client with ordered model fallback chain on 503/429/404 errors
+│   ├── .env                                     : Backend environment variables (PORT, HOST, EMAIL_PASS, SENDER_EMAIL, GEMINI_API_KEY, GEMINI_MODEL, FIREBASE_SERVICE_ACCOUNT, APP_URL, INDEXNOW_KEY)
 │   ├── package.json                             : Backend dependencies (express, firebase-admin, @google/generative-ai, cors, dotenv)
 │   ├── server.js                                : Main Express server, API endpoints, crons, Brevo email dispatcher, keepalive
 │   └── serviceAccountKey.json                   : Local development Firebase Admin service account key fallback
@@ -108,15 +110,17 @@ ExamFobiya/
 │   ├── assets/                                  : Static SVGs, illustrations, and PDF icon placeholders
 │   ├── components/
 │   │   ├── BackToTop.jsx                        : Floating back-to-top scroll button with scroll listener
-│   │   ├── BookCard.jsx                         : Reusable card for book catalog display with badges, syllabus, questions, solution link, and marquee support
-│   │   ├── BookCategorySection.jsx              : Horizontal category shelf with continuous alternating auto-scrolling marquee
-│   │   ├── BookDetailsModal.jsx                 : Detailed book view modal with cover, title, syllabus topics, and page numbers
+│   │   ├── BookCard.jsx                         : Memoized book catalog card with CSS reveal, CodeXmlIcon, optimized Drive WebP covers, and lazy BookDetailsModal
+│   │   ├── BookCategorySection.jsx              : Horizontal category shelf honoring limit prop with continuous alternating auto-scrolling marquee
+│   │   ├── BookDetailsModal.jsx                 : Lazy-loaded detailed book modal with optimized cover, syllabus topics, and page numbers
+│   │   ├── CodeXmlIcon.jsx                      : Shared inline SVG code icon reused by BookCard and AdminDashboard
 │   │   ├── ConfirmationModal.jsx                : Generic confirmation dialog with approve, danger, and yellow variants
+│   │   ├── DescriptionWithMath.jsx              : Shared solution description formatter with on-demand dynamic KaTeX loading
 │   │   ├── ErrorBoundary.jsx                    : Class component catching React tree render crashes
 │   │   ├── Footer.jsx                           : App footer with legal links, social icons, and copyright
 │   │   ├── GlobalErrorMonitor.jsx               : Intercepts unhandledrejection and window.onerror events
-│   │   ├── Loader.jsx                           : Visual loading spinner with inline and full-screen variants
-│   │   ├── MarqueeShelf.jsx                     : Continuous dual-track marquee container supporting left-to-right and right-to-left
+│   │   ├── Loader.jsx                           : Lazy-loaded DotLottieReact local book loader (/animations/book-loader.lottie) with CSS/SVG Suspense and error fallback
+│   │   ├── MarqueeShelf.jsx                     : Continuous dual-track marquee container with ResizeObserver and IntersectionObserver throttling
 │   │   ├── Navbar.jsx                           : Responsive navigation bar, search bar, theme selector dropdown (7 themes), mobile drawer
 │   │   ├── NetworkStatusNotification.jsx        : 5-second auto-dismissing oval slow/unstable connection alert
 │   │   ├── NetworkStatusNotification.css        : Oval pill styling, glassmorphism, and 5-second countdown progress animation
@@ -127,9 +131,9 @@ ExamFobiya/
 │   │   ├── SpotlightSection.jsx                 : Unified course spotlight showcase with capsule pill tabs and auto-scrolling marquee
 │   │   └── TopBar.jsx                           : Top header bar with social links, scroll-direction show/hide, user dropdown
 │   ├── context/
-│   │   ├── AuthContext.jsx                      : Firebase Auth listener, role caching, login/register/logout, Google sign-in
-│   │   ├── BookContext.jsx                      : Firestore books sync, section sorting, solution binding, IndexNow triggers
-│   │   ├── QuestionContext.jsx                  : Firestore questions, PDFs, courses, subjects sync, CRUD operations
+│   │   ├── AuthContext.jsx                      : Firebase Auth listener, memoized auth methods, login/register/logout, Google sign-in
+│   │   ├── BookContext.jsx                      : Firestore books sync (with persistent local cache), section sorting, solution binding, IndexNow triggers
+│   │   ├── QuestionContext.jsx                  : Lazy on-demand Firestore questionPdfs, questions, and universities sync + CRUD operations
 │   │   └── ThemeContext.jsx                     : Multi-theme provider (7 themes) with localStorage sync and body classes
 │   ├── pages/
 │   │   ├── About_us.jsx                         : Mission, vision, core values, leadership, engineering credits
@@ -171,17 +175,19 @@ ExamFobiya/
 │   │   ├── SystemSettingsService.js             : Maintenance mode fetcher, setter, and subscriber
 │   │   └── UserService.js                       : User catalog fetcher, table sorting, role updater, password reset & welcome emails
 │   ├── utils/
-│   │   ├── api.js                               : Dynamic backend URL resolver (DEV: 127.0.0.1:5000, PROD: VITE_API_URL)
+│   │   ├── api.js                               : Dynamic backend URL resolver (DEV: 127.0.0.1:5000, PROD: VITE_API_URL) and warmBackend helper
 │   │   ├── csvExporter.js                       : Client-side CSV generator for exportable data
-│   │   ├── documentUtils.js                     : PDF baseline extraction (pdfjs-dist) & DOCX conversion (mammoth)
+│   │   ├── documentUtils.js                     : Lazy-loaded PDF baseline extraction (pdfjs-dist) & DOCX conversion (mammoth)
+│   │   ├── imageUtils.js                        : Google Drive / Googleusercontent WebP cover URL optimizer (direct lh3 endpoint)
+│   │   ├── routes.js                            : Shared lazy route loader map and idle/hover route prefetch utilities
 │   │   ├── useNetworkQuality.js                 : Bandwidth throughput probe monitoring speed in Mbps with head-start preload
 │   │   ├── usePWAInstall.js                     : Hook capturing beforeinstallprompt event
 │   │   └── useSEO.js                            : Dynamic document title, keywords, robots directives, OpenGraph manager
 │   ├── App.css                                  : Global app layout styles and animations
 │   ├── App.jsx                                  : Main router, chunk-healing lazy loader, MaintenanceGuard
-│   ├── firebase.js                              : Firebase Client SDK initialization
-│   ├── index.css                                : Reset stylesheet and typography
-│   ├── index.jsx                                : React DOM mount root with HelmetProvider
+│   ├── firebase.js                              : Firebase Client SDK initialization (Auth + Firestore with persistentLocalCache)
+│   ├── index.css                                : Reset stylesheet and self-hosted Henny Penny @font-face
+│   ├── index.jsx                                : React DOM mount root, idle-deferred warmBackend, production SW registration
 │   └── themes.css                               : Theme token dictionary (7 themes: light, dark, vintage, ocean, midnight, nord, sunset)
 ├── check.py                                     : Python script to verify case-sensitive import paths
 ├── firebase.json                                : Firebase Hosting configuration & Firestore rules mapping
@@ -258,6 +264,34 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vendor-react',
+              test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/,
+              priority: 30,
+            },
+            {
+              name: 'firebase-auth',
+              test: /node_modules[\\/](@firebase[\\/]auth|firebase[\\/]auth)[\\/]/,
+              priority: 25,
+            },
+            {
+              name: 'firebase-firestore',
+              test: /node_modules[\\/](@firebase[\\/]firestore|firebase[\\/]firestore)[\\/]/,
+              priority: 25,
+            },
+            {
+              name: 'firebase-core',
+              test: /node_modules[\\/](@firebase|firebase)[\\/]/,
+              priority: 20,
+            },
+          ],
+        },
+      },
+    },
   },
 });
 
@@ -343,15 +377,17 @@ B. Complete Route Matrix:
      * getBooksByCategory(category) -> Array<BookObject>
 
 3. QuestionContext (src/context/QuestionContext.jsx):
-   - Hook: useQuestions()
+   - Hook: useQuestions({ subscribePdfs = false } = {})
    - State:
-     * questions: Array<QuestionObject> (CollectionGroup 'questions')
-     * questionPdfs: Array<PdfObject> (CollectionGroup 'questionPdfs')
+     * questions: Array<QuestionObject> (Lazy on-demand CollectionGroup 'questions' via ensureQuestionsLoaded())
+     * questionPdfs: Array<PdfObject> (Lazy on-demand CollectionGroup 'questionPdfs' activated when subscribePdfs: true or ensureQuestionPdfsLoaded())
      * solvedPyqs: Array<SolvedPyqObject> (Collection 'courses/solved_pyqs/items', subscribed only when authenticated via AuthContext; sorted newest first)
      * solvedPyqsLoading: boolean
-     * universities: Array<UniversityObject> (Collection 'universities')
+     * universities: Array<UniversityObject> (Lazy on-demand Collection 'universities' via ensureUniversitiesLoaded())
      * loading: boolean
+     * pdfsLoaded: boolean
    - Methods:
+     * ensureQuestionPdfsLoaded() / ensureQuestionsLoaded() / ensureUniversitiesLoaded() -> void
      * addSolvedPyq({ question, solution, year, subject, course }) -> Promise<string (docId)> (Target: /courses/solved_pyqs/items; notifies IndexNow for '/solved-pyqs')
      * updateSolvedPyq(id, { question, solution, year, subject, course }) -> Promise<void>
      * deleteSolvedPyq(id) -> Promise<void>
@@ -415,19 +451,19 @@ B. Complete Route Matrix:
 
 8. Loader:
    - File: src/components/Loader.jsx
-   - Props: { text, size, fullScreen }
-   - Behavior: Spinner animation utilizing theme primary color with optional overlay backdrop.
+   - Props: { text, size, fullScreen, caption }
+   - Behavior: Lazy-loads DotLottieReact using self-hosted /animations/book-loader.lottie (cached by sw.js alongside the CDN dotlottie-player.wasm binary) with an immediate CSS/SVG Suspense and loadError fallback.
 
 9. MarqueeShelf:
    - File: src/components/MarqueeShelf.jsx
-   - Props: { children, direction, speed }
-   - Behavior: Clones children across dual tracks for seamless, uninterrupted infinite CSS translate scrolling; pauses instantly on user hover.
+   - Props: { books, direction, ariaLabel, className }
+   - Behavior: Renders dual-track marquee shelf with ResizeObserver width caching, IntersectionObserver/visibilitychange offscreen pausing, and hover/touch/drag pause.
 
 10. Navbar:
     - File: src/components/Navbar.jsx
     - Props: { onSearch, searchQuery }
-    - Elements: Brand logo, search input, nav links (Home, Books, Questions, Programming Solutions, Solved PYQ's [with top-corner "NEW" badge], About Us, Dashboard), Theme Switcher Dropdown (7 themes with active tick indicator), mobile drawer toggle, desktop user dropdown.
-    - Behavior: Desktop-only top navigation links with 7-second textWaveRipple animation on public links (suppressed on /admin Dashboard); links use stationary .nav-menu li hover triggers, vertical padding buffers, and pointer-events: none on ::after underline to prevent rapid mouseenter/mouseleave hover boundary flickering.
+    - Elements: Brand logo, GPU-composited .navbar-flow-bg background layer, search input, nav links (Home, Books, Questions, Programming Solutions, Solved PYQ's [with top-corner "NEW" badge], About Us, Dashboard), Theme Switcher Dropdown (7 themes with active tick indicator), mobile drawer toggle, desktop user dropdown.
+    - Behavior: Desktop-only top navigation links with 7-second textWaveRipple animation on public links (suppressed on /admin Dashboard); links prefetch route chunks on hover/focus/touch via src/utils/routes.js and use stationary .nav-menu li hover triggers, vertical padding buffers, and pointer-events: none on ::after underline to prevent rapid mouseenter/mouseleave hover boundary flickering.
 
 11. NetworkStatusNotification:
     - File: src/components/NetworkStatusNotification.jsx
@@ -569,6 +605,7 @@ B. Complete Route Matrix:
 A. Core Modules:
    backend/
    ├── routes/ai.js           : Gemini AI prompt handlers and duplicate similarity engine
+   ├── utils/geminiClient.js  : Shared Gemini client with ordered fallback across backup Flash models
    ├── server.js              : Main Express server, API endpoints, crons, Brevo email dispatcher, keepalive
    ├── serviceAccountKey.json : Local Firebase Admin service account key fallback
    ├── package.json           : Backend dependencies and scripts
@@ -794,8 +831,8 @@ POST   | /api/admin/keepalive-ping                  | Admin       | Manually tri
 POST   | /api/admin/maintenance-mode                | Admin       | Enables or disables global site maintenance mode
 GET    | /api/maintenance-mode                      | Public      | Returns current maintenance mode boolean state
 POST   | /api/admin/delete-user                     | Admin       | Deletes user account from Firestore and Auth
-POST   | /api/ai/parse-questions                    | Public      | AI document to Q&A JSON parser (Gemini 3.7)
-POST   | /api/ai/check-similar-programming-solutions| Admin       | Semantic duplicate solution detector (Gemini 3.7)
+POST   | /api/ai/parse-questions                    | Admin       | AI document to Q&A JSON parser (Gemini fallback chain)
+POST   | /api/ai/check-similar-programming-solutions| Admin       | Semantic duplicate solution detector (Gemini fallback chain)
 POST   | /api/indexnow/notify                       | Public/Admin| Submits URL list to IndexNow search protocol
 GET    | /                                          | Public      | Health check returning server status string
 
@@ -862,21 +899,26 @@ B. Backend Variables (backend/.env in backend directory):
    - EMAIL_PASS: Brevo API v3 key (starting with xkeysib-...).
    - SENDER_EMAIL: Verified sender email (examfobiya@gmail.com).
    - GEMINI_API_KEY: Google Gemini API key (starting with AIzaSy...).
+   - GEMINI_MODEL: Optional primary Gemini model override prepended ahead of the default fallback chain (gemini-2.5-flash, gemini-2.5-flash-lite, gemini-3.8-flash, gemini-3-flash-preview, gemini-3.7-flash).
    - FIREBASE_SERVICE_ACCOUNT: Stringified JSON of Firebase Admin credentials.
    - INDEXNOW_KEY: Verification key (c3b77bf259f243af99818667d9215013).
    - APP_URL: Public client URL (https://www.examfobiya.com).
 
 ================================================================================
-15. AI INTEGRATIONS & MODEL PIPELINES (GOOGLE GEMINI 3.7)
+15. AI INTEGRATIONS & MODEL PIPELINES (GOOGLE GEMINI MULTI-MODEL FALLBACK)
 ================================================================================
+Shared Resilience Layer (backend/utils/geminiClient.js):
+   - Default Fallback Chain: gemini-2.5-flash -> gemini-2.5-flash-lite -> gemini-3.8-flash -> gemini-3-flash-preview -> gemini-3.7-flash (with optional process.env.GEMINI_MODEL prepended).
+   - Transient Failure Handling: Automatically falls over cleanly on 503 Service Unavailable / high demand, 429 rate-limit, 5xx, or 404 model unavailability while failing fast on 400/401/403 auth/request errors. Surfaces HTTP 503 with a clear retry message if all candidate models are saturated.
+
 1. Question Parsing Pipeline (POST /api/ai/parse-questions):
-   - Model Assigned: gemini-3.7-flash
+   - Model Assigned: generateContentWithFallback (default chain starting at gemini-2.5-flash)
    - Prompt Purpose: Ingests unstructured academic text or OCR output, detects question-answer
      boundaries, strips 'Q:'/'A:' prefixes, preserves all HTML formatting (<ul>, <ol>, <li>,
      <strong>, <em>, <p>, <br>), and returns a strict JSON array of question objects.
 
 2. Duplicate Solution Detection Pipeline (POST /api/ai/check-similar-programming-solutions):
-   - Model Assigned: gemini-3.7-flash
+   - Model Assigned: generateContentWithFallback (default chain starting at gemini-2.5-flash)
    - Access Control: Restricted to Admin via verifyAdminToken.
    - Prompt Purpose: Compares a new programming question against existing solutions in the
      same language. Matches based on underlying algorithmic tasks (score >= 0.72) rather than
@@ -884,7 +926,7 @@ B. Backend Variables (backend/.env in backend directory):
 
 3. Automated API Keep-Alive Heartbeat:
    - Handler: backend/server.js (sendGeminiKeepAlivePing)
-   - Model Assigned: gemini-3.7-flash
+   - Model Assigned: generateContentWithFallback (default chain starting at gemini-2.5-flash)
    - Purpose: Sends lightweight generation requests every 25 days to prevent Google AI Studio
      API keys from going stale due to inactivity.
 
@@ -932,9 +974,10 @@ B. Search Engine Snippet & Title Protection (Crawler Safeguards):
   3. Non-Heading Empty State Typography:
      - Empty states use styled non-heading elements (`<p className="books-empty-title">` / `<p className="solution-empty-title">`)
        rather than `<h1>` or `<h2>` headings, preventing Google's title generation algorithms from overriding page titles.
-  4. Firestore Crawler Resiliency:
+  4. Firestore Crawler Resiliency & Persistent Local Cache:
      - Client Firestore (`src/firebase.js`) is configured with `experimentalAutoDetectLongPolling: true`
-       to ensure automatic, seamless failover from WebSockets to HTTP long-polling in crawler sandboxes.
+       and `persistentLocalCache` (`persistentMultipleTabManager()`, with `memoryLocalCache()` fallback)
+       so crawlers seamlessly fail over to HTTP long-polling and repeat user loads read instantaneously from IndexedDB.
   5. Static Pre-rendered Route HTML Shells (Build Pipeline):
      - `scripts/generate-seo-pages.js` runs automatically on `npm run build`.
      - Generates route-specific static HTML files in `dist/` (`/books/index.html`, `/programming-solutions/index.html`,
@@ -986,9 +1029,8 @@ C. API Keys Keep-Alive Monitor:
 - State Storage: Firestore document /stats/system_settings (field: maintenanceMode).
 - Service: src/services/SystemSettingsService.js.
 - Enforcement Mechanism:
-  - MaintenanceGuard (src/App.jsx) wraps the entire route tree.
-  - Maintains real-time subscription via onSnapshot to /stats/system_settings.
-  - Supplemental 8-second polling backup ensures recovery if WebSocket drops.
+  - MaintenanceGuard (src/App.jsx) initializes from cached state (getCachedMaintenanceMode) and maintains a real-time subscription via onSnapshot to /stats/system_settings.
+  - Fallback polling runs every 30 seconds only if the Firestore listener encounters an error.
   - Behavior when Maintenance Mode is ON:
     - Standard users navigating to any protected or public route are redirected to /maintenance.
     - Login (/login) and Admin (/admin) routes remain accessible.
@@ -999,7 +1041,7 @@ C. API Keys Keep-Alive Monitor:
 ================================================================================
 20. DOCUMENT PARSING ENGINE (PDF & DOCX PROCESSING)
 ================================================================================
-- Location: src/utils/documentUtils.js.
+- Location: src/utils/documentUtils.js (dynamically imports pdfjs-dist and mammoth on demand when parsing uploaded files).
 - PDF Text & Hierarchy Extraction (pdfjs-dist):
   - Uses CDN worker: //unpkg.com/pdfjs-dist@{version}/build/pdf.worker.min.mjs.
   - Smart Baseline Indentation Algorithm:
@@ -1177,7 +1219,8 @@ Theme Contrast & Accessibility Mandates:
    To ensure smooth 120 FPS rendering across high refresh rate displays (ProMotion, 120Hz/144Hz monitors, mobile):
    - Scroll and resize event listeners must always use { passive: true } and be throttled via window.requestAnimationFrame.
    - Never mutate CSS custom properties on document.documentElement or root during high-frequency events (scroll, wheel, mousemove) without checking whether the value actually changed.
-   - Animations must be GPU-composited using transform (translate3d, translateZ(0)) and opacity. Never animate layout dimensions (width, height, top, left, margin, padding) continuously or use stepped animations that artificially clamp framerates (e.g. steps(1800) in App.css was replaced with linear).
-   - Long lists and card collections (.book-card, .pdf-result-card-row, .solution-result-card, .users-table tbody tr) must utilize CSS content-visibility: auto with appropriate contain-intrinsic-size and contain: layout paint to skip offscreen rendering work and maintain the 8.33ms per-frame budget.
+   - Animations must be GPU-composited using transform (translate3d, translateZ(0)) and opacity. Never animate layout dimensions (width, height, top, left, margin, padding) or background-position continuously across fixed chrome (use .navbar-flow-bg transform animations instead).
+   - Use lightweight CSS containment (contain: layout style or contain: layout paint on .book-card) without blanket will-change: transform / translateZ(0) / content-visibility: auto on dynamic list cards (.pdf-result-card-row, .solution-result-card) to avoid compositor texture bloat and route-mount frame drops. Keep content-visibility: auto strictly for fixed-height table rows (.users-table tbody tr).
+   - Route transitions are warmed during idle time and link hover/focus via src/utils/routes.js (prefetchPrimaryRoutes / createRoutePrefetchHandlers), while heavy modals (RemoveBookModal) and math/document parsers (KaTeX, pdfjs-dist, mammoth) load strictly on genuine demand.
    - Floating and blurred elements (.glow-orb, .falling-book) must isolate blur rasterization using will-change: transform; transform: translate3d(0, 0, 0); and contain: paint.
 ================================================================================

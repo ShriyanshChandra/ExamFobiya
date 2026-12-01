@@ -1,4 +1,4 @@
-import React, { createContext, useState, useEffect, useContext } from 'react';
+import React, { createContext, useState, useEffect, useContext, useMemo } from 'react';
 
 const ThemeContext = createContext();
 
@@ -26,8 +26,10 @@ export const ThemeProvider = ({ children }) => {
         }
     }, [theme]);
 
+    const value = useMemo(() => ({ theme, setTheme }), [theme]);
+
     return (
-        <ThemeContext.Provider value={{ theme, setTheme }}>
+        <ThemeContext.Provider value={value}>
             {children}
         </ThemeContext.Provider>
     );

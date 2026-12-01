@@ -1,7 +1,11 @@
 import { initializeApp } from "firebase/app";
-import { initializeFirestore } from "firebase/firestore";
+import {
+    initializeFirestore,
+    persistentLocalCache,
+    persistentMultipleTabManager,
+    memoryLocalCache
+} from "firebase/firestore";
 import { getAuth, GoogleAuthProvider } from "firebase/auth";
-import { getStorage } from "firebase/storage";
 
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
@@ -16,14 +20,23 @@ const firebaseConfig = {
 
 
 const app = initializeApp(firebaseConfig);
-// Initialize Firestore with auto-detect long polling fallback for crawler environments & WebSocket restrictions
-export const db = initializeFirestore(app, {
-    experimentalAutoDetectLongPolling: true,
-});
+// Initialize Firestore with persistent IndexedDB local cache (for instant repeat loads)
+// and auto-detect long polling fallback for crawler environments & WebSocket restrictions.
+let firestoreDb;
+try {
+    firestoreDb = initializeFirestore(app, {
+        experimentalAutoDetectLongPolling: true,
+        localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+    });
+} catch {
+    firestoreDb = initializeFirestore(app, {
+        experimentalAutoDetectLongPolling: true,
+        localCache: memoryLocalCache(),
+    });
+}
+export const db = firestoreDb;
 // Initialize Auth
 export const auth = getAuth(app);
-// Initialize Storage
-export const storage = getStorage(app);
 // Google Auth Provider — always show account chooser
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
