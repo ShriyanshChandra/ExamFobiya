@@ -55,6 +55,7 @@ const lazyWithRetry = (componentImport) =>
 // Lazy-loaded pages with auto-reload protection on stale chunks (definitions shared with prefetchers)
 const Books = lazyWithRetry(routeLoaders.books);
 const Login = lazyWithRetry(routeLoaders.login);
+const Register = lazyWithRetry(routeLoaders.login);
 const Questions = lazyWithRetry(routeLoaders.questions);
 const Search = lazyWithRetry(routeLoaders.search);
 const Welcome = lazyWithRetry(routeLoaders.welcome);
@@ -63,12 +64,14 @@ const AddBook = lazyWithRetry(routeLoaders.addBook);
 const UploadQuestions = lazyWithRetry(routeLoaders.uploadQuestions);
 const EditQuestionPdf = lazyWithRetry(routeLoaders.editQuestionPdf);
 const AboutUs = lazyWithRetry(routeLoaders.about);
+const Wellness = lazyWithRetry(routeLoaders.wellness);
 const TermsAndConditions = lazyWithRetry(routeLoaders.terms);
 const PrivacyPolicy = lazyWithRetry(routeLoaders.privacy);
 const Maintenance = lazyWithRetry(routeLoaders.maintenance);
 const Settings = lazyWithRetry(routeLoaders.settings);
 const ProgrammingSolutions = lazyWithRetry(routeLoaders.programmingSolutions);
 const AddProgrammingSolution = lazyWithRetry(routeLoaders.addProgrammingSolution);
+const SolvedPyqs = lazyWithRetry(routeLoaders.solvedPyqs);
 const ResetPassword = lazyWithRetry(routeLoaders.resetPassword);
 
 // Lightweight CSS-only fallback (avoids importing DotLottie in the main bundle)
@@ -140,6 +143,7 @@ function MainContent({ searchQuery }) {
             <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
             <Route path="/programming-solutions" element={<ProgrammingSolutions />} />
             <Route path="/programming-solutions/:id" element={<ProgrammingSolutions />} />
+            <Route path="/solved-pyqs" element={<SolvedPyqs />} />
             <Route path="/add-programming-solution" element={<ProtectedRoute requiredRole="admin"><AddProgrammingSolution /></ProtectedRoute>} />
             <Route path="/edit-programming-solution/:bookId/:solutionId" element={<ProtectedRoute requiredRole="admin"><AddProgrammingSolution /></ProtectedRoute>} />
             <Route path="/admin" element={<ProtectedRoute requiredRole="admin"><AdminDashboard /></ProtectedRoute>} />
@@ -152,6 +156,7 @@ function MainContent({ searchQuery }) {
             <Route path="/privacy" element={<PrivacyPolicy />} />
             <Route path="/maintenance" element={<Maintenance />} />
             <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/wellness" element={<Wellness />} />
           </Routes>
         </Suspense>
       </ErrorBoundary>

@@ -8,7 +8,10 @@ const DEFAULT_ANALYTICS = {
     totalQuestions: 0,
     questionsData: [],
     totalProgrammingSolutions: 0,
-    programmingData: []
+    programmingData: [],
+    totalSolvedPyqs: 0,
+    solvedPyqsData: [],
+    hasSolvedPyqsData: false
 };
 
 const getAuthHeaders = async () => {
@@ -39,7 +42,9 @@ export const fetchAnalyticsData = async () => {
             ...data,
             genreData: Array.isArray(data.genreData) ? data.genreData : [],
             questionsData: Array.isArray(data.questionsData) ? data.questionsData : [],
-            programmingData: Array.isArray(data.programmingData) ? data.programmingData : []
+            programmingData: Array.isArray(data.programmingData) ? data.programmingData : [],
+            solvedPyqsData: Array.isArray(data.solvedPyqsData) ? data.solvedPyqsData : [],
+            hasSolvedPyqsData: Array.isArray(data.solvedPyqsData)
         };
     } catch (error) {
         console.error('Error fetching analytics data:', error);

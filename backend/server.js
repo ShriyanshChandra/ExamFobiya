@@ -531,9 +531,10 @@ app.post('/api/reset-password', sensitiveActionLimiter, async (req, res) => {
 app.get('/api/admin/analytics', verifyAdminToken, async (req, res) => {
     try {
         const database = getFirestore();
-        const [booksSnapshot, questionPdfsSnapshot] = await Promise.all([
+        const [booksSnapshot, questionPdfsSnapshot, solvedPyqsSnapshot] = await Promise.all([
             database.collection('books').get(),
-            database.collectionGroup('questionPdfs').get()
+            database.collectionGroup('questionPdfs').get(),
+            database.collection('courses').doc('solved_pyqs').collection('items').get()
         ]);
 
         const genreCounts = {};
@@ -569,10 +570,18 @@ app.get('/api/admin/analytics', verifyAdminToken, async (req, res) => {
             questionsByCourse[course] = (questionsByCourse[course] || 0) + 1;
         });
 
+        // Count solved PYQs by course
+        const solvedPyqsByCourse = {};
+        solvedPyqsSnapshot.forEach((pyqDoc) => {
+            const data = pyqDoc.data();
+            const course = (data.course || '').trim() || 'Other';
+            solvedPyqsByCourse[course] = (solvedPyqsByCourse[course] || 0) + 1;
+        });
 
         const genreData = Object.entries(genreCounts).map(([name, value]) => ({ name, value }));
         const questionsData = Object.entries(questionsByCourse).map(([name, value]) => ({ name, value }));
         const programmingData = Object.entries(programmingByGenre).map(([name, value]) => ({ name, value }));
+        const solvedPyqsData = Object.entries(solvedPyqsByCourse).map(([name, value]) => ({ name, value }));
 
         res.status(200).json({
             totalBooks: booksSnapshot.size,
@@ -581,7 +590,9 @@ app.get('/api/admin/analytics', verifyAdminToken, async (req, res) => {
             totalQuestions: questionPdfsSnapshot.size,
             questionsData,
             totalProgrammingSolutions,
-            programmingData
+            programmingData,
+            totalSolvedPyqs: solvedPyqsSnapshot.size,
+            solvedPyqsData
         });
     } catch (error) {
         console.error('Error fetching admin analytics:', error);

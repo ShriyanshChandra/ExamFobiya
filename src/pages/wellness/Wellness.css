@@ -1,0 +1,800 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Wellness.css — Calm Editorial Reading Guide
+   Pure reading surface: generous whitespace, crisp typography,
+   clean framed illustrations, and full 7-theme contrast support.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.wellness-page {
+  --w-accent: #1d4ed8;
+  --w-accent-soft: rgba(37, 117, 252, 0.08);
+  --w-accent-border: rgba(37, 117, 252, 0.22);
+  --w-surface: #ffffff;
+  --w-surface-soft: #f8fafc;
+  --w-surface-muted: #f1f5f9;
+  --w-border: rgba(15, 23, 42, 0.1);
+  --w-shadow: 0 24px 60px rgba(15, 23, 42, 0.07);
+  --w-media-shadow: 0 14px 34px rgba(15, 23, 42, 0.09);
+
+  width: 100%;
+  min-height: 100vh;
+  padding: 2.5rem 0 4.5rem;
+  color: var(--text-color);
+  font-family: 'Nunito', var(--font-family, 'Quicksand', sans-serif);
+  box-sizing: border-box;
+}
+
+/* ── Theme-specific tokens ensuring strong text contrast on all 7 themes ── */
+[data-theme='dark'] .wellness-page {
+  --w-accent: #93b5ff;
+  --w-accent-soft: rgba(147, 181, 255, 0.1);
+  --w-accent-border: rgba(147, 181, 255, 0.24);
+  --w-surface: #181d27;
+  --w-surface-soft: #1f2633;
+  --w-surface-muted: #141922;
+  --w-border: rgba(255, 255, 255, 0.1);
+  --w-shadow: 0 24px 64px rgba(0, 0, 0, 0.48);
+  --w-media-shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme='midnight'] .wellness-page {
+  --w-accent: #67e8f9;
+  --w-accent-soft: rgba(34, 211, 238, 0.09);
+  --w-accent-border: rgba(129, 140, 248, 0.28);
+  --w-surface: #0b0b15;
+  --w-surface-soft: #121222;
+  --w-surface-muted: #07070f;
+  --w-border: rgba(129, 140, 248, 0.18);
+  --w-shadow: 0 28px 70px rgba(0, 0, 0, 0.72);
+  --w-media-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+}
+
+[data-theme='vintage'] .wellness-page {
+  --w-accent: #5d4037;
+  --w-accent-soft: rgba(121, 85, 72, 0.1);
+  --w-accent-border: rgba(93, 64, 55, 0.24);
+  --w-surface: #f5ecdc;
+  --w-surface-soft: #ede1cc;
+  --w-surface-muted: #e6d7be;
+  --w-border: rgba(78, 52, 46, 0.16);
+  --w-shadow: 0 20px 52px rgba(62, 39, 35, 0.12);
+  --w-media-shadow: 0 14px 32px rgba(62, 39, 35, 0.14);
+}
+
+[data-theme='ocean'] .wellness-page {
+  --w-accent: #0e7490;
+  --w-accent-soft: rgba(8, 145, 178, 0.09);
+  --w-accent-border: rgba(8, 145, 178, 0.24);
+  --w-surface: #f4fcfd;
+  --w-surface-soft: #e8f7fa;
+  --w-surface-muted: #dff2f7;
+  --w-border: rgba(20, 78, 74, 0.14);
+  --w-shadow: 0 22px 54px rgba(22, 78, 99, 0.09);
+  --w-media-shadow: 0 14px 32px rgba(22, 78, 99, 0.12);
+}
+
+[data-theme='nord'] .wellness-page {
+  --w-accent: #435e7e;
+  --w-accent-soft: rgba(94, 129, 172, 0.11);
+  --w-accent-border: rgba(94, 129, 172, 0.25);
+  --w-surface: #f3f5f9;
+  --w-surface-soft: #e8ecf2;
+  --w-surface-muted: #dfe4ec;
+  --w-border: rgba(46, 52, 64, 0.14);
+  --w-shadow: 0 22px 52px rgba(46, 52, 64, 0.1);
+  --w-media-shadow: 0 14px 32px rgba(46, 52, 64, 0.12);
+}
+
+[data-theme='sunset'] .wellness-page {
+  --w-accent: #feb47b;
+  --w-accent-soft: rgba(254, 180, 123, 0.12);
+  --w-accent-border: rgba(254, 180, 123, 0.28);
+  --w-surface: #55355c;
+  --w-surface-soft: #613d69;
+  --w-surface-muted: #492d4f;
+  --w-border: rgba(251, 233, 231, 0.18);
+  --w-shadow: 0 26px 60px rgba(20, 8, 22, 0.4);
+  --w-media-shadow: 0 16px 36px rgba(20, 8, 22, 0.36);
+}
+
+/* ── Main Opaque Editorial Container (matches Questions page width: 95%, max-width: 100rem) ── */
+.wellness-editorial-shell {
+  width: 95%;
+  max-width: 100rem;
+  margin: 0 auto;
+  padding: 3.75rem 2.5rem;
+  background: var(--w-surface);
+  border: 1px solid var(--w-border);
+  border-radius: 1.875rem;
+  box-shadow: var(--w-shadow);
+  text-align: left;
+}
+
+/* ── Cover Masthead ── */
+.wellness-masthead {
+  padding-bottom: clamp(2.25rem, 4vw, 3.5rem);
+  border-bottom: 1px solid var(--w-border);
+}
+
+.wellness-masthead-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-bottom: 1.25rem;
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  border-bottom: 1px solid var(--w-border);
+}
+
+.wellness-meta-tag {
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--w-accent);
+}
+
+.wellness-meta-note {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted, var(--text-color));
+}
+
+.wellness-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(1.75rem, 4vw, 3.5rem);
+  align-items: center;
+}
+
+.wellness-hero-copy {
+  min-width: 0;
+}
+
+.wellness-hero-title {
+  margin: 0 0 1.25rem;
+  font-size: clamp(1.9rem, 3.6vw, 3.05rem);
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  color: var(--text-color);
+  overflow-wrap: break-word;
+}
+
+.wellness-hero-lead {
+  margin: 0 0 2rem;
+  max-width: 60ch;
+  font-size: clamp(1rem, 1.2vw, 1.12rem);
+  line-height: 1.78;
+  color: var(--text-muted, var(--text-color));
+}
+
+.wellness-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 1.75rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--w-border);
+}
+
+.wellness-overview-item {
+  min-width: 0;
+}
+
+.wellness-overview-index {
+  display: inline-block;
+  margin-bottom: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--w-accent);
+}
+
+.wellness-overview-title {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-color);
+}
+
+.wellness-overview-text {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.58;
+  color: var(--text-muted, var(--text-color));
+}
+
+/* ── Editorial Figures & Framed Illustrations ── */
+.wellness-figure {
+  margin: 0;
+  min-width: 0;
+}
+
+.wellness-figure-frame {
+  overflow: hidden;
+  border-radius: 1.25rem;
+  border: 1px solid var(--w-border);
+  background: var(--w-surface-soft);
+  box-shadow: var(--w-media-shadow);
+  aspect-ratio: 16 / 10;
+}
+
+.wellness-figure--hero .wellness-figure-frame {
+  aspect-ratio: 4 / 3;
+}
+
+.wellness-figure-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.wellness-figure-caption {
+  margin-top: 0.75rem;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--text-muted, var(--text-color));
+}
+
+/* ── Reading Chapters ── */
+.wellness-chapter {
+  padding: clamp(2.5rem, 4.8vw, 4rem) 0;
+  border-bottom: 1px solid var(--w-border);
+}
+
+.wellness-chapter--last {
+  border-bottom: none;
+  padding-bottom: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.wellness-chapter-header {
+  max-width: 52rem;
+  margin-bottom: clamp(1.5rem, 3vw, 2.35rem);
+}
+
+.wellness-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--w-accent);
+}
+
+.wellness-chapter-title {
+  margin: 0;
+  font-size: clamp(1.45rem, 2.6vw, 2.15rem);
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  color: var(--text-color);
+  overflow-wrap: break-word;
+}
+
+/* ── Asymmetric Editorial Splits ── */
+.wellness-split-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(1.5rem, 3.5vw, 3rem);
+  align-items: start;
+  margin-bottom: 2rem;
+}
+
+.wellness-split-grid--reverse {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+}
+
+.wellness-prose-col {
+  min-width: 0;
+}
+
+.wellness-paragraph {
+  margin: 0 0 1.15rem;
+  max-width: 64ch;
+  font-size: 1rem;
+  line-height: 1.82;
+  color: var(--text-color);
+}
+
+.wellness-paragraph:last-child {
+  margin-bottom: 0;
+}
+
+.wellness-pullquote {
+  margin: 1.65rem 0 0;
+  padding: 1.1rem 1.35rem;
+  border-left: 3px solid var(--w-accent);
+  background: var(--w-accent-soft);
+  border-radius: 0 0.9rem 0.9rem 0;
+  font-size: 1.04rem;
+  font-weight: 700;
+  line-height: 1.68;
+  color: var(--text-color);
+  max-width: 58ch;
+}
+
+/* ── Structured Reading Cards (4-column desktop Bento row) ── */
+.wellness-cards-grid {
+  display: grid;
+  gap: 1.25rem;
+  margin-bottom: 1.75rem;
+}
+
+.wellness-cards-grid--four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.wellness-reading-card {
+  padding: 1.35rem 1.45rem;
+  border-radius: 1.1rem;
+  background: var(--w-surface-soft);
+  border: 1px solid var(--w-border);
+  min-width: 0;
+}
+
+.wellness-card-icon-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.55rem;
+}
+
+.wellness-icon-chip {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 0.65rem;
+  background: var(--w-accent-soft);
+  border: 1px solid var(--w-accent-border);
+  color: var(--w-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.wellness-card-title {
+  margin: 0 0 0.45rem;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--text-color);
+}
+
+.wellness-card-icon-row .wellness-card-title {
+  margin-bottom: 0;
+}
+
+.wellness-card-text {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.68;
+  color: var(--text-muted, var(--text-color));
+}
+
+/* ── Chapter 01: Quiet 1-Minute Breath Strip ── */
+.wellness-breath-panel {
+  padding: clamp(1.25rem, 2.8vw, 2rem);
+  border-radius: 1.25rem;
+  background: var(--w-surface-soft);
+  border: 1px solid var(--w-border);
+}
+
+.wellness-breath-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  margin-bottom: 1.35rem;
+  color: var(--w-accent);
+}
+
+.wellness-breath-header svg {
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+}
+
+.wellness-breath-title {
+  margin: 0 0 0.3rem;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--text-color);
+}
+
+.wellness-breath-subtitle {
+  margin: 0;
+  font-size: 0.93rem;
+  line-height: 1.62;
+  color: var(--text-muted, var(--text-color));
+}
+
+.wellness-breath-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.wellness-breath-step {
+  padding: 1rem 1.05rem;
+  border-radius: 0.95rem;
+  background: var(--w-surface);
+  border: 1px solid var(--w-border);
+  min-width: 0;
+}
+
+.wellness-breath-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+}
+
+.wellness-step-index {
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--w-accent);
+}
+
+.wellness-breath-duration {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-muted, var(--text-color));
+}
+
+.wellness-breath-label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text-color);
+}
+
+.wellness-breath-detail {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--text-muted, var(--text-color));
+}
+
+/* ── Side-by-Side Comparison Panels ── */
+.wellness-comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.wellness-comparison-col {
+  padding: 1.35rem 1.5rem;
+  border-radius: 1.15rem;
+  border: 1px solid var(--w-border);
+  min-width: 0;
+}
+
+.wellness-comparison-col--muted {
+  background: var(--w-surface-muted);
+}
+
+.wellness-comparison-col--accent {
+  background: var(--w-accent-soft);
+  border-color: var(--w-accent-border);
+}
+
+.wellness-comparison-heading {
+  margin: 0 0 0.85rem;
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--text-color);
+}
+
+.wellness-plain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.wellness-plain-list li {
+  position: relative;
+  padding-left: 1.15rem;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--text-color);
+}
+
+.wellness-plain-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.6rem;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--w-accent);
+}
+
+.wellness-comparison-col--muted .wellness-plain-list li::before {
+  background: var(--text-muted, var(--text-color));
+  opacity: 0.75;
+}
+
+/* ── Chapter 03: Study Break Cadence Strip ── */
+.wellness-rhythm-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 1.75rem;
+}
+
+.wellness-rhythm-card {
+  padding: 1.35rem 1.4rem;
+  border-radius: 1.15rem;
+  background: var(--w-surface-soft);
+  border: 1px solid var(--w-border);
+  border-top: 3px solid var(--w-accent);
+  min-width: 0;
+}
+
+.wellness-rhythm-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.wellness-rhythm-window {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--w-accent);
+}
+
+.wellness-rhythm-stage {
+  margin: 0 0 0.45rem;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-color);
+}
+
+.wellness-rhythm-detail {
+  margin: 0;
+  font-size: 0.91rem;
+  line-height: 1.62;
+  color: var(--text-muted, var(--text-color));
+}
+
+/* ── Chapter 04: Body Basics, Signals & Disclaimer ── */
+.wellness-basics-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  margin-top: 1.5rem;
+}
+
+.wellness-basic-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding: 1rem 1.15rem;
+  border-radius: 1rem;
+  background: var(--w-surface-soft);
+  border: 1px solid var(--w-border);
+}
+
+.wellness-basic-label {
+  display: block;
+  margin-bottom: 0.2rem;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text-color);
+}
+
+.wellness-basic-detail {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.58;
+  color: var(--text-muted, var(--text-color));
+}
+
+.wellness-care-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+.wellness-signals-card {
+  padding: 1.45rem 1.55rem;
+  border-radius: 1.15rem;
+  background: var(--w-surface-soft);
+  border: 1px solid var(--w-border);
+  min-width: 0;
+}
+
+.wellness-signals-title {
+  margin: 0 0 0.5rem;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--text-color);
+}
+
+.wellness-signals-lead {
+  margin: 0 0 1rem;
+  font-size: 0.92rem;
+  line-height: 1.62;
+  color: var(--text-muted, var(--text-color));
+}
+
+.wellness-disclaimer-panel {
+  padding: 1.45rem 1.55rem;
+  border-radius: 1.15rem;
+  background: var(--w-accent-soft);
+  border: 1px solid var(--w-accent-border);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.wellness-disclaimer-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--w-accent);
+}
+
+.wellness-disclaimer-body {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.68;
+  color: var(--text-color);
+}
+
+/* ── Quiet Editorial Sign-off ── */
+.wellness-signoff {
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--w-border);
+  text-align: center;
+}
+
+.wellness-signoff-text {
+  margin: 0 auto;
+  max-width: 56ch;
+  font-size: 0.96rem;
+  line-height: 1.7;
+  color: var(--text-muted, var(--text-color));
+}
+
+.wellness-signoff .brand-name {
+  font-family: 'Henny Penny', cursive !important;
+  font-size: 1.3rem;
+  color: var(--w-accent) !important;
+  vertical-align: baseline;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Responsive Breakpoints
+   Tablet: 481px - 1024px | Mobile: 320px - 480px
+   ═══════════════════════════════════════════════════════════════════ */
+
+@media screen and (max-width: 1100px) {
+  .wellness-cards-grid--four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media screen and (max-width: 1024px) {
+  .wellness-editorial-shell {
+    padding: 2.75rem 2rem;
+  }
+
+  .wellness-hero-grid,
+  .wellness-split-grid,
+  .wellness-split-grid--reverse,
+  .wellness-care-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Put text before illustration when stacking reversed splits on tablet/mobile */
+  .wellness-split-grid--reverse .wellness-prose-col {
+    order: 1;
+  }
+
+  .wellness-split-grid--reverse .wellness-figure {
+    order: 2;
+  }
+
+  .wellness-breath-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wellness-rhythm-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .wellness-page {
+    padding: 1.25rem 0 3.5rem;
+  }
+
+  .wellness-editorial-shell {
+    width: 95%;
+    padding: 1.875rem 1.25rem;
+    border-radius: 1.25rem;
+  }
+
+  .wellness-overview-grid,
+  .wellness-cards-grid--four,
+  .wellness-comparison-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .wellness-page {
+    padding: 1rem 0 3.25rem;
+  }
+
+  .wellness-editorial-shell {
+    width: 96%;
+    padding: 1.5625rem 1rem;
+    border-radius: 1.25rem;
+  }
+
+  .wellness-masthead-meta {
+    gap: 0.45rem;
+    padding-bottom: 0.9rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .wellness-hero-title {
+    font-size: 1.65rem;
+    line-height: 1.18;
+  }
+
+  .wellness-hero-lead,
+  .wellness-paragraph {
+    font-size: 0.95rem;
+    line-height: 1.72;
+  }
+
+  .wellness-chapter {
+    padding: 2rem 0;
+  }
+
+  .wellness-chapter-title {
+    font-size: 1.35rem;
+  }
+
+  .wellness-breath-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .wellness-reading-card,
+  .wellness-comparison-col,
+  .wellness-rhythm-card,
+  .wellness-signals-card,
+  .wellness-disclaimer-panel,
+  .wellness-breath-panel {
+    padding: 1.1rem 1rem;
+  }
+
+  .wellness-pullquote {
+    padding: 0.95rem 1rem;
+    font-size: 0.96rem;
+  }
+}

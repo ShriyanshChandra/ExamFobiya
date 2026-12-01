@@ -5,11 +5,13 @@ import { useQuestions } from "../context/QuestionContext";
 import { useAuth } from "../context/AuthContext";
 import BookCard from "../components/BookCard";
 import ConfirmationModal from "../components/ConfirmationModal";
+import SolvedPyqCard from "../components/SolvedPyqCard";
 import Loader from "../components/Loader";
 import useSEO from "../utils/useSEO";
 import "./Books.css";
 import "./Questions.css";
 import "./ProgrammingSolutions.css";
+import "./SolvedPyqs.css";
 import "./Search.css";
 
 const RemoveBookModal = React.lazy(() => import("../components/RemoveBookModal"));
@@ -166,7 +168,7 @@ function Search({ searchQuery: searchQueryProp }) {
   const [searchParams] = useSearchParams();
   const searchQuery = searchParams.get('q') || searchQueryProp || "";
   const { books, removeBook, updateBook, deleteProgrammingSolution, loading } = useBooks(); 
-  const { questionPdfs, deleteQuestionPdf } = useQuestions({ subscribePdfs: true });
+  const { questionPdfs, deleteQuestionPdf, solvedPyqs, deleteSolvedPyq } = useQuestions({ subscribePdfs: true });
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -178,6 +180,10 @@ function Search({ searchQuery: searchQueryProp }) {
   const [deleteSolutionTarget, setDeleteSolutionTarget] = useState(null);
   const [isDeletingSolution, setIsDeletingSolution] = useState(false);
 
+  // Modals for Solved PYQ Removal
+  const [deletePyqTarget, setDeletePyqTarget] = useState(null);
+  const [isDeletingPyq, setIsDeletingPyq] = useState(false);
+
   // Modals for Question Removal & Login
   const [deleteQuestionTarget, setDeleteQuestionTarget] = useState(null);
   const [isDeletingQuestion, setIsDeletingQuestion] = useState(false);
@@ -188,14 +194,16 @@ function Search({ searchQuery: searchQueryProp }) {
   const pdfModalRef = React.useRef(null);
   const iframeRef = React.useRef(null);
 
-  // Programming Solutions Expanded Rows and Copy State
+  // Programming Solutions & Solved PYQ's Expanded Rows and Copy State
   const [expandedSolutionIds, setExpandedSolutionIds] = useState(new Set());
+  const [expandedPyqIds, setExpandedPyqIds] = useState(new Set());
   const [solutionCopyStatus, setSolutionCopyStatus] = useState("");
 
   // Pagination limits
   const [booksLimit, setBooksLimit] = useState(8);
   const [questionsLimit, setQuestionsLimit] = useState(7);
   const [solutionsLimit, setSolutionsLimit] = useState(7);
+  const [pyqsLimit, setPyqsLimit] = useState(7);
   const formatQuestionDate = (pdf) => [pdf.month, pdf.year].filter(Boolean).join(' ');
 
   const getEmbedUrl = (url) => {
@@ -342,6 +350,7 @@ function Search({ searchQuery: searchQueryProp }) {
     setBooksLimit(8);
     setQuestionsLimit(7);
     setSolutionsLimit(7);
+    setPyqsLimit(7);
   }, [searchQuery]);
 
   // Filter books
@@ -398,6 +407,19 @@ function Search({ searchQuery: searchQueryProp }) {
     return rows;
   }, [searchQuery, books]);
 
+  // Filter solved PYQs (only accessible to logged-in users)
+  const filteredSolvedPyqs = React.useMemo(() => {
+    if (!user || !searchQuery) return [];
+    const q = searchQuery.toLowerCase();
+    return solvedPyqs.filter(pyq =>
+      (pyq.question && pyq.question.toLowerCase().includes(q)) ||
+      (pyq.solution && pyq.solution.toLowerCase().includes(q)) ||
+      (pyq.subject && pyq.subject.toLowerCase().includes(q)) ||
+      (pyq.course && pyq.course.toLowerCase().includes(q)) ||
+      (pyq.year && String(pyq.year).toLowerCase().includes(q))
+    );
+  }, [user, searchQuery, solvedPyqs]);
+
   const canAddBook = user && user.role === 'admin';
 
   // Book Removal Handlers
@@ -451,6 +473,19 @@ function Search({ searchQuery: searchQueryProp }) {
     }
   };
 
+  const handleDeleteSolvedPyq = async () => {
+    if (!deletePyqTarget) return;
+    setIsDeletingPyq(true);
+    try {
+      await deleteSolvedPyq(deletePyqTarget.id);
+    } catch (error) {
+      console.error("Error deleting solved PYQ:", error);
+    } finally {
+      setIsDeletingPyq(false);
+      setDeletePyqTarget(null);
+    }
+  };
+
   if (!searchQuery) {
     return (
       <div className="search-results-page">
@@ -469,7 +504,7 @@ function Search({ searchQuery: searchQueryProp }) {
         <p className="search-summary-text" style={{ margin: 0, padding: 0, background: "transparent", boxShadow: "none" }}>
           Showing results for: "{searchQuery}"<br />
           <span style={{ fontSize: '0.9rem', marginTop: '5px', display: 'block' }}>
-            Found {filteredBooks.length} Books, {filteredQuestions.length} Questions &amp; {filteredSolutions.length} Solutions
+            Found {filteredBooks.length} Books, {filteredQuestions.length} Questions{user ? `, ${filteredSolutions.length} Solutions & ${filteredSolvedPyqs.length} Solved PYQ's` : <> &amp; {filteredSolutions.length} Solutions</>}
           </span>
         </p>
       </div>
@@ -707,8 +742,43 @@ function Search({ searchQuery: searchQueryProp }) {
         </div>
       )}
 
+      {/* --- SOLVED PYQ'S SECTION --- */}
+      {user && filteredSolvedPyqs.length > 0 && (
+        <div className="search-section-block">
+          <h2 className="search-section-heading">Solved PYQ&apos;s</h2>
+          <div className="pdf-results-list">
+            {filteredSolvedPyqs.slice(0, pyqsLimit).map((pyq) => (
+              <SolvedPyqCard
+                key={pyq.id}
+                pyq={pyq}
+                isExpanded={expandedPyqIds.has(pyq.id)}
+                onToggleExpand={() => setExpandedPyqIds((prev) => {
+                  const next = new Set(prev);
+                  if (next.has(pyq.id)) { next.delete(pyq.id); } else { next.add(pyq.id); }
+                  return next;
+                })}
+                isAdmin={user?.role === 'admin'}
+                onEdit={(item) => navigate('/solved-pyqs', { state: { editPyq: item } })}
+                onDelete={(item) => setDeletePyqTarget(item)}
+              />
+            ))}
+          </div>
+
+          {filteredSolvedPyqs.length > pyqsLimit && (
+            <div style={{ textAlign: 'center', marginTop: '20px' }}>
+              <button
+                onClick={() => setPyqsLimit(prev => prev + 10)}
+                className="search-view-more-btn"
+              >
+                View More Solved PYQ&apos;s ({filteredSolvedPyqs.length - pyqsLimit} remaining)
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* NO RESULTS */}
-      {filteredBooks.length === 0 && filteredQuestions.length === 0 && filteredSolutions.length === 0 && !loading && (
+      {filteredBooks.length === 0 && filteredQuestions.length === 0 && filteredSolutions.length === 0 && filteredSolvedPyqs.length === 0 && !loading && (
         <div className="search-no-results" data-nosnippet="true">
           <h2>No matching results found</h2>
           <p>Try exploring other subjects or courses!</p>
@@ -757,6 +827,16 @@ function Search({ searchQuery: searchQueryProp }) {
         title="Delete Question PDF"
         message={`Are you sure you want to delete "${deleteQuestionTarget?.label || deleteQuestionTarget?.url}" for ${deleteQuestionTarget?.subject}?`}
         confirmLabel={isDeletingQuestion ? "Deleting..." : "Yes, Delete"}
+        variant="danger"
+      />
+
+      <ConfirmationModal
+        isOpen={!!deletePyqTarget}
+        onClose={() => setDeletePyqTarget(null)}
+        onConfirm={handleDeleteSolvedPyq}
+        title="Delete Solved PYQ"
+        message={`Are you sure you want to delete this solved PYQ for "${deletePyqTarget?.subject || 'this subject'}"? This action cannot be undone.`}
+        confirmLabel={isDeletingPyq ? "Deleting..." : "Yes, Delete"}
         variant="danger"
       />
 

@@ -208,6 +208,18 @@ const Navbar = ({ setSearchQuery }) => {
           <li><Link to="/books" {...navLinkProps('/books')}>Books</Link></li>
           <li><Link to="/questions" {...navLinkProps('/questions')}>Questions</Link></li>
           <li><Link to="/programming-solutions" {...navLinkProps('/programming-solutions')}>Programming Solutions</Link></li>
+          <li className="nav-item-has-badge">
+            <Link
+              to="/solved-pyqs"
+              className="nav-link-with-badge"
+              {...navLinkProps('/solved-pyqs')}
+            >
+              <span className="nav-label-badge-anchor">
+                <span>Solved PYQ&apos;s</span>
+                <span className="nav-new-badge" aria-label="New">NEW</span>
+              </span>
+            </Link>
+          </li>
           <li><Link to="/about" {...navLinkProps('/about')}>About Us</Link></li>
 
           {user?.role === 'admin' && (

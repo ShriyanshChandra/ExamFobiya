@@ -1,0 +1,732 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { useBooks } from '../context/BookContext';
+import { useQuestions } from '../context/QuestionContext';
+import SolvedPyqCard from '../components/SolvedPyqCard';
+import ConfirmationModal from '../components/ConfirmationModal';
+import Loader from '../components/Loader';
+import useSEO from '../utils/useSEO';
+import './ProgrammingSolutions.css';
+import './SolvedPyqs.css';
+
+const DEFAULT_COURSE_TABS = ['BCA', 'DCA', 'PGDCA'];
+const CURRENT_YEAR = new Date().getFullYear();
+const PYQ_YEAR_OPTIONS = Array.from({ length: 16 }, (_, index) => String(CURRENT_YEAR - index));
+const INITIAL_RESULTS_COUNT = 7;
+const RESULTS_BATCH_SIZE = 10;
+
+const EMPTY_FORM = {
+  course: '',
+  subject: '',
+  year: '',
+  question: '',
+  solution: ''
+};
+
+const SolvedPyqs = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
+  const isAdmin = user?.role === 'admin';
+  const { books, loading: booksLoading } = useBooks();
+  const {
+    questionPdfs,
+    solvedPyqs,
+    solvedPyqsLoading,
+    addSolvedPyq,
+    updateSolvedPyq,
+    deleteSolvedPyq
+  } = useQuestions({ subscribePdfs: isAdmin });
+
+  useSEO({
+    title: "Solved PYQ's for BCA, DCA & PGDCA",
+    description: "Browse and study text-based solved previous year questions (Solved PYQ's) for BCA, DCA, and PGDCA organized by course, subject, and year.",
+    path: '/solved-pyqs'
+  });
+
+  const [selectedCourseTab, setSelectedCourseTab] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showFilters, setShowFilters] = useState(false);
+  const [filters, setFilters] = useState({
+    course: '',
+    year: '',
+    subject: ''
+  });
+  const [visibleResultCount, setVisibleResultCount] = useState(INITIAL_RESULTS_COUNT);
+  const [expandedIds, setExpandedIds] = useState(() => new Set());
+
+  // Add / Edit modal state
+  const [isFormModalOpen, setIsFormModalOpen] = useState(false);
+  const [editingPyqId, setEditingPyqId] = useState(null);
+  const [formState, setFormState] = useState(EMPTY_FORM);
+  const [formError, setFormError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  // Delete & Feedback state
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const [feedback, setFeedback] = useState(null);
+
+  const showFeedback = (type, message) => {
+    setFeedback({ type, message });
+    window.setTimeout(() => {
+      setFeedback((current) => (current?.message === message ? null : current));
+    }, 5000);
+  };
+
+  // Support opening Edit directly when navigated from global Search
+  useEffect(() => {
+    const incomingEdit = location.state?.editPyq;
+    if (incomingEdit && isAdmin) {
+      openEditModal(incomingEdit);
+      window.history.replaceState({}, document.title);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.state, isAdmin]);
+
+  // Lock background page scroll while modal is open
+  useEffect(() => {
+    if (isFormModalOpen) {
+      document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+    };
+  }, [isFormModalOpen]);
+
+  // Close Add/Edit modal on Escape
+  useEffect(() => {
+    if (!isFormModalOpen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape' && !saving) {
+        closeFormModal();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isFormModalOpen, saving]);
+
+  const courseTabs = useMemo(() => {
+    const extraCourses = Array.from(
+      new Set(
+        solvedPyqs
+          .map((item) => item.course?.trim())
+          .filter((course) => course && !DEFAULT_COURSE_TABS.includes(course))
+      )
+    ).sort((a, b) => a.localeCompare(b));
+
+    return [...DEFAULT_COURSE_TABS, ...extraCourses];
+  }, [solvedPyqs]);
+
+  const uniqueCourses = useMemo(
+    () => [...new Set(solvedPyqs.map((item) => item.course).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
+    [solvedPyqs]
+  );
+
+  const uniqueYears = useMemo(
+    () => [...new Set(solvedPyqs.map((item) => item.year).filter(Boolean))].sort((a, b) => String(b).localeCompare(String(a))),
+    [solvedPyqs]
+  );
+
+  const uniqueSubjects = useMemo(
+    () => [...new Set(solvedPyqs.map((item) => item.subject).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
+    [solvedPyqs]
+  );
+
+  // Derive available courses and per-course subjects from Books + Question PDFs + existing Solved PYQ's
+  const subjectsByCourse = useMemo(() => {
+    const map = {};
+    const addSubjectForCourse = (courseRaw, subjectRaw) => {
+      const course = courseRaw?.trim();
+      const subject = subjectRaw?.trim();
+      if (!course || !subject) return;
+      if (!map[course]) map[course] = new Set();
+      map[course].add(subject);
+    };
+
+    books.forEach((book) => addSubjectForCourse(book.category, book.title));
+    questionPdfs.forEach((pdf) => addSubjectForCourse(pdf.course, pdf.subject));
+    solvedPyqs.forEach((pyq) => addSubjectForCourse(pyq.course, pyq.subject));
+
+    return Object.fromEntries(
+      Object.entries(map).map(([course, subjectSet]) => [
+        course,
+        [...subjectSet].sort((a, b) => a.localeCompare(b))
+      ])
+    );
+  }, [books, questionPdfs, solvedPyqs]);
+
+  const availableCourseOptions = useMemo(() => {
+    const discovered = new Set(DEFAULT_COURSE_TABS);
+    books.forEach((book) => {
+      const category = book.category?.trim();
+      if (category) discovered.add(category);
+    });
+    questionPdfs.forEach((pdf) => {
+      const course = pdf.course?.trim();
+      if (course) discovered.add(course);
+    });
+    solvedPyqs.forEach((item) => {
+      const course = item.course?.trim();
+      if (course) discovered.add(course);
+    });
+    if (formState.course?.trim()) {
+      discovered.add(formState.course.trim());
+    }
+
+    const extraCourses = [...discovered]
+      .filter((course) => !DEFAULT_COURSE_TABS.includes(course))
+      .sort((a, b) => a.localeCompare(b));
+
+    return [...DEFAULT_COURSE_TABS, ...extraCourses];
+  }, [books, questionPdfs, solvedPyqs, formState.course]);
+
+  const availableSubjectsForCourse = useMemo(() => {
+    if (!formState.course) return [];
+    const list = subjectsByCourse[formState.course] || [];
+    const currentSubject = formState.subject?.trim();
+    if (currentSubject && !list.includes(currentSubject)) {
+      return [currentSubject, ...list].sort((a, b) => a.localeCompare(b));
+    }
+    return list;
+  }, [formState.course, formState.subject, subjectsByCourse]);
+
+  const availableYearOptions = useMemo(() => {
+    const currentYear = String(formState.year || '').trim();
+    if (currentYear && !PYQ_YEAR_OPTIONS.includes(currentYear)) {
+      return [currentYear, ...PYQ_YEAR_OPTIONS].sort((a, b) => b.localeCompare(a));
+    }
+    return PYQ_YEAR_OPTIONS;
+  }, [formState.year]);
+
+  const filteredPyqs = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+
+    return solvedPyqs.filter((item) => {
+      const matchesQuery = !q || (
+        (item.question && item.question.toLowerCase().includes(q)) ||
+        (item.solution && item.solution.toLowerCase().includes(q)) ||
+        (item.subject && item.subject.toLowerCase().includes(q)) ||
+        (item.course && item.course.toLowerCase().includes(q)) ||
+        (item.year && String(item.year).toLowerCase().includes(q))
+      );
+
+      const matchesCourseTab = !selectedCourseTab || item.course === selectedCourseTab;
+      const matchesCourse = !filters.course || item.course === filters.course;
+      const matchesYear = !filters.year || String(item.year) === filters.year;
+      const matchesSubject = !filters.subject || item.subject === filters.subject;
+
+      return matchesQuery && matchesCourseTab && matchesCourse && matchesYear && matchesSubject;
+    });
+  }, [solvedPyqs, searchQuery, selectedCourseTab, filters]);
+
+  // Reset pagination when filters or search change
+  useEffect(() => {
+    setVisibleResultCount(INITIAL_RESULTS_COUNT);
+  }, [searchQuery, selectedCourseTab, filters]);
+
+  const activeFilterCount = Object.values(filters).filter(Boolean).length;
+  const visibleResults = filteredPyqs.slice(0, visibleResultCount);
+  const remainingResults = Math.max(filteredPyqs.length - visibleResultCount, 0);
+
+  const handleFilterChange = (key, value) => {
+    setFilters((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const clearFilters = () => {
+    setFilters({ course: '', year: '', subject: '' });
+    setSearchQuery('');
+    setSelectedCourseTab('');
+  };
+
+  const handleToggleExpand = (id) => {
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  };
+
+  const openAddModal = () => {
+    setEditingPyqId(null);
+    setFormState({
+      ...EMPTY_FORM,
+      course: selectedCourseTab || ''
+    });
+    setFormError('');
+    setIsFormModalOpen(true);
+  };
+
+  const openEditModal = (pyq) => {
+    setEditingPyqId(pyq.id);
+    setFormState({
+      course: (pyq.course || '').trim(),
+      subject: (pyq.subject || '').trim(),
+      year: String(pyq.year || '').trim(),
+      question: pyq.question || '',
+      solution: pyq.solution || ''
+    });
+    setFormError('');
+    setIsFormModalOpen(true);
+  };
+
+  const closeFormModal = () => {
+    if (saving) return;
+    setIsFormModalOpen(false);
+    setEditingPyqId(null);
+    setFormState(EMPTY_FORM);
+    setFormError('');
+  };
+
+  const handleCourseSelectChange = (event) => {
+    const nextCourse = event.target.value;
+    const nextCourseSubjects = nextCourse ? (subjectsByCourse[nextCourse] || []) : [];
+    setFormState((prev) => ({
+      ...prev,
+      course: nextCourse,
+      subject: nextCourseSubjects.includes(prev.subject) ? prev.subject : ''
+    }));
+    if (formError) setFormError('');
+  };
+
+  const handleFormFieldChange = (field) => (event) => {
+    const value = event.target.value;
+    setFormState((prev) => ({ ...prev, [field]: value }));
+    if (formError) setFormError('');
+  };
+
+  const handleFormSubmit = async (event) => {
+    event.preventDefault();
+
+    const payload = {
+      course: formState.course.trim(),
+      subject: formState.subject.trim(),
+      year: String(formState.year || '').trim(),
+      question: formState.question.trim(),
+      solution: formState.solution.trim()
+    };
+
+    if (!payload.course || !payload.subject || !payload.year || !payload.question || !payload.solution) {
+      setFormError('Please fill in all fields: Course, Subject, Year, Question, and Solution.');
+      return;
+    }
+
+    setSaving(true);
+    setFormError('');
+
+    try {
+      if (editingPyqId) {
+        await updateSolvedPyq(editingPyqId, payload);
+        showFeedback('success', 'Solved PYQ updated successfully.');
+      } else {
+        await addSolvedPyq(payload);
+        showFeedback('success', 'Solved PYQ added successfully.');
+      }
+      setIsFormModalOpen(false);
+      setEditingPyqId(null);
+      setFormState(EMPTY_FORM);
+    } catch (error) {
+      console.error('Failed to save solved PYQ:', error);
+      setFormError(error.message || 'Could not save Solved PYQ. Please try again.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await deleteSolvedPyq(deleteTarget.id);
+      showFeedback('success', 'Solved PYQ deleted successfully.');
+    } catch (error) {
+      console.error('Error deleting solved PYQ:', error);
+      showFeedback('error', error.message || 'Failed to delete Solved PYQ.');
+    } finally {
+      setDeleting(false);
+      setDeleteTarget(null);
+    }
+  };
+
+  return (
+    <div className="questions-container solved-pyqs-page">
+      <div className="questions-content container">
+        <h1>Solved PYQ&apos;s</h1>
+
+        <div className="solved-pyqs-top-row">
+          <div className="lang-tabs-section" style={{ margin: 0 }}>
+            <button
+              type="button"
+              className={`lang-tab-pill${selectedCourseTab === '' ? ' active' : ''}`}
+              onClick={() => setSelectedCourseTab('')}
+            >
+              All
+            </button>
+            {courseTabs.map((course) => (
+              <button
+                key={course}
+                type="button"
+                className={`lang-tab-pill${selectedCourseTab === course ? ' active' : ''}`}
+                onClick={() => setSelectedCourseTab((prev) => (prev === course ? '' : course))}
+              >
+                {course}
+              </button>
+            ))}
+          </div>
+
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={openAddModal}
+              className="uq-upload-btn"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>Add Solved PYQ</span>
+            </button>
+          )}
+        </div>
+
+        {feedback && (
+          <div className={`solved-pyq-feedback ${feedback.type}`} role="status">
+            {feedback.message}
+          </div>
+        )}
+
+        {/* Search Bar + Filter Toggle */}
+        <div className="search-section">
+          <div className="search-input-wrapper">
+            <input
+              id="solved-pyqs-search-input"
+              name="search"
+              type="text"
+              placeholder="Search by question, solution, subject, year, or course..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
+              className="questions-search-input"
+            />
+            <button
+              type="button"
+              className="questions-search-btn"
+              aria-label="Search Solved PYQ's"
+              onClick={() => setVisibleResultCount(INITIAL_RESULTS_COUNT)}
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            className={`questions-filter-btn ${showFilters ? 'active' : ''}`}
+            onClick={() => setShowFilters((prev) => !prev)}
+          >
+            <span>Filters</span>
+            {activeFilterCount > 0 && <span className="filter-count">{activeFilterCount}</span>}
+          </button>
+        </div>
+
+        {showFilters && (
+          <div className="questions-filters-panel">
+            <div className="questions-filter-grid">
+              <label className="questions-filter-field" htmlFor="solved-pyqs-course-filter">
+                <span>Course</span>
+                <select
+                  id="solved-pyqs-course-filter"
+                  name="course"
+                  value={filters.course}
+                  onChange={(e) => handleFilterChange('course', e.target.value)}
+                >
+                  <option value="">All courses</option>
+                  {uniqueCourses.map((course) => (
+                    <option key={course} value={course}>{course}</option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="questions-filter-field" htmlFor="solved-pyqs-year-filter">
+                <span>Year</span>
+                <select
+                  id="solved-pyqs-year-filter"
+                  name="year"
+                  value={filters.year}
+                  onChange={(e) => handleFilterChange('year', e.target.value)}
+                >
+                  <option value="">All years</option>
+                  {uniqueYears.map((year) => (
+                    <option key={year} value={String(year)}>{year}</option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="questions-filter-field" htmlFor="solved-pyqs-subject-filter">
+                <span>Subject</span>
+                <select
+                  id="solved-pyqs-subject-filter"
+                  name="subject"
+                  value={filters.subject}
+                  onChange={(e) => handleFilterChange('subject', e.target.value)}
+                >
+                  <option value="">All subjects</option>
+                  {uniqueSubjects.map((subject) => (
+                    <option key={subject} value={subject}>{subject}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            <div className="questions-filter-actions">
+              <button type="button" className="questions-clear-filters-btn" onClick={clearFilters}>
+                Clear Filters
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Results (Questions visible only to logged-in users) */}
+        {authLoading ? (
+          <div className="questions-loading-container" style={{ minHeight: '240px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Loader text="Checking access..." size={140} />
+          </div>
+        ) : !user ? (
+          <div className="solved-pyq-auth-gate" role="status" data-nosnippet="true">
+            <p className="solved-pyq-auth-gate-message">
+              You have not Logged In. Please log in to access.
+            </p>
+            <button
+              type="button"
+              className="solved-pyq-login-btn"
+              onClick={() => navigate('/login', { state: { resetCover: Date.now() } })}
+            >
+              Login
+            </button>
+          </div>
+        ) : solvedPyqsLoading ? (
+          <div className="questions-loading-container" style={{ minHeight: '240px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Loader text="Loading solved PYQ's..." size={140} />
+          </div>
+        ) : solvedPyqs.length === 0 ? (
+          <p className="instruction-placeholder" data-nosnippet="true">
+            {isAdmin
+              ? 'No solved PYQ entries yet. Click "Add Solved PYQ" above to add the first text-based question and solution.'
+              : 'Solved previous year questions will appear here once added.'}
+          </p>
+        ) : filteredPyqs.length === 0 ? (
+          <p className="no-results" data-nosnippet="true">
+            {searchQuery.trim()
+              ? `No solved PYQ's found for "${searchQuery.trim()}".`
+              : selectedCourseTab
+              ? `No solved PYQ's found for "${selectedCourseTab}".`
+              : "No solved PYQ's found matching your criteria."}
+          </p>
+        ) : (
+          <div className="pdf-results-list">
+            {visibleResults.map((pyq) => (
+              <SolvedPyqCard
+                key={pyq.id}
+                pyq={pyq}
+                isExpanded={expandedIds.has(pyq.id)}
+                onToggleExpand={() => handleToggleExpand(pyq.id)}
+                isAdmin={isAdmin}
+                onEdit={openEditModal}
+                onDelete={(item) => setDeleteTarget(item)}
+              />
+            ))}
+
+            {remainingResults > 0 && (
+              <button
+                type="button"
+                className="results-show-more-btn"
+                onClick={() => setVisibleResultCount((count) => Math.min(count + RESULTS_BATCH_SIZE, filteredPyqs.length))}
+              >
+                Show More
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Add / Edit Solved PYQ Modal */}
+      {isFormModalOpen && (
+        <div
+          className="modal-overlay solved-pyq-modal-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="solved-pyq-modal-title"
+          onClick={closeFormModal}
+        >
+          <div
+            className="modal-content confirmation-modal solved-pyq-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-header solved-pyq-modal-header">
+              <h3 id="solved-pyq-modal-title">
+                {editingPyqId ? "Edit Solved PYQ" : "Add Solved PYQ"}
+              </h3>
+              <button
+                type="button"
+                className="close-btn"
+                onClick={closeFormModal}
+                disabled={saving}
+                aria-label="Close modal"
+              >
+                &times;
+              </button>
+            </div>
+
+            <form className="solved-pyq-form" onSubmit={handleFormSubmit}>
+              <div className="solved-pyq-form-body">
+                {formError && (
+                  <div className="solved-pyq-form-error" role="alert">
+                    {formError}
+                  </div>
+                )}
+
+                <div className="solved-pyq-meta-fields-grid">
+                  <label className="solved-pyq-field" htmlFor="pyq-course-input">
+                    <span>Course <strong>*</strong></span>
+                    <div className="solved-pyq-select-wrapper">
+                      <select
+                        id="pyq-course-input"
+                        name="course"
+                        value={formState.course}
+                        onChange={handleCourseSelectChange}
+                        required
+                      >
+                        <option value="">-- Select Course --</option>
+                        {availableCourseOptions.map((course) => (
+                          <option key={course} value={course}>{course}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </label>
+
+                  <label className="solved-pyq-field" htmlFor="pyq-subject-input">
+                    <span>Subject <strong>*</strong></span>
+                    <div className="solved-pyq-select-wrapper">
+                      <select
+                        id="pyq-subject-input"
+                        name="subject"
+                        value={formState.subject}
+                        onChange={handleFormFieldChange('subject')}
+                        disabled={!formState.course}
+                        required
+                      >
+                        <option value="">
+                          {!formState.course
+                            ? '-- Select Course First --'
+                            : booksLoading && availableSubjectsForCourse.length === 0
+                            ? 'Loading subjects...'
+                            : '-- Select Subject --'}
+                        </option>
+                        {availableSubjectsForCourse.map((subject) => (
+                          <option key={subject} value={subject}>{subject}</option>
+                        ))}
+                      </select>
+                    </div>
+                    {formState.course && !booksLoading && availableSubjectsForCourse.length === 0 && (
+                      <small className="solved-pyq-field-hint">
+                        No subjects found for this course yet. Add books for {formState.course} first.
+                      </small>
+                    )}
+                  </label>
+
+                  <label className="solved-pyq-field" htmlFor="pyq-year-input">
+                    <span>Year <strong>*</strong></span>
+                    <div className="solved-pyq-select-wrapper">
+                      <select
+                        id="pyq-year-input"
+                        name="year"
+                        value={formState.year}
+                        onChange={handleFormFieldChange('year')}
+                        required
+                      >
+                        <option value="">-- Select Year --</option>
+                        {availableYearOptions.map((year) => (
+                          <option key={year} value={year}>{year}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </label>
+                </div>
+
+                <label className="solved-pyq-field" htmlFor="pyq-question-input">
+                  <span>Question <strong>*</strong></span>
+                  <textarea
+                    id="pyq-question-input"
+                    name="question"
+                    rows={4}
+                    value={formState.question}
+                    onChange={handleFormFieldChange('question')}
+                    placeholder="Enter the previous year question..."
+                    required
+                  />
+                </label>
+
+                <label className="solved-pyq-field" htmlFor="pyq-solution-input">
+                  <span>Solution <strong>*</strong></span>
+                  <textarea
+                    id="pyq-solution-input"
+                    name="solution"
+                    rows={7}
+                    value={formState.solution}
+                    onChange={handleFormFieldChange('solution')}
+                    placeholder="Enter the complete text-based solution..."
+                    required
+                  />
+                </label>
+              </div>
+
+              <div className="modal-actions solved-pyq-modal-actions">
+                <button
+                  type="button"
+                  className="cancel-btn"
+                  onClick={closeFormModal}
+                  disabled={saving}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="confirm-btn yellow"
+                  disabled={saving}
+                >
+                  {saving ? 'Saving...' : editingPyqId ? 'Save Changes' : 'Save Solved PYQ'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleDeleteConfirm}
+        title="Delete Solved PYQ"
+        message={`Are you sure you want to delete this solved PYQ for "${deleteTarget?.subject || 'this subject'}" (${deleteTarget?.course || ''}${deleteTarget?.year ? ` - ${deleteTarget.year}` : ''})? This action cannot be undone.`}
+        variant="danger"
+        confirmLabel={deleting ? 'Deleting...' : 'Yes, Delete'}
+        cancelLabel="Cancel"
+      />
+    </div>
+  );
+};
+
+export default SolvedPyqs;

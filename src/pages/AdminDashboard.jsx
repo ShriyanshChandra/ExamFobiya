@@ -3,6 +3,7 @@ import { fetchAnalyticsData, fetchApiKeysStatus, triggerApiKeyPing } from '../se
 import { fetchRecentClientErrors, toggleErrorResolved, purgeErrorsFromFirebase } from '../services/ErrorLoggerService';
 import { fetchRegisteredUsers, updateUserRole, sendPasswordResetEmailToUser, deleteUserAccount } from '../services/UserService';
 import { fetchMaintenanceMode, setMaintenanceMode } from '../services/SystemSettingsService';
+import { useQuestions } from '../context/QuestionContext';
 import { exportToCSV } from '../utils/csvExporter';
 import Loader from '../components/Loader';
 import ConfirmationModal from '../components/ConfirmationModal';
@@ -18,13 +19,18 @@ const AdminDashboard = () => {
         noindex: true
     });
 
+    const { solvedPyqs } = useQuestions();
+
     const [stats, setStats] = useState({
         totalBooks: 0,
         genreData: [],
         totalQuestions: 0,
         questionsData: [],
         totalProgrammingSolutions: 0,
-        programmingData: []
+        programmingData: [],
+        totalSolvedPyqs: 0,
+        solvedPyqsData: [],
+        hasSolvedPyqsData: false
     });
     const [clientErrors, setClientErrors] = useState([]);
     const [loadingErrors, setLoadingErrors] = useState(true);
@@ -336,6 +342,7 @@ const AdminDashboard = () => {
             { Metric: 'Total Books in Inventory', Value: stats.totalBooks },
             { Metric: 'Total Question Papers / PDFs', Value: stats.totalQuestions },
             { Metric: 'Total Programming Solutions', Value: stats.totalProgrammingSolutions },
+            { Metric: "Total Solved PYQ's", Value: resolvedTotalSolvedPyqs },
             { Metric: 'Active Client Errors', Value: clientErrors.filter(e => !e.resolved).length },
             { Metric: 'Resolved Client Errors', Value: clientErrors.filter(e => e.resolved).length },
             { Metric: 'System Maintenance Mode', Value: maintenanceMode ? 'ENABLED' : 'DISABLED' },
@@ -425,6 +432,20 @@ const AdminDashboard = () => {
 
     const adminUsersCount = useMemo(() => users.filter(u => u.role === 'admin').length, [users]);
     const regularUsersCount = useMemo(() => users.filter(u => u.role === 'user').length, [users]);
+
+    const fallbackSolvedPyqsData = useMemo(() => {
+        const counts = {};
+        solvedPyqs.forEach((item) => {
+            const course = (item.course || '').trim() || 'Other';
+            counts[course] = (counts[course] || 0) + 1;
+        });
+        return Object.entries(counts).map(([name, value]) => ({ name, value }));
+    }, [solvedPyqs]);
+
+    const resolvedSolvedPyqsData = stats.hasSolvedPyqsData ? stats.solvedPyqsData : fallbackSolvedPyqsData;
+    const resolvedTotalSolvedPyqs = typeof stats.totalSolvedPyqs === 'number' && stats.hasSolvedPyqsData
+        ? stats.totalSolvedPyqs
+        : solvedPyqs.length;
 
     const SEGMENT_COLORS = [
         'var(--primary-color)', 'var(--secondary-color)', 'var(--accent-color)',
@@ -534,8 +555,21 @@ const AdminDashboard = () => {
             accentClass: 'accent-secondary',
             iconClass: 'icon-secondary',
             icon: <CodeXmlIcon size="1.5rem" />
+        },
+        {
+            label: "Solved PYQ's",
+            value: resolvedTotalSolvedPyqs,
+            accentClass: 'accent-primary',
+            iconClass: 'icon-primary',
+            icon: (
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <polyline points="9 15 11 17 15 13"></polyline>
+                </svg>
+            )
         }
-    ]), [stats, users]);
+    ]), [stats, users, resolvedTotalSolvedPyqs]);
 
     if (loading) {
         return <Loader text="Loading Dashboard..." size={150} fullScreen />;
@@ -576,6 +610,7 @@ const AdminDashboard = () => {
                             {renderSegmentedBar(stats.genreData, 'Books')}
                             {renderSegmentedBar(stats.questionsData, 'Questions')}
                             {renderSegmentedBar(stats.programmingData, 'Programming Solutions')}
+                            {renderSegmentedBar(resolvedSolvedPyqsData, "Solved PYQ's")}
                         </div>
                     </section>
 

@@ -16,7 +16,9 @@
   backface-visibility: hidden;
 }
 
-@media screen and (max-width: 75rem), screen and (max-width: 1200px), (hover: none) and (pointer: coarse) {
+@media screen and (max-width: 75rem),
+screen and (max-width: 1200px),
+(hover: none) and (pointer: coarse) {
   .navbar {
     top: 0 !important;
   }
@@ -281,7 +283,7 @@
   height: 100%;
 }
 
-.theme-card-colors > div {
+.theme-card-colors>div {
   flex: 1;
   height: 100%;
 }
@@ -318,13 +320,29 @@
 }
 
 @keyframes themeMenuFadeIn {
-  from { opacity: 0; margin-top: -0.35rem; }
-  to   { opacity: 1; margin-top: 0; }
+  from {
+    opacity: 0;
+    margin-top: -0.35rem;
+  }
+
+  to {
+    opacity: 1;
+    margin-top: 0;
+  }
 }
 
-.theme-dropdown-menu::-webkit-scrollbar { width: 4px; }
-.theme-dropdown-menu::-webkit-scrollbar-track { background: transparent; }
-.theme-dropdown-menu::-webkit-scrollbar-thumb { background: var(--border-adaptive); border-radius: 4px; }
+.theme-dropdown-menu::-webkit-scrollbar {
+  width: 4px;
+}
+
+.theme-dropdown-menu::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.theme-dropdown-menu::-webkit-scrollbar-thumb {
+  background: var(--border-adaptive);
+  border-radius: 4px;
+}
 
 
 
@@ -390,8 +408,12 @@
     --wave-delay: 0.42s;
   }
 
-  .nav-menu a[href="/about"] {
+  .nav-menu a[href="/solved-pyqs"] {
     --wave-delay: 0.56s;
+  }
+
+  .nav-menu a[href="/about"] {
+    --wave-delay: 0.70s;
   }
 
   .nav-menu a[href="/admin"] {
@@ -402,6 +424,16 @@
   .nav-menu li a:hover {
     color: var(--accent-color);
     transform: translateY(-2px);
+  }
+}
+
+@media screen and (min-width: 75.0625rem) {
+  .nav-menu li a {
+    white-space: nowrap;
+  }
+
+  .nav-menu li.nav-item-has-badge {
+    margin-right: 1rem;
   }
 }
 
@@ -431,6 +463,35 @@
 .nav-menu li a:hover,
 .dropdown span:hover {
   color: var(--accent-color);
+}
+
+/* Top-corner "NEW" badge on Solved PYQ's nav item */
+.nav-label-badge-anchor {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.nav-new-badge {
+  position: absolute;
+  top: -0.56rem;
+  right: -1.45rem;
+  padding: 0.14rem 0.36rem;
+  border-radius: 999px;
+  background: var(--accent-color);
+  color: var(--on-accent);
+  font-size: 0.5625rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+}
+
+[data-theme='vintage'] .nav-new-badge {
+  color: #ffffff;
 }
 
 /* Dropdown */
@@ -536,31 +597,41 @@
   justify-content: center;
 }
 
-@media screen and (max-width: 86.25rem) {
-  .navbar-container {
-    padding: 0 1rem;
-    gap: 0.875rem;
-  }
-
-  .logo-link {
-    margin-right: 0.5rem;
-  }
-
-  .navbar .brand-name {
-    font-size: 1.9rem;
-  }
-
+@media screen and (max-width: 95rem) {
   .nav-menu {
     gap: 1.375rem;
   }
 
+  .search-container {
+    width: 15rem;
+  }
+}
+
+@media screen and (max-width: 86.25rem) {
+  .navbar-container {
+    padding: 0 1rem;
+    gap: 0.75rem;
+  }
+
+  .logo-link {
+    margin-right: 0.375rem;
+  }
+
+  .navbar .brand-name {
+    font-size: 1.8rem;
+  }
+
+  .nav-menu {
+    gap: 1rem;
+  }
+
   .nav-menu li a,
   .dropdown span {
-    font-size: 0.98rem;
+    font-size: 0.94rem;
   }
 
   .search-container {
-    width: 13.75rem;
+    width: 12rem;
   }
 }
 
@@ -721,6 +792,13 @@
   .nav-menu li a:active,
   .dropdown span:active {
     background: rgba(255, 255, 255, 0.05);
+  }
+
+  .nav-new-badge {
+    top: -0.42rem;
+    right: -2.05rem;
+    font-size: 0.625rem;
+    padding: 0.16rem 0.42rem;
   }
 
   .dropdown-menu {

@@ -8,6 +8,7 @@ export const routeLoaders = {
   books: () => import('../pages/Books'),
   questions: () => import('../pages/Questions'),
   programmingSolutions: () => import('../pages/ProgrammingSolutions'),
+  solvedPyqs: () => import('../pages/SolvedPyqs'),
   search: () => import('../pages/Search'),
   login: () => import('../pages/Login'),
   register: () => import('../pages/Register'),
@@ -19,6 +20,7 @@ export const routeLoaders = {
   uploadQuestions: () => import('../pages/UploadQuestions'),
   editQuestionPdf: () => import('../pages/EditQuestionPdf'),
   about: () => import('../pages/About_us'),
+  wellness: () => import('../pages/Wellness'),
   terms: () => import('../pages/TermsAndConditions'),
   privacy: () => import('../pages/PrivacyPolicy'),
   maintenance: () => import('../pages/Maintenance'),
@@ -36,12 +38,14 @@ const resolveLoaderKey = (path) => {
   if (cleanPath === '/programming-solutions' || cleanPath.startsWith('/programming-solutions/')) {
     return 'programmingSolutions';
   }
+  if (cleanPath === '/solved-pyqs') return 'solvedPyqs';
   if (cleanPath === '/search') return 'search';
   if (cleanPath === '/login') return 'login';
   if (cleanPath === '/register') return 'login';
   if (cleanPath === '/welcome') return 'welcome';
   if (cleanPath === '/settings') return 'settings';
   if (cleanPath === '/about') return 'about';
+  if (cleanPath === '/wellness') return 'wellness';
   if (cleanPath === '/terms') return 'terms';
   if (cleanPath === '/privacy') return 'privacy';
   if (cleanPath === '/maintenance') return 'maintenance';
@@ -88,7 +92,7 @@ const isConstrainedNetwork = () => {
  */
 export const prefetchPrimaryRoutes = async () => {
   if (isConstrainedNetwork()) return;
-  const primaryPaths = ['/books', '/questions', '/programming-solutions', '/about', '/login'];
+  const primaryPaths = ['/books', '/questions', '/programming-solutions', '/solved-pyqs', '/about', '/login'];
   for (const path of primaryPaths) {
     prefetchRoute(path);
     await new Promise((resolve) => setTimeout(resolve, 120));

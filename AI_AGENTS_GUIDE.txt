@@ -104,6 +104,7 @@ ExamFobiya/
 │   │   ├── PWAInstallBanner.jsx                 : Custom bottom sheet handling beforeinstallprompt PWA install
 │   │   ├── ProtectedRoute.jsx                   : React Router wrapper enforcing auth and role requirements
 │   │   ├── RemoveBookModal.jsx                  : Specialized confirmation modal for deleting catalog books
+│   │   ├── SolvedPyqCard.jsx                    : Reusable text-based Solved PYQ card with expandable solution panel
 │   │   ├── SpotlightSection.jsx                 : Unified course spotlight showcase with capsule pill tabs and auto-scrolling marquee
 │   │   └── TopBar.jsx                           : Top header bar with social links, scroll-direction show/hide, user dropdown
 │   ├── context/
@@ -134,9 +135,16 @@ ExamFobiya/
 │   │   ├── ResetPassword.css                    : Glassmorphism styles, animated criteria SVGs, theme contrast rules
 │   │   ├── Search.jsx                           : Global cross-entity search results view with in-page PDF preview modal
 │   │   ├── Settings.jsx                         : User profile settings (username, password update, saved library tabs)
+│   │   ├── SolvedPyqs.jsx                       : Text-based Solved PYQ's explorer with inline admin add/edit modal & filters
+│   │   ├── SolvedPyqs.css                       : Theme-compatible styles for Solved PYQ's page, cards, and add/edit modal
 │   │   ├── TermsAndConditions.jsx               : User agreement and service terms
 │   │   ├── UploadQuestions.jsx                  : Batch question / PDF uploader with AI parsing and DOCX ingestion
-│   │   └── Welcome.jsx                          : Post-signup onboarding welcome screen
+│   │   ├── Welcome.jsx                          : Post-signup onboarding welcome screen
+│   │   ├── Wellness.jsx                         : Root lazy export for the Wellness & Health reading guide
+│   │   └── wellness/                            : Editorial reading-only Wellness & Health page components
+│   │       ├── WellnessPage.jsx                 : Modern calm reading guide on mental health, screen time & study breaks
+│   │       ├── Wellness.css                     : Editorial magazine styling, Questions-matched 95%/100rem shell, 7-theme contrast tokens
+│   │       └── WellnessIcons.jsx                : Pure SVG line icons avoiding emojis for accessibility & compliance
 │   ├── services/
 │   │   ├── AnalyticsService.js                  : Admin analytics fetcher, API status, manual ping trigger
 │   │   ├── ErrorLoggerService.js                : Firestore client error logger (excludes localhost)
@@ -316,8 +324,10 @@ B. Complete Route Matrix:
    /questions                       | Questions               | Public     | None          | TopBar, Navbar, Footer, BackToTop
    /programming-solutions           | ProgrammingSolutions    | Public     | None          | TopBar, Navbar, Footer, BackToTop
    /programming-solutions/:id       | ProgrammingSolutions    | Public     | None          | TopBar, Navbar, Footer, BackToTop
+   /solved-pyqs                     | SolvedPyqs              | Public     | None          | TopBar, Navbar, Footer, BackToTop
    /search                          | Search                  | Public     | None          | TopBar, Navbar, Footer, BackToTop
    /about                           | About_us                | Public     | None          | TopBar, Navbar, Footer, BackToTop
+   /wellness                        | Wellness                | Public     | None          | TopBar, Navbar, Footer, BackToTop
    /privacy-policy                  | PrivacyPolicy           | Public     | None          | TopBar, Navbar, Footer, BackToTop
    /terms-and-conditions            | TermsAndConditions      | Public     | None          | TopBar, Navbar, Footer, BackToTop
    /login                           | Login                   | Public     | None          | TopBar, Navbar, Footer, BackToTop
@@ -385,11 +395,16 @@ C. Maintenance Guard Flow:
    - State:
      * questions: Array<QuestionObject> (Lazy on-demand CollectionGroup 'questions' via ensureQuestionsLoaded())
      * questionPdfs: Array<PdfObject> (Lazy on-demand CollectionGroup 'questionPdfs' activated when subscribePdfs: true or ensureQuestionPdfsLoaded())
+     * solvedPyqs: Array<SolvedPyqObject> (Collection 'courses/solved_pyqs/items', subscribed only when authenticated via AuthContext; sorted newest first)
+     * solvedPyqsLoading: boolean
      * universities: Array<UniversityObject> (Lazy on-demand Collection 'universities' via ensureUniversitiesLoaded())
      * loading: boolean
      * pdfsLoaded: boolean
    - Methods:
      * ensureQuestionPdfsLoaded() / ensureQuestionsLoaded() / ensureUniversitiesLoaded() -> void
+     * addSolvedPyq({ question, solution, year, subject, course }) -> Promise<string (docId)> (Target: /courses/solved_pyqs/items; notifies IndexNow for '/solved-pyqs')
+     * updateSolvedPyq(id, { question, solution, year, subject, course }) -> Promise<void>
+     * deleteSolvedPyq(id) -> Promise<void>
      * addQuestion(newQuestion) -> Promise<void> (Target: /courses/{course}/subjects/{subject}/questions)
      * updateQuestion(id, updates, parentPath) -> Promise<void>
      * deleteQuestion(id, parentPath) -> Promise<void>
@@ -490,7 +505,7 @@ C. Maintenance Guard Flow:
     - Props:
       * onSearch (function, optional): Search submit handler
       * searchQuery (string, optional): Current search input value
-    - Elements: Brand logo, GPU-composited .navbar-flow-bg background layer, search input, nav links (Books, Questions, Programming Solutions, About Us, Dashboard), Theme Switcher Dropdown (7 themes with active tick indicator), mobile drawer toggle, desktop user dropdown.
+    - Elements: Brand logo, GPU-composited .navbar-flow-bg background layer, search input, nav links (Home, Books, Questions, Programming Solutions, Solved PYQ's [with top-corner "NEW" badge], About Us, Dashboard), Theme Switcher Dropdown (7 themes with active tick indicator), mobile drawer toggle, desktop user dropdown.
     - Behavior: Desktop nav links feature textWaveRipple keyframe effect on public routes (animation: none on /admin Dashboard), prefetch target route chunks and question PDF cache on hover/focus/touch via src/utils/routes.js, and use stationary .nav-menu li hover anchors, vertical padding buffers, and pointer-events: none on animated ::after underlines to prevent cursor flickering between default and pointer on hover boundaries.
 
 11. NetworkStatusNotification:
@@ -518,6 +533,11 @@ C. Maintenance Guard Flow:
       * onConfirm (function, required)
       * onClose (function, required)
     - Behavior: Specialized confirmation modal verifying deletion of book catalog item.
+
+14b. SolvedPyqCard:
+    - File: src/components/SolvedPyqCard.jsx
+    - Props: { pyq, isExpanded, onToggleExpand, isAdmin, onEdit, onDelete }
+    - Behavior: Renders a sectioned text-based Solved PYQ card (Course badge, Subject, Year pill, Question text, View/Hide Solution accordion, plain-text Solution panel, and optional Admin Edit/Delete buttons). Shared between SolvedPyqs.jsx and Search.jsx.
 
 15. SpotlightSection:
     - File: src/components/SpotlightSection.jsx
@@ -550,9 +570,12 @@ C. Maintenance Guard Flow:
    - Description content is normalized to remove table borders, divider rows, extra blank lines, indentation, and repeated spaces while preserving coding-term backticks, function parentheses, formulas, and arrow separators.
    - The live Programming Solutions content includes the BCA Python Programming question bank through Question 150, the PGDCA Programming using C & C++ bank with 68 C and 66 C++ solutions, and 45 C# solutions for BCA Programming in .NET (Questions 1–31 and 33–46; Question 32 is omitted because the supplied prompt was incomplete). Records remain stored in the book document's `programmingSolutions` array.
 
+4b. SolvedPyqs (src/pages/SolvedPyqs.jsx):
+    - Features: Fully text-based Solved PYQ's repository matching the shared 95% / max-width: 100rem page shell. Includes course filter pills (All, BCA, DCA, PGDCA, plus custom courses), live search across question/solution/subject/year/course, dropdown filters (Course, Year, Subject), expandable solution panels, and an admin-only Add/Edit modal ordered as: Course (dropdown of available courses), Subject (dependent dropdown populated from Books/Questions under the selected course), Year (dropdown covering the past 15 years from current year), Question (textarea), and Solution (textarea), plus Delete confirmation. Non-logged-in visitors can open the page header/search bar but see an inline login gate ("You have not Logged In. Please log in to access." with a Login button navigating to /login) instead of questions.
+
 5. AdminDashboard (src/pages/AdminDashboard.jsx):
    - Features: Multi-tab administrative portal:
-     * Tab 1 (Analytics): Aggregated books, questions, and solutions counts; category charts.
+     * Tab 1 (Analytics): Aggregated books, questions, programming solutions, and Solved PYQ's counts; Content Breakdown / Distribution segmented bars (Books, Questions, Programming Solutions, Solved PYQ's).
      * Tab 2 (User Management): Registered user table with live keyword search, pagination, interactive column sorting on User Name, Role, and Joining Date via SVG chevron arrow indicators (^), action dropdown (Promote to Admin / Demote to User with notification email dispatch, Send Password Reset Email, Delete User Account).
      * Tab 3 (API Keys & Keep-Alive): Masked Brevo and Gemini key health, ping logs, manual ping triggers.
      * Tab 4 (System Controls): Global Maintenance Mode toggle.
@@ -572,7 +595,7 @@ C. Maintenance Guard Flow:
    - Features: Admin interface to update or delete uploaded question paper PDFs, edit labels, update exam years, and manage document links.
 
 10. Search (src/pages/Search.jsx):
-    - Features: Global cross-entity search results spanning Books, Question Papers, and Code Solutions; query parameter synchronization; in-page PDF preview modal; inline code viewer.
+    - Features: Global cross-entity search results spanning Books, Question Papers, Code Solutions, and Solved PYQ's; query parameter synchronization; in-page PDF preview modal; inline code/solution viewers.
 
 11. Login (src/pages/Login.jsx):
     - Features: Interactive 3D book-flip authentication portal styled with cloth cover, edge-leaf depth, and running heads:
@@ -615,6 +638,20 @@ C. Maintenance Guard Flow:
 
 17. About_us, PrivacyPolicy, TermsAndConditions:
     - Features: Legal, privacy, and organizational documentation formatted with responsive typography and theme compatibility.
+
+18. Wellness (src/pages/Wellness.jsx, src/pages/wellness/):
+    - Audience & Purpose: Purely reading-only (non-interactive) editorial guide on caring for mental health during studies, avoiding excessive screen time, sitting posture and eye-to-screen distance, and understanding why taking study breaks is essential.
+    - Format & Layout: Modern calm editorial reading shell matching the Questions page container width (`width: 95%; max-width: 100rem; border-radius: 1.875rem;`), built strictly for reading comfort—no interactive tabs, toggles, timers, or clickable forms. Features generous prose measure, clean hairline dividers, asymmetric split spreads, pull-quote callout, screen-habit comparison panels, and 6 cleanly framed editorial illustrations (`wellness-hero.jpg`, `perspective-calm.jpg`, `screen-balance.jpg`, `study-break.jpg`, `posture-guide.jpg`, `sleep-routine.jpg`).
+    - Visual Assets (src/assets/wellness/): Clean 16:9 illustrations framed in rounded aspect-ratio containers with captions positioned beneath the artwork rather than overlaid with text.
+    - Architecture: 100% client-side static reading content with zero backend/Firebase storage and zero interactive state.
+    - Page Sections (plain titles without "Chapter" prefixes):
+      * Cover Masthead: Editorial opener with 4-pillar summary (Mental Health, Screen Balance, Study Breaks, Posture & Sleep) and framed hero visual.
+      * Mental Health: Recognizing silent burnout, perspective pull-quote, 4 everyday mental habits, and a read-only 4-4-4-4 calm breathing guide.
+      * Screen Time Balance: Double screen fatigue, 4 practical reduction habits (paper notes, phone distance, 20-20-20 eye rule, pre-sleep curfew), and screen fatigue vs. healthier swaps comparison.
+      * Necessary Study Breaks: Why breaks aid memory consolidation, 3-step study/break cadence, and real breaks vs. fake scrolling breaks comparison.
+      * Posture & Eye Distance: Side-profile sitting posture illustration (`posture-guide.jpg`), neutral neck/chin alignment, 50-70 cm (arm-length) eye-to-screen distance, 90-degree chair/elbow/foot alignment, and 4 posture habit cards.
+      * Sleep & Everyday Care: Sleep, hydration, natural daylight, pause/reach-out signals, educational reading disclaimer, and quiet editorial sign-off.
+    - Design Details: Page-scoped CSS custom properties (`--w-accent`, `--w-surface`, `--w-surface-soft`, `--w-surface-muted`, `--w-border`) tuned across all 7 themes (light, dark, midnight, vintage, ocean, nord, sunset) for consistent text contrast and zero emojis.
 
 ================================================================================
 8. FIRESTORE DATABASE SCHEMA & SECURITY RULES SPECIFICATION
@@ -676,6 +713,18 @@ A. Collections & Data Schemas:
      * course: string
      * subject: string
      * uploadedAt: string (ISO timestamp)
+
+4b. /courses/solved_pyqs/items/{pyqId}
+    - Document ID: Auto-generated string
+    - Fields:
+      * question: string (plain text)
+      * solution: string (plain text)
+      * year: string (e.g. "2024")
+      * subject: string
+      * course: string (e.g. "BCA")
+      * createdAt: string (ISO timestamp)
+      * updatedAt: string (ISO timestamp)
+    - Security: Covered by match /courses/{course} (requires request.auth != null when course == 'solved_pyqs'; public read for other courses, admin write for all). Also gated client-side in QuestionContext, SolvedPyqs, and Search.
 
 5. /universities/{universityId}
    - Document ID: Auto-generated string
@@ -873,7 +922,9 @@ Base URL Resolution: src/utils/api.js (DEV: http://127.0.0.1:5000, PROD: VITE_AP
          "totalQuestions": number,
          "questionsData": Array<{ name: string, value: number }>,
          "totalProgrammingSolutions": number,
-         "programmingData": Array<{ name: string, value: number }>
+         "programmingData": Array<{ name: string, value: number }>,
+         "totalSolvedPyqs": number,
+         "solvedPyqsData": Array<{ name: string, value: number }>
        }
 
 10. GET /api/admin/api-keys-status [Requires verifyAdminToken]
@@ -1126,8 +1177,9 @@ All 7 Theme Profiles & Key Token Mapping:
    --on-accent: #4a2f4f | --border-adaptive: rgba(251, 233, 231, 0.22) | --navbar-bg: linear-gradient(90deg, #ff7e5f, #6a3093)
 
 Accent Badge & Action Button Color Rules:
-- Elements: .pdf-card-course, .pdf-view-btn (and SVG), .questions-search-btn (and SVG), .pdf-edit-btn, .course-tab-pill.active, .lang-tab-pill.active
+- Elements: .pdf-card-course, .pdf-view-btn (and SVG), .questions-search-btn (and SVG), .pdf-edit-btn
 - Stroke/Text Color Formula: Governed by --on-accent token across all 7 themes.
+- Active Filter Pills (.course-tab-pill.active, .lang-tab-pill.active): Use #ffffff on --primary-color in Light/Vintage/Ocean/Nord themes, and dark high-contrast text on accent gradients in Dark/Midnight/Sunset themes (avoid body:not(.dark-mode) on :not(.active) rules).
 - Dark Themes Glassmorphic Overlays: Require high-alpha borders (rgba(255,255,255,0.12) to rgba(255,255,255,0.25)) for clear element separation.
 
 ================================================================================

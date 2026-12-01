@@ -67,6 +67,21 @@ const routes = [
     `
   },
   {
+    path: '/solved-pyqs',
+    title: "Solved PYQ's for BCA, DCA & PGDCA",
+    description: "Browse text-based solved previous year questions (Solved PYQ's) and answers for BCA, DCA, and PGDCA courses organized by year, subject, and course.",
+    keywords: "solved PYQs, solved previous year questions, BCA solved questions, DCA solved questions, PGDCA solved questions, university exam answers",
+    bodyContent: `
+      <main class="seo-shell-container" style="max-width:1200px;margin:0 auto;padding:2rem 1.5rem;font-family:Nunito,Quicksand,-apple-system,sans-serif;color:#182848;">
+        <header style="margin-bottom:2rem;">
+          <span style="font-size:0.875rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#2575fc;">Solved Question Bank</span>
+          <h1 style="font-size:2.25rem;font-weight:800;margin:0.5rem 0 1rem;color:#0f172a;">Solved PYQ&#39;s for BCA, DCA &amp; PGDCA</h1>
+          <p style="font-size:1.125rem;line-height:1.7;color:#475569;max-width:800px;">Review text-based solved previous year questions and structured exam answers for BCA, DCA, and PGDCA subjects filtered by course, year, and subject.</p>
+        </header>
+      </main>
+    `
+  },
+  {
     path: '/questions',
     title: 'BCA, DCA & PGDCA Previous Year Questions',
     description: 'Find previous year question papers for BCA, DCA, and PGDCA courses. Filter by course, year, and subject with PDF previews.',
@@ -84,6 +99,31 @@ const routes = [
             <li><strong>BCA Question Papers:</strong> 1st, 2nd, 3rd, 4th, 5th, 6th, 7th, and 8th semester university examination papers.</li>
             <li><strong>DCA Question Papers:</strong> Complete semester and annual question papers for all diploma subjects.</li>
             <li><strong>PGDCA Question Papers:</strong> Postgraduate diploma question papers covering programming, database, and system architecture.</li>
+          </ul>
+        </section>
+      </main>
+    `
+  },
+  {
+    path: '/wellness',
+    title: 'Wellness & Health Guide - Mental Health, Screen Balance, Posture & Study Breaks',
+    description: 'A calm reading guide for students on caring for mental health during exams, avoiding excessive screen time, sitting posture and eye-to-screen distance, and taking regular study breaks.',
+    keywords: 'student mental health, avoid too much screen time, importance of study breaks, sitting posture for students, eye to screen distance, neck alignment, healthy study habits',
+    bodyContent: `
+      <main class="seo-shell-container" style="max-width:1200px;margin:0 auto;padding:2rem 1.5rem;font-family:Nunito,Quicksand,-apple-system,sans-serif;color:#182848;">
+        <header style="margin-bottom:2rem;">
+          <span style="font-size:0.875rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#1d4ed8;">Quiet Reading Guide</span>
+          <h1 style="font-size:2.25rem;font-weight:800;margin:0.5rem 0 1rem;color:#0f172a;">Student Wellness &amp; Health Guide</h1>
+          <p style="font-size:1.125rem;line-height:1.7;color:#475569;max-width:900px;">A calm editorial reading guide for BCA, DCA, and PGDCA students covering how to protect mental health during exam preparation, avoid excessive screen time, maintain healthy sitting posture and eye-to-screen distance, and build necessary study breaks into daily routines.</p>
+        </header>
+        <section style="margin-bottom:2rem;background:#f8fafc;padding:1.5rem;border-radius:1rem;border:1px solid #e2e8f0;">
+          <h2 style="font-size:1.5rem;font-weight:700;margin-bottom:1rem;color:#0f172a;">Guide Sections</h2>
+          <ul style="line-height:2;color:#334155;padding-left:1.25rem;">
+            <li><strong>Mental Health:</strong> Recognizing silent burnout, keeping exams in perspective, practical mental habits, and a calm one-minute breathing reset.</li>
+            <li><strong>Screen Time Balance:</strong> Shifting revision onto paper, phone distance, the 20-20-20 eye habit, and setting a pre-sleep screen curfew.</li>
+            <li><strong>Necessary Study Breaks:</strong> Why breaks strengthen memory consolidation, sustainable study cadence, and real rest vs. fake scrolling breaks.</li>
+            <li><strong>Posture &amp; Eye Distance:</strong> How to sit upright with back and foot support, neutral neck alignment, and maintaining 50 to 70 cm (arm-length) eye-to-screen distance.</li>
+            <li><strong>Sleep &amp; Everyday Care:</strong> Restorative sleep, hydration, natural daylight, pause signals, and educational reading notice.</li>
           </ul>
         </section>
       </main>

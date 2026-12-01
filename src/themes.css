@@ -541,9 +541,7 @@
 [data-theme='vintage'] .pdf-card-course,
 [data-theme='vintage'] .pdf-view-btn,
 [data-theme='vintage'] .questions-search-btn,
-[data-theme='vintage'] .pdf-edit-btn:not(.solution-delete-btn),
-[data-theme='vintage'] .course-tab-pill.active,
-[data-theme='vintage'] .lang-tab-pill.active {
+[data-theme='vintage'] .pdf-edit-btn:not(.solution-delete-btn) {
   color: #6e352b !important;
 }
 
@@ -556,9 +554,7 @@
 :is([data-theme='light'], :root:not([data-theme])) .pdf-card-course,
 :is([data-theme='light'], :root:not([data-theme])) .pdf-view-btn,
 :is([data-theme='light'], :root:not([data-theme])) .questions-search-btn,
-:is([data-theme='light'], :root:not([data-theme])) .pdf-edit-btn:not(.solution-delete-btn),
-:is([data-theme='light'], :root:not([data-theme])) .course-tab-pill.active,
-:is([data-theme='light'], :root:not([data-theme])) .lang-tab-pill.active {
+:is([data-theme='light'], :root:not([data-theme])) .pdf-edit-btn:not(.solution-delete-btn) {
   color: #1e40af !important;
 }
 
@@ -572,9 +568,15 @@
 :is([data-theme='ocean'], [data-theme='midnight'], [data-theme='nord'], [data-theme='sunset']) .pdf-view-btn,
 :is([data-theme='ocean'], [data-theme='midnight'], [data-theme='nord'], [data-theme='sunset']) .questions-search-btn,
 :is([data-theme='ocean'], [data-theme='midnight'], [data-theme='nord'], [data-theme='sunset']) .pdf-edit-btn:not(.solution-delete-btn),
-:is([data-theme='ocean'], [data-theme='midnight'], [data-theme='nord'], [data-theme='sunset']) .course-tab-pill.active,
-:is([data-theme='ocean'], [data-theme='midnight'], [data-theme='nord'], [data-theme='sunset']) .lang-tab-pill.active {
+:is([data-theme='midnight'], [data-theme='sunset']) .course-tab-pill.active,
+:is([data-theme='midnight'], [data-theme='sunset']) .lang-tab-pill.active {
   color: var(--surface-text) !important;
+}
+
+/* Active filter pills in Light/Vintage/Ocean/Nord use --primary-color background and need light text */
+:is([data-theme='light'], :root:not([data-theme]), [data-theme='vintage'], [data-theme='ocean'], [data-theme='nord']) .course-tab-pill.active,
+:is([data-theme='light'], :root:not([data-theme]), [data-theme='vintage'], [data-theme='ocean'], [data-theme='nord']) .lang-tab-pill.active {
+  color: #ffffff !important;
 }
 
 :is([data-theme='ocean'], [data-theme='midnight'], [data-theme='nord'], [data-theme='sunset']) .pdf-view-btn svg,
