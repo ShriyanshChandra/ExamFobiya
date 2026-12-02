@@ -4,6 +4,33 @@
    and applies full 7-theme contrast support via themes.css CSS variables.
    ═══════════════════════════════════════════════════════════════════ */
 
+.solved-pyqs-testing-banner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  max-width: 100%;
+  margin: 0 auto 1.25rem;
+  padding: 0.6rem 1.15rem;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--accent-color) 16%, var(--card-bg));
+  border: 1px solid color-mix(in srgb, var(--accent-color) 48%, var(--surface-border));
+  color: var(--text-color);
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.4;
+  box-sizing: border-box;
+}
+
+.solved-pyqs-testing-banner svg {
+  flex-shrink: 0;
+  color: var(--primary-color);
+}
+
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .solved-pyqs-testing-banner svg {
+  color: var(--accent-color);
+}
+
 .solved-pyqs-page .questions-content h1 {
   font-size: 2.5rem;
   margin-bottom: 1.75rem;
@@ -422,6 +449,12 @@
 }
 
 @media (max-width: 30rem) {
+  .solved-pyqs-testing-banner {
+    padding: 0.5rem 0.9rem;
+    font-size: 0.85rem;
+    border-radius: 0.75rem;
+  }
+
   .solved-pyqs-page .questions-content h1 {
     font-size: 1.5rem;
   }

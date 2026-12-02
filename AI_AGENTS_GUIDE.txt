@@ -571,7 +571,7 @@ C. Maintenance Guard Flow:
    - The live Programming Solutions content includes the BCA Python Programming question bank through Question 150, the PGDCA Programming using C & C++ bank with 68 C and 66 C++ solutions, and 45 C# solutions for BCA Programming in .NET (Questions 1–31 and 33–46; Question 32 is omitted because the supplied prompt was incomplete). Records remain stored in the book document's `programmingSolutions` array.
 
 4b. SolvedPyqs (src/pages/SolvedPyqs.jsx):
-    - Features: Fully text-based Solved PYQ's repository matching the shared 95% / max-width: 100rem page shell. Includes course filter pills (All, BCA, DCA, PGDCA, plus custom courses), live search across question/solution/subject/year/course, dropdown filters (Course, Year, Subject), expandable solution panels, and an admin-only Add/Edit modal ordered as: Course (dropdown of available courses), Subject (dependent dropdown populated from Books/Questions under the selected course), Year (dropdown covering the past 15 years from current year), Question (textarea), and Solution (textarea), plus Delete confirmation. Non-logged-in visitors can open the page header/search bar but see an inline login gate ("You have not Logged In. Please log in to access." with a Login button navigating to /login) instead of questions.
+    - Features: Fully text-based Solved PYQ's repository matching the shared 95% / max-width: 100rem page shell, including a top "This page is under Testing" status notice banner above the heading. Includes course filter pills (All, BCA, DCA, PGDCA, plus custom courses), live search across question/solution/subject/year/course, dropdown filters (Course, Year, Subject), expandable solution panels, and an admin-only Add/Edit modal ordered as: Course (dropdown of available courses), Subject (dependent dropdown populated from Books/Questions under the selected course), Year (dropdown covering the past 15 years from current year), Question (textarea), and Solution (textarea), plus Delete confirmation. Non-logged-in visitors can open the page header/search bar but see an inline login gate ("You have not Logged In. Please log in to access." with a Login button navigating to /login) instead of questions.
 
 5. AdminDashboard (src/pages/AdminDashboard.jsx):
    - Features: Multi-tab administrative portal with progressive rendering and admin-gated parallel data loading (MainContent checks auth once at startup and preloads /admin + parallel telemetry strictly for already-authenticated admins; guests, regular users, and sessions logging in later skip startup preload, while verified admins mounting /admin fetch all 5 sections in parallel with localStorage caching and skeleton placeholders):
@@ -969,13 +969,13 @@ Base URL Resolution: src/utils/api.js (DEV: http://127.0.0.1:5000, PROD: VITE_AP
 15. POST /api/ai/parse-questions [Requires verifyAdminToken]
     - Auth: Admin
     - Request Body: { "content": string }
-    - Model: generateContentWithFallback (gemini-2.5-flash -> gemini-2.5-flash-lite -> gemini-3.8-flash -> gemini-3-flash-preview -> gemini-3.7-flash)
+    - Model: generateContentWithFallback (gemini-4-hydrogen -> gemini-2.5-flash -> gemini-3-flash-preview -> gemini-3.5-flash-lite -> gemini-3.1-flash-lite -> gemini-flash-lite-latest)
     - Responses: 200: { "questions": Array<{ "question": string, "answer": string }>, "count": number } | 503 | 500
 
 16. POST /api/ai/check-similar-programming-solutions [Requires verifyAdminToken]
     - Auth: Admin
     - Request Body: { "solution": { "title": string, "language": string }, "candidates": Array<{ "id": string, "title": string, "language": string }> }
-    - Model: generateContentWithFallback (gemini-2.5-flash -> gemini-2.5-flash-lite -> gemini-3.8-flash -> gemini-3-flash-preview -> gemini-3.7-flash)
+    - Model: generateContentWithFallback (gemini-4-hydrogen -> gemini-2.5-flash -> gemini-3-flash-preview -> gemini-3.5-flash-lite -> gemini-3.1-flash-lite -> gemini-flash-lite-latest)
     - Responses: 200: { "matches": Array<{ "id": string, "score": number, "reason": string }>, "source": "ai" } | 503 | 500
 
 17. POST /api/indexnow/notify
@@ -992,11 +992,11 @@ Base URL Resolution: src/utils/api.js (DEV: http://127.0.0.1:5000, PROD: VITE_AP
 10. AI MODELS, PROMPT PIPELINES & RESPONSE PARSERS (GOOGLE GEMINI MULTI-MODEL FALLBACK)
 ================================================================================
 0. Shared Client & Fallback Engine (backend/utils/geminiClient.js):
-   - Ordered Model Chain: process.env.GEMINI_MODEL (if set), followed by gemini-2.5-flash -> gemini-2.5-flash-lite -> gemini-3.8-flash -> gemini-3-flash-preview -> gemini-3.7-flash.
-   - Automatically rotates to the next healthy Flash model on 503 Service Unavailable, 429 rate-limit, 5xx, or 404 model errors; fails fast on 400/401/403 API key or request errors.
+   - Ordered Model Chain: process.env.GEMINI_MODEL (if set), followed by gemini-4-hydrogen -> gemini-2.5-flash -> gemini-3-flash-preview -> gemini-3.5-flash-lite -> gemini-3.1-flash-lite -> gemini-flash-lite-latest.
+   - Applies a 20-second per-model request timeout (AbortController) and automatically rotates to the next healthy Flash model on 503 Service Unavailable, 504 timeout/abort, 429 rate-limit, 5xx, or 404 model errors; fails fast on 400/401/403 API key or request errors.
 
 1. Question Parsing Pipeline (backend/routes/ai.js):
-   - Model: generateContentWithFallback (shared fallback chain starting at gemini-2.5-flash)
+   - Model: generateContentWithFallback (shared fallback chain starting at gemini-4-hydrogen)
    - Prompt Structure:
      "You are an expert academic paper processor. Parse the provided raw text or document content into structured Questions and Answers.
       Rules:
@@ -1009,7 +1009,7 @@ Base URL Resolution: src/utils/api.js (DEV: http://127.0.0.1:5000, PROD: VITE_AP
    - Sanitization: Strips ```json and ``` markdown fences before executing JSON.parse().
 
 2. Duplicate Solution Detection Pipeline (backend/routes/ai.js):
-   - Model: generateContentWithFallback (shared fallback chain starting at gemini-2.5-flash)
+   - Model: generateContentWithFallback (shared fallback chain starting at gemini-4-hydrogen)
    - Prompt Structure:
      "You are an expert algorithm similarity evaluator. Compare the following programming question against candidate existing solutions in the same language.
       Evaluate if they solve the exact same algorithmic task, ignoring syntax variations.
@@ -1019,7 +1019,7 @@ Base URL Resolution: src/utils/api.js (DEV: http://127.0.0.1:5000, PROD: VITE_AP
    - Sanitization: Validates candidate IDs and filters out any hallucinated identifiers.
 
 3. Automated API Keep-Alive Heartbeat (backend/server.js):
-   - Model: generateContentWithFallback (shared fallback chain starting at gemini-2.5-flash)
+   - Model: generateContentWithFallback (shared fallback chain starting at gemini-4-hydrogen)
    - Frequency: Checked on startup and every 24 hours. Pings only execute if 25 days have elapsed.
    - Purpose: Sends lightweight generation requests to prevent Google AI Studio API key inactivity deactivation.
 

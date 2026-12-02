@@ -1,7 +1,37 @@
-const { GoogleGenerativeAI } = require('@google/generative-ai');
+const {
+    generateContentWithFallback,
+    getGeminiErrorStatus
+} = require('../utils/geminiClient');
 
-// Initialize Gemini AI
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+/**
+ * Strip optional markdown code fences around a JSON AI response.
+ *
+ * @param {string} rawText
+ * @returns {string}
+ */
+const stripMarkdownCodeFence = (rawText) =>
+    String(rawText || '')
+        .trim()
+        .replace(/^```(?:json)?\s*/i, '')
+        .replace(/\s*```$/i, '')
+        .trim();
+
+/**
+ * Send a consistent AI route error response, surfacing 503 when upstream
+ * models are temporarily saturated or rate-limited.
+ *
+ * @param {import('express').Response} res
+ * @param {Error} error
+ * @param {string} fallbackErrorLabel
+ */
+const sendAiErrorResponse = (res, error, fallbackErrorLabel) => {
+    const status = getGeminiErrorStatus(error);
+    const isTransient = status === 503 || status === 429 || status === 504;
+    return res.status(isTransient ? 503 : 500).json({
+        error: isTransient ? 'AI service is temporarily busy. Please try again shortly.' : fallbackErrorLabel,
+        message: error.message
+    });
+};
 
 /**
  * POST /api/ai/parse-questions
@@ -20,8 +50,6 @@ const parseQuestions = async (req, res) => {
 
         console.log('DEBUG - Parsing questions with AI...');
         console.log('DEBUG - Content length:', content.length);
-
-        const model = genAI.getGenerativeModel({ model: "gemini-3.7-flash" });
 
         const prompt = `You are a question parser. Extract individual question-answer pairs from the provided content and return them with their HTML formatting preserved.
 
@@ -57,25 +85,13 @@ Return format (JSON array only, nothing else):
   }
 ]`;
 
-        const result = await model.generateContent(prompt);
-        const response = await result.response;
-        let text = response.text();
-
-        console.log('DEBUG - AI Response length:', text.length);
-        console.log('DEBUG - AI Response preview:', text.substring(0, 200));
+        const { text: rawText, modelName } = await generateContentWithFallback(prompt);
+        console.log('DEBUG - AI Model used:', modelName);
+        console.log('DEBUG - AI Response length:', rawText.length);
+        console.log('DEBUG - AI Response preview:', rawText.substring(0, 200));
 
         // Clean up the response - remove markdown code blocks if present
-        text = text.trim();
-        if (text.startsWith('```json')) {
-            text = text.substring(7); // Remove ```json
-        }
-        if (text.startsWith('```')) {
-            text = text.substring(3); // Remove ```
-        }
-        if (text.endsWith('```')) {
-            text = text.substring(0, text.length - 3); // Remove trailing ```
-        }
-        text = text.trim();
+        const text = stripMarkdownCodeFence(rawText);
 
         // Parse the JSON response
         let parsedQuestions;
@@ -112,11 +128,7 @@ Return format (JSON array only, nothing else):
 
     } catch (error) {
         console.error('AI question parsing error:', error);
-
-        res.status(500).json({
-            error: 'AI parsing failed',
-            message: error.message
-        });
+        return sendAiErrorResponse(res, error, 'AI parsing failed');
     }
 };
 
@@ -140,7 +152,6 @@ const checkSimilarProgrammingSolutions = async (req, res) => {
             return res.status(200).json({ matches: [], source: 'ai' });
         }
 
-        const model = genAI.getGenerativeModel({ model: "gemini-3.7-flash" });
         const prompt = `You compare programming solution questions for duplicate or near-duplicate topics.
 
 New solution:
@@ -159,9 +170,8 @@ Rules:
 - If there are no similar questions, return {"matches":[]}.
 - Copy candidate ids exactly.`;
 
-        const result = await model.generateContent(prompt);
-        let text = (await result.response).text().trim();
-        text = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+        const { text: rawText } = await generateContentWithFallback(prompt);
+        const text = stripMarkdownCodeFence(rawText);
         const parsed = JSON.parse(text);
         const candidateIds = new Set(candidates.map(candidate => String(candidate.id)));
         const matches = Array.isArray(parsed.matches)
@@ -178,7 +188,7 @@ Rules:
         return res.status(200).json({ matches, source: 'ai' });
     } catch (error) {
         console.error('AI programming-solution similarity check error:', error);
-        return res.status(500).json({ error: 'AI similarity check failed', message: error.message });
+        return sendAiErrorResponse(res, error, 'AI similarity check failed');
     }
 };
 

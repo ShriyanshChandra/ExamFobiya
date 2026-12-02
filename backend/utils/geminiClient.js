@@ -1,12 +1,15 @@
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 
 const DEFAULT_MODEL_CHAIN = [
+    'gemini-4-hydrogen',
     'gemini-2.5-flash',
-    'gemini-2.5-flash-lite',
-    'gemini-3.8-flash',
     'gemini-3-flash-preview',
-    'gemini-3.7-flash',
+    'gemini-3.5-flash-lite',
+    'gemini-3.1-flash-lite',
+    'gemini-flash-lite-latest',
 ];
+
+const DEFAULT_REQUEST_TIMEOUT_MS = 20000;
 
 let cachedClient = null;
 let cachedApiKey = null;
@@ -59,6 +62,13 @@ const getGeminiErrorStatus = (error) => {
     if (match) {
         return Number(match[1]);
     }
+    if (
+        error?.name === 'GoogleGenerativeAIAbortError' ||
+        error?.name === 'AbortError' ||
+        /timeout|timed out|aborted/i.test(msg)
+    ) {
+        return 504;
+    }
     if (/high demand|overloaded|service unavailable/i.test(msg)) return 503;
     if (/rate limit|quota|resource exhausted/i.test(msg)) return 429;
     return 500;
@@ -83,19 +93,24 @@ const isRetryableModelError = (error) => {
         return true;
     }
 
-    return /high demand|service unavailable|overloaded|temporarily unavailable|resource exhausted|rate limit|econnreset|etimedout/i.test(msg);
+    if (error?.name === 'GoogleGenerativeAIAbortError' || error?.name === 'AbortError') {
+        return true;
+    }
+
+    return /high demand|service unavailable|overloaded|temporarily unavailable|resource exhausted|rate limit|econnreset|etimedout|timeout|timed out|aborted/i.test(msg);
 };
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * Invokes Gemini generateContent with automatic fallback across backup Flash models
- * when a model returns 503 Service Unavailable, 429 rate-limit, or 404 model unavailability.
+ * when a model returns 503 Service Unavailable, 429 rate-limit, 504 timeout, or 404 model unavailability.
  *
  * @param {string|Array} prompt
  * @param {Object} [options]
  * @param {string[]} [options.models] - Explicit ordered model list override
  * @param {number} [options.retryDelayMs=300] - Delay before falling back to next model
+ * @param {number} [options.timeoutMs=20000] - Per-model request timeout in ms (0 disables)
  * @returns {Promise<{ text: string, modelName: string, result: Object }>}
  */
 const generateContentWithFallback = async (prompt, options = {}) => {
@@ -104,14 +119,20 @@ const generateContentWithFallback = async (prompt, options = {}) => {
         ? options.models
         : getGeminiModelChain();
     const retryDelayMs = typeof options.retryDelayMs === 'number' ? options.retryDelayMs : 300;
+    const timeoutMs = typeof options.timeoutMs === 'number' ? options.timeoutMs : DEFAULT_REQUEST_TIMEOUT_MS;
 
     let lastError = null;
 
     for (let i = 0; i < models.length; i++) {
         const modelName = models[i];
+        const controller = timeoutMs > 0 ? new AbortController() : null;
+        const timeoutHandle = controller
+            ? setTimeout(() => controller.abort(), timeoutMs)
+            : null;
         try {
             const model = client.getGenerativeModel({ model: modelName });
-            const result = await model.generateContent(prompt);
+            const requestOptions = controller ? { signal: controller.signal } : undefined;
+            const result = await model.generateContent(prompt, requestOptions);
             const response = await result.response;
             const text = response.text();
             return { text, modelName, result };
@@ -127,6 +148,10 @@ const generateContentWithFallback = async (prompt, options = {}) => {
             );
             if (retryDelayMs > 0) {
                 await sleep(retryDelayMs);
+            }
+        } finally {
+            if (timeoutHandle) {
+                clearTimeout(timeoutHandle);
             }
         }
     }

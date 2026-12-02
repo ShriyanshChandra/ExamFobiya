@@ -517,7 +517,7 @@ B. Complete Route Matrix:
    - The live Programming Solutions content includes the BCA Python Programming question bank through Question 150, the PGDCA Programming using C & C++ bank with 68 C and 66 C++ solutions, and 45 C# solutions for BCA Programming in .NET (Questions 1–31 and 33–46; Question 32 is omitted because the supplied prompt was incomplete). Records remain stored in the book document's `programmingSolutions` array.
 
 4b. SolvedPyqs (src/pages/SolvedPyqs.jsx):
-    - Features: Fully text-based Solved PYQ's repository matching the shared 95% / max-width: 100rem page shell. Includes course filter pills (All, BCA, DCA, PGDCA, plus custom courses), live search across question/solution/subject/year/course, dropdown filters (Course, Year, Subject), expandable solution panels, and an admin-only Add/Edit modal ordered as: Course (dropdown of available courses), Subject (dependent dropdown populated from Books/Questions under the selected course), Year (dropdown covering the past 15 years from current year), Question (textarea), and Solution (textarea), plus Delete confirmation. Non-logged-in visitors can open the page header/search bar but see an inline login gate ("You have not Logged In. Please log in to access." with a Login button navigating to /login) instead of questions.
+    - Features: Fully text-based Solved PYQ's repository matching the shared 95% / max-width: 100rem page shell, including a top "This page is under Testing" status notice banner above the heading. Includes course filter pills (All, BCA, DCA, PGDCA, plus custom courses), live search across question/solution/subject/year/course, dropdown filters (Course, Year, Subject), expandable solution panels, and an admin-only Add/Edit modal ordered as: Course (dropdown of available courses), Subject (dependent dropdown populated from Books/Questions under the selected course), Year (dropdown covering the past 15 years from current year), Question (textarea), and Solution (textarea), plus Delete confirmation. Non-logged-in visitors can open the page header/search bar but see an inline login gate ("You have not Logged In. Please log in to access." with a Login button navigating to /login) instead of questions.
 
 5. AdminDashboard (src/pages/AdminDashboard.jsx):
    - Features: Multi-tab administrative portal with instant cached/progressive rendering (no full-screen blocking loader) and admin-gated parallel data fetching (MainContent evaluates startup auth once and preloads /admin + parallel telemetry only for already-logged-in admins; guests, regular users, and later admin logins skip startup preload, while verified admins mounting /admin load all 5 dashboard sections concurrently with localStorage cache + pulsing stat skeletons):
@@ -899,7 +899,7 @@ B. Backend Variables (backend/.env in backend directory):
    - EMAIL_PASS: Brevo API v3 key (starting with xkeysib-...).
    - SENDER_EMAIL: Verified sender email (examfobiya@gmail.com).
    - GEMINI_API_KEY: Google Gemini API key (starting with AIzaSy...).
-   - GEMINI_MODEL: Optional primary Gemini model override prepended ahead of the default fallback chain (gemini-2.5-flash, gemini-2.5-flash-lite, gemini-3.8-flash, gemini-3-flash-preview, gemini-3.7-flash).
+   - GEMINI_MODEL: Optional primary Gemini model override prepended ahead of the default fallback chain (gemini-4-hydrogen, gemini-2.5-flash, gemini-3-flash-preview, gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemini-flash-lite-latest).
    - FIREBASE_SERVICE_ACCOUNT: Stringified JSON of Firebase Admin credentials.
    - INDEXNOW_KEY: Verification key (c3b77bf259f243af99818667d9215013).
    - APP_URL: Public client URL (https://www.examfobiya.com).
@@ -908,17 +908,17 @@ B. Backend Variables (backend/.env in backend directory):
 15. AI INTEGRATIONS & MODEL PIPELINES (GOOGLE GEMINI MULTI-MODEL FALLBACK)
 ================================================================================
 Shared Resilience Layer (backend/utils/geminiClient.js):
-   - Default Fallback Chain: gemini-2.5-flash -> gemini-2.5-flash-lite -> gemini-3.8-flash -> gemini-3-flash-preview -> gemini-3.7-flash (with optional process.env.GEMINI_MODEL prepended).
-   - Transient Failure Handling: Automatically falls over cleanly on 503 Service Unavailable / high demand, 429 rate-limit, 5xx, or 404 model unavailability while failing fast on 400/401/403 auth/request errors. Surfaces HTTP 503 with a clear retry message if all candidate models are saturated.
+   - Default Fallback Chain: gemini-4-hydrogen -> gemini-2.5-flash -> gemini-3-flash-preview -> gemini-3.5-flash-lite -> gemini-3.1-flash-lite -> gemini-flash-lite-latest (with optional process.env.GEMINI_MODEL prepended).
+   - Transient Failure Handling: Applies a 20-second per-model request timeout (AbortController) and automatically falls over cleanly on 503 Service Unavailable / high demand, 504 timeout/abort, 429 rate-limit, 5xx, or 404 model unavailability while failing fast on 400/401/403 auth/request errors. Surfaces HTTP 503 with a clear retry message if all candidate models are saturated.
 
 1. Question Parsing Pipeline (POST /api/ai/parse-questions):
-   - Model Assigned: generateContentWithFallback (default chain starting at gemini-2.5-flash)
+   - Model Assigned: generateContentWithFallback (default chain starting at gemini-4-hydrogen)
    - Prompt Purpose: Ingests unstructured academic text or OCR output, detects question-answer
      boundaries, strips 'Q:'/'A:' prefixes, preserves all HTML formatting (<ul>, <ol>, <li>,
      <strong>, <em>, <p>, <br>), and returns a strict JSON array of question objects.
 
 2. Duplicate Solution Detection Pipeline (POST /api/ai/check-similar-programming-solutions):
-   - Model Assigned: generateContentWithFallback (default chain starting at gemini-2.5-flash)
+   - Model Assigned: generateContentWithFallback (default chain starting at gemini-4-hydrogen)
    - Access Control: Restricted to Admin via verifyAdminToken.
    - Prompt Purpose: Compares a new programming question against existing solutions in the
      same language. Matches based on underlying algorithmic tasks (score >= 0.72) rather than
@@ -926,7 +926,7 @@ Shared Resilience Layer (backend/utils/geminiClient.js):
 
 3. Automated API Keep-Alive Heartbeat:
    - Handler: backend/server.js (sendGeminiKeepAlivePing)
-   - Model Assigned: generateContentWithFallback (default chain starting at gemini-2.5-flash)
+   - Model Assigned: generateContentWithFallback (default chain starting at gemini-4-hydrogen)
    - Purpose: Sends lightweight generation requests every 25 days to prevent Google AI Studio
      API keys from going stale due to inactivity.
 
