@@ -6,6 +6,8 @@ import { useQuestions } from '../context/QuestionContext';
 import SolvedPyqCard from '../components/SolvedPyqCard';
 import ConfirmationModal from '../components/ConfirmationModal';
 import Loader from '../components/Loader';
+import { isAdminUser } from '../services/AnalyticsService';
+import { useProtectedCopyBlock } from '../utils/contentProtection';
 import useSEO from '../utils/useSEO';
 import './ProgrammingSolutions.css';
 import './SolvedPyqs.css';
@@ -28,7 +30,8 @@ const SolvedPyqs = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
-  const isAdmin = user?.role === 'admin';
+  const isAdmin = isAdminUser(user);
+  useProtectedCopyBlock(Boolean(user) && !isAdmin);
   const { books, loading: booksLoading } = useBooks();
   const {
     questionPdfs,
@@ -54,7 +57,6 @@ const SolvedPyqs = () => {
     subject: ''
   });
   const [visibleResultCount, setVisibleResultCount] = useState(INITIAL_RESULTS_COUNT);
-  const [expandedIds, setExpandedIds] = useState(() => new Set());
 
   // Add / Edit modal state
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
@@ -82,7 +84,7 @@ const SolvedPyqs = () => {
       openEditModal(incomingEdit);
       window.history.replaceState({}, document.title);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.state, isAdmin]);
 
   // Lock background page scroll while modal is open
@@ -243,18 +245,6 @@ const SolvedPyqs = () => {
     setFilters({ course: '', year: '', subject: '' });
     setSearchQuery('');
     setSelectedCourseTab('');
-  };
-
-  const handleToggleExpand = (id) => {
-    setExpandedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
-      } else {
-        next.add(id);
-      }
-      return next;
-    });
   };
 
   const openAddModal = () => {
@@ -551,8 +541,8 @@ const SolvedPyqs = () => {
             {searchQuery.trim()
               ? `No solved PYQ's found for "${searchQuery.trim()}".`
               : selectedCourseTab
-              ? `No solved PYQ's found for "${selectedCourseTab}".`
-              : "No solved PYQ's found matching your criteria."}
+                ? `No solved PYQ's found for "${selectedCourseTab}".`
+                : "No solved PYQ's found matching your criteria."}
           </p>
         ) : (
           <div className="pdf-results-list">
@@ -560,8 +550,7 @@ const SolvedPyqs = () => {
               <SolvedPyqCard
                 key={pyq.id}
                 pyq={pyq}
-                isExpanded={expandedIds.has(pyq.id)}
-                onToggleExpand={() => handleToggleExpand(pyq.id)}
+                alwaysShowSolution
                 isAdmin={isAdmin}
                 onEdit={openEditModal}
                 onDelete={(item) => setDeleteTarget(item)}
@@ -651,8 +640,8 @@ const SolvedPyqs = () => {
                           {!formState.course
                             ? '-- Select Course First --'
                             : booksLoading && availableSubjectsForCourse.length === 0
-                            ? 'Loading subjects...'
-                            : '-- Select Subject --'}
+                              ? 'Loading subjects...'
+                              : '-- Select Subject --'}
                         </option>
                         {availableSubjectsForCourse.map((subject) => (
                           <option key={subject} value={subject}>{subject}</option>

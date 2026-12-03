@@ -1,17 +1,101 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  PROTECTED_INTERACTION_HANDLERS,
+  useTamperGuard,
+  verifyMaskIntegrity
+} from '../utils/contentProtection';
 
 const SolvedPyqCard = ({
   pyq,
-  isExpanded,
+  isExpanded = false,
   onToggleExpand,
+  alwaysShowSolution = false,
   isAdmin = false,
   onEdit,
   onDelete
 }) => {
+  const [isTampered, setIsTampered] = useState(false);
+  const questionAreaRef = useRef(null);
+  const questionMaskRef = useRef(null);
+  const solutionAreaRef = useRef(null);
+  const solutionMaskRef = useRef(null);
+
+  useEffect(() => {
+    if (isAdmin) {
+      setIsTampered(false);
+    }
+  }, [isAdmin]);
+
+  const isProtected = !isAdmin && !isTampered;
+  const shouldCheckSolutionGeometry = alwaysShowSolution || isExpanded;
+
+  const runIntegrityCheck = useTamperGuard({
+    enabled: isProtected,
+    observeRefs: [questionAreaRef, solutionAreaRef],
+    resetKey: `${pyq.id || ''}:${pyq.question || ''}:${pyq.solution || ''}`,
+    integrityChecks: [
+      () =>
+        verifyMaskIntegrity(questionAreaRef.current, questionMaskRef.current, {
+          expectedCoverage: 'full',
+          requireUserSelectNone: true
+        }),
+      () => {
+        if (!shouldCheckSolutionGeometry) return true;
+        return verifyMaskIntegrity(solutionAreaRef.current, solutionMaskRef.current, {
+          expectedCoverage: 'full',
+          requireUserSelectNone: true
+        });
+      }
+    ],
+    onTamper: () => setIsTampered(true)
+  });
+
+  const interactionHandlers = isProtected
+    ? {
+        ...PROTECTED_INTERACTION_HANDLERS,
+        onPointerDown: runIntegrityCheck
+      }
+    : {};
+
+  const renderTamperNotice = () => (
+    <div className="solved-pyq-tamper-notice" role="status">
+      Content hidden due to inspection or page modification. Refresh the page to restore view.
+    </div>
+  );
+
+  const solutionContent = (
+    <div
+      ref={solutionAreaRef}
+      className={`solved-pyq-solution-box${isProtected ? ' solved-pyq-protected-area' : ''}`}
+      {...interactionHandlers}
+    >
+      <div className="solved-pyq-solution-header">
+        <span className="solved-pyq-section-label">Solution</span>
+      </div>
+      {isTampered && !isAdmin ? (
+        renderTamperNotice()
+      ) : (
+        <>
+          <div className="solved-pyq-solution-text">
+            {pyq.solution || 'No solution text available yet.'}
+          </div>
+          {!isAdmin && (
+            <div
+              ref={solutionMaskRef}
+              className="solved-pyq-content-mask"
+              aria-hidden="true"
+              {...interactionHandlers}
+            />
+          )}
+        </>
+      )}
+    </div>
+  );
 
   return (
     <article
-      className={`pdf-result-card-row solution-result-card solved-pyq-card ${isExpanded ? 'expanded' : ''}`}
+      className={`pdf-result-card-row solution-result-card solved-pyq-card ${alwaysShowSolution ? 'solved-pyq-card-direct' : isExpanded ? 'expanded' : ''
+        }`}
     >
       {/* Section 1: Course, Subject, Year + Admin Edit/Delete */}
       <div className="solution-section solution-section-meta">
@@ -47,38 +131,57 @@ const SolvedPyqCard = ({
       <hr className="solution-section-divider" />
 
       {/* Section 2: Text-based Question */}
-      <div className="solution-section solution-section-details">
+      <div
+        ref={questionAreaRef}
+        className={`solution-section solution-section-details${isProtected ? ' solved-pyq-protected-area' : ''}`}
+        {...interactionHandlers}
+      >
         <span className="solved-pyq-section-label">Question</span>
-        <p className="solved-pyq-question-text">{pyq.question}</p>
+        {isTampered && !isAdmin ? (
+          renderTamperNotice()
+        ) : (
+          <>
+            <p className="solved-pyq-question-text">{pyq.question}</p>
+            {!isAdmin && (
+              <div
+                ref={questionMaskRef}
+                className="solved-pyq-content-mask"
+                aria-hidden="true"
+                {...interactionHandlers}
+              />
+            )}
+          </>
+        )}
       </div>
 
       <hr className="solution-section-divider" />
 
-      {/* Section 3: View/Hide Solution button */}
-      <div className="solution-section solution-section-action">
-        <button
-          type="button"
-          className="pdf-card-open-row solution-toggle-btn"
-          onClick={onToggleExpand}
-          aria-expanded={isExpanded}
-        >
-          {isExpanded ? 'Hide Solution' : 'View Solution'}
-        </button>
-      </div>
+      {alwaysShowSolution ? (
+        <div className="solution-section solved-pyq-direct-solution">
+          {solutionContent}
+        </div>
+      ) : (
+        <>
+          {/* Section 3: View/Hide Solution button */}
+          <div className="solution-section solution-section-action">
+            <button
+              type="button"
+              className="pdf-card-open-row solution-toggle-btn"
+              onClick={onToggleExpand}
+              aria-expanded={isExpanded}
+            >
+              {isExpanded ? 'Hide Solution' : 'View Solution'}
+            </button>
+          </div>
 
-      {/* Expanded inline Solution panel */}
-      <div className="solution-inline-panel" aria-hidden={!isExpanded}>
-        <div className="solution-inline-content">
-          <div className="solved-pyq-solution-box">
-            <div className="solved-pyq-solution-header">
-              <span className="solved-pyq-section-label">Solution</span>
-            </div>
-            <div className="solved-pyq-solution-text">
-              {pyq.solution || 'No solution text available yet.'}
+          {/* Expanded inline Solution panel */}
+          <div className="solution-inline-panel" aria-hidden={!isExpanded}>
+            <div className="solution-inline-content">
+              {solutionContent}
             </div>
           </div>
-        </div>
-      </div>
+        </>
+      )}
     </article>
   );
 };

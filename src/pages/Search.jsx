@@ -7,6 +7,9 @@ import BookCard from "../components/BookCard";
 import ConfirmationModal from "../components/ConfirmationModal";
 import SolvedPyqCard from "../components/SolvedPyqCard";
 import Loader from "../components/Loader";
+import PdfViewerModal, { getDownloadUrl } from "../components/PdfViewerModal";
+import { isAdminUser } from "../services/AnalyticsService";
+import { useProtectedCopyBlock } from "../utils/contentProtection";
 import useSEO from "../utils/useSEO";
 import "./Books.css";
 import "./Questions.css";
@@ -170,6 +173,7 @@ function Search({ searchQuery: searchQueryProp }) {
   const { books, removeBook, updateBook, deleteProgrammingSolution, loading } = useBooks(); 
   const { questionPdfs, deleteQuestionPdf, solvedPyqs, deleteSolvedPyq } = useQuestions({ subscribePdfs: true });
   const { user } = useAuth();
+  const isAdmin = isAdminUser(user);
   const navigate = useNavigate();
 
   // Modals for Book Removal (if admin removes from search page)
@@ -191,8 +195,7 @@ function Search({ searchQuery: searchQueryProp }) {
 
   // Question PDF Viewer State
   const [viewingPdf, setViewingPdf] = useState(null);
-  const pdfModalRef = React.useRef(null);
-  const iframeRef = React.useRef(null);
+  const handleClosePdf = React.useCallback(() => setViewingPdf(null), []);
 
   // Programming Solutions & Solved PYQ's Expanded Rows and Copy State
   const [expandedSolutionIds, setExpandedSolutionIds] = useState(new Set());
@@ -205,24 +208,6 @@ function Search({ searchQuery: searchQueryProp }) {
   const [solutionsLimit, setSolutionsLimit] = useState(7);
   const [pyqsLimit, setPyqsLimit] = useState(7);
   const formatQuestionDate = (pdf) => [pdf.month, pdf.year].filter(Boolean).join(' ');
-
-  const getEmbedUrl = (url) => {
-    if (!url) return "";
-    if (url.includes("drive.google.com")) {
-      return url.replace(/\/view.*$/, "/preview");
-    }
-    return url;
-  };
-
-  const getDownloadUrl = (url) => {
-    if (!url) return "";
-    // Extract file ID from typical Drive URLs (file/d/ID or open?id=ID)
-    const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
-    if (match && match[1]) {
-      return `https://drive.google.com/uc?export=download&id=${match[1]}`;
-    }
-    return url;
-  };
 
   const handleDownloadClick = (e) => {
     e.stopPropagation();
@@ -268,75 +253,7 @@ function Search({ searchQuery: searchQueryProp }) {
     </svg>
   );
 
-  // Lock background scrolling when PDF viewer modal is open
-  React.useEffect(() => {
-    if (viewingPdf) {
-      document.body.style.overflow = 'hidden';
-      document.documentElement.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-      document.documentElement.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-      document.documentElement.style.overflow = '';
-    };
-  }, [viewingPdf]);
-
-  // Anti-tamper MutationObserver: If DevTools modifies modal DOM or styles, immediately close viewer session
-  React.useEffect(() => {
-    if (!viewingPdf || !pdfModalRef.current) return;
-
-    const observer = new MutationObserver((mutations) => {
-      for (const mutation of mutations) {
-        if (mutation.type === 'attributes' || mutation.type === 'childList') {
-          setViewingPdf(null);
-          break;
-        }
-      }
-    });
-
-    observer.observe(pdfModalRef.current, {
-      attributes: true,
-      childList: true,
-      subtree: true
-    });
-
-    return () => observer.disconnect();
-  }, [viewingPdf]);
-
-  // Secure dynamic iframe loader: Obfuscate & stream embed URL without setting plain-text src attribute in DOM
-  React.useEffect(() => {
-    if (!viewingPdf || !iframeRef.current) return;
-
-    try {
-      const rawUrl = getEmbedUrl(viewingPdf.url);
-      const encoded = btoa(encodeURIComponent(rawUrl));
-      const targetUrl = decodeURIComponent(atob(encoded));
-
-      const doc = iframeRef.current.contentDocument || iframeRef.current.contentWindow?.document;
-      if (doc) {
-        doc.open();
-        doc.write(`
-          <!DOCTYPE html>
-          <html>
-            <head>
-              <style>
-                html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #f0f0f0; }
-                iframe { width: 100%; height: 100%; border: none; }
-              </style>
-            </head>
-            <body>
-              <iframe src="${targetUrl}" allow="autoplay"></iframe>
-            </body>
-          </html>
-        `);
-        doc.close();
-      }
-    } catch (e) {
-      console.error("Error setting PDF preview content:", e);
-    }
-  }, [viewingPdf]);
+  useProtectedCopyBlock(Boolean(user) && !isAdmin);
 
   useSEO({
     title: 'Search Books, Questions & Study Resources',
@@ -584,7 +501,7 @@ function Search({ searchQuery: searchQueryProp }) {
                       Download
                     </a>
                   </div>
-                  {user?.role === 'admin' && (
+                  {isAdmin && (
                     <>
                     <button
                       className="pdf-edit-btn"
@@ -634,7 +551,7 @@ function Search({ searchQuery: searchQueryProp }) {
                     <span className="pdf-card-subject">{book.title}</span>
                     {solution.language && <span className="solution-lang-pill">{solution.language}</span>}
                   </div>
-                  {user?.role === "admin" && (
+                  {isAdmin && (
                     <div className="solution-meta-actions">
                       <button
                         type="button"
@@ -757,7 +674,7 @@ function Search({ searchQuery: searchQueryProp }) {
                   if (next.has(pyq.id)) { next.delete(pyq.id); } else { next.add(pyq.id); }
                   return next;
                 })}
-                isAdmin={user?.role === 'admin'}
+                isAdmin={isAdmin}
                 onEdit={(item) => navigate('/solved-pyqs', { state: { editPyq: item } })}
                 onDelete={(item) => setDeletePyqTarget(item)}
               />
@@ -840,24 +757,11 @@ function Search({ searchQuery: searchQueryProp }) {
         variant="danger"
       />
 
-      {viewingPdf && (
-        <div className="pdf-viewer-modal-overlay" onClick={() => setViewingPdf(null)}>
-          <div ref={pdfModalRef} className="pdf-viewer-modal-content" onClick={e => e.stopPropagation()}>
-            <div className="pdf-viewer-header">
-              <h3>PDF Preview</h3>
-              <button className="pdf-viewer-close-btn" onClick={() => setViewingPdf(null)}>&times;</button>
-            </div>
-            <div className="pdf-viewer-body">
-              <div className="pdf-iframe-popout-mask" onClick={(e) => e.stopPropagation()} />
-              <iframe 
-                ref={iframeRef}
-                title="PDF Viewer"
-                className="pdf-iframe"
-              />
-            </div>
-          </div>
-        </div>
-      )}
+      <PdfViewerModal
+        pdf={viewingPdf}
+        isAdmin={isAdmin}
+        onClose={handleClosePdf}
+      />
     </div>
   );
 }

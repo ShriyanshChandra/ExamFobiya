@@ -144,6 +144,14 @@
   text-align: left;
 }
 
+.solved-pyq-card-direct:hover {
+  transform: none;
+}
+
+.solved-pyq-direct-solution {
+  width: 100%;
+}
+
 .solved-pyq-solution-box {
   background: color-mix(in srgb, var(--text-color) 4%, var(--card-bg));
   border: 1px solid var(--surface-border);
@@ -173,6 +181,51 @@
   white-space: pre-wrap;
   word-break: break-word;
   font-weight: 500;
+}
+
+/* Non-admin content mask and copy/selection guard on Question & Solution areas */
+.solved-pyq-protected-area {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.solved-pyq-protected-area * {
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.solved-pyq-content-mask {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  z-index: 10;
+  pointer-events: auto;
+  cursor: default;
+  border-radius: inherit;
+}
+
+.solved-pyq-tamper-notice {
+  margin-top: 0.25rem;
+  padding: 0.75rem 0.95rem;
+  border-radius: 0.55rem;
+  background: color-mix(in srgb, var(--accent-color) 14%, var(--card-bg));
+  border: 1px solid color-mix(in srgb, var(--accent-color) 45%, var(--surface-border));
+  color: var(--text-color);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.45;
+  word-break: break-word;
 }
 
 /* Login-required placeholder panel below search bar */

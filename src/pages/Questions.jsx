@@ -4,6 +4,8 @@ import { useAuth } from "../context/AuthContext";
 import { useQuestions } from "../context/QuestionContext";
 import ConfirmationModal from "../components/ConfirmationModal";
 import Loader from "../components/Loader";
+import PdfViewerModal, { getDownloadUrl } from "../components/PdfViewerModal";
+import { isAdminUser } from "../services/AnalyticsService";
 import useSEO from "../utils/useSEO";
 import "./Questions.css";
 
@@ -27,6 +29,7 @@ const Questions = () => {
   });
 
   const { user } = useAuth();
+  const isAdmin = isAdminUser(user);
   const navigate = useNavigate();
   const location = useLocation();
   const { questionPdfs, deleteQuestionPdf, loading } = useQuestions({ subscribePdfs: true });
@@ -34,28 +37,11 @@ const Questions = () => {
   const [deleting, setDeleting] = useState(false);
   const skipNextCourseEffect = React.useRef(false);
   const formatQuestionDate = (pdf) => [pdf.month, pdf.year].filter(Boolean).join(' ');
+  const handleClosePdf = React.useCallback(() => setViewingPdf(null), []);
 
   const setSearchResults = (nextResults) => {
     setResults(nextResults);
     setVisibleResultCount(RESULTS_BATCH_SIZE);
-  };
-
-  const getEmbedUrl = (url) => {
-    if (!url) return "";
-    if (url.includes("drive.google.com")) {
-      return url.replace(/\/view.*$/, "/preview");
-    }
-    return url;
-  };
-
-  const getDownloadUrl = (url) => {
-    if (!url) return "";
-    // Extract file ID from typical Drive URLs (file/d/ID or open?id=ID)
-    const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
-    if (match && match[1]) {
-      return `https://drive.google.com/uc?export=download&id=${match[1]}`;
-    }
-    return url;
   };
 
   useSEO({
@@ -133,25 +119,8 @@ const Questions = () => {
       // Clear the state so refreshing the page doesn't run it again
       window.history.replaceState({}, document.title);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.state, questionPdfs]);
-
-  // Lock background scrolling when the PDF viewer is open
-  React.useEffect(() => {
-    if (viewingPdf) {
-      document.body.style.overflow = 'hidden';
-      document.documentElement.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-      document.documentElement.style.overflow = '';
-    }
-    
-    // Cleanup on unmount
-    return () => {
-      document.body.style.overflow = '';
-      document.documentElement.style.overflow = '';
-    };
-  }, [viewingPdf]);
 
   const handleSearch = () => {
     setSelectedCourse(""); // Clear active course tab filter when searching via search bar
@@ -216,63 +185,6 @@ const Questions = () => {
       setShowLoginModal(true);
     }
   };
-
-  // Anti-tamper MutationObserver: If DevTools modifies modal DOM or styles, immediately close viewer session
-  const pdfModalRef = React.useRef(null);
-  React.useEffect(() => {
-    if (!viewingPdf || !pdfModalRef.current) return;
-
-    const observer = new MutationObserver((mutations) => {
-      for (const mutation of mutations) {
-        if (mutation.type === 'attributes' || mutation.type === 'childList') {
-          setViewingPdf(null);
-          break;
-        }
-      }
-    });
-
-    observer.observe(pdfModalRef.current, {
-      attributes: true,
-      childList: true,
-      subtree: true
-    });
-
-    return () => observer.disconnect();
-  }, [viewingPdf]);
-
-  // Secure dynamic iframe loader: Obfuscate & stream embed URL without setting plain-text src attribute in DOM
-  const iframeRef = React.useRef(null);
-  React.useEffect(() => {
-    if (!viewingPdf || !iframeRef.current) return;
-
-    try {
-      const rawUrl = getEmbedUrl(viewingPdf.url);
-      const encoded = btoa(encodeURIComponent(rawUrl));
-      const targetUrl = decodeURIComponent(atob(encoded));
-
-      const doc = iframeRef.current.contentDocument || iframeRef.current.contentWindow?.document;
-      if (doc) {
-        doc.open();
-        doc.write(`
-          <!DOCTYPE html>
-          <html>
-            <head>
-              <style>
-                html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #f0f0f0; }
-                iframe { width: 100%; height: 100%; border: none; }
-              </style>
-            </head>
-            <body>
-              <iframe src="${targetUrl}" allow="autoplay"></iframe>
-            </body>
-          </html>
-        `);
-        doc.close();
-      }
-    } catch (e) {
-      console.error("Error setting PDF preview content:", e);
-    }
-  }, [viewingPdf]);
 
   return (
     <div className="questions-container">
@@ -451,7 +363,7 @@ const Questions = () => {
                             Download
                           </a>
                         </div>
-                        {user?.role === 'admin' && (
+                        {isAdmin && (
                           <>
                           <button
                             className="pdf-edit-btn"
@@ -519,24 +431,11 @@ const Questions = () => {
         variant="approve"
       />
 
-      {viewingPdf && (
-        <div className="pdf-viewer-modal-overlay" onClick={() => setViewingPdf(null)}>
-          <div ref={pdfModalRef} className="pdf-viewer-modal-content" onClick={e => e.stopPropagation()}>
-            <div className="pdf-viewer-header">
-              <h3>PDF Preview</h3>
-              <button className="pdf-viewer-close-btn" onClick={() => setViewingPdf(null)}>&times;</button>
-            </div>
-            <div className="pdf-viewer-body">
-              <div className="pdf-iframe-popout-mask" onClick={(e) => e.stopPropagation()} />
-              <iframe 
-                ref={iframeRef}
-                title="PDF Viewer"
-                className="pdf-iframe"
-              />
-            </div>
-          </div>
-        </div>
-      )}
+      <PdfViewerModal
+        pdf={viewingPdf}
+        isAdmin={isAdmin}
+        onClose={handleClosePdf}
+      />
     </div>
   );
 };

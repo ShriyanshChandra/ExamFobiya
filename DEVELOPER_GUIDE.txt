@@ -125,9 +125,10 @@ ExamFobiya/
 │   │   ├── NetworkStatusNotification.jsx        : 5-second auto-dismissing oval slow/unstable connection alert
 │   │   ├── NetworkStatusNotification.css        : Oval pill styling, glassmorphism, and 5-second countdown progress animation
 │   │   ├── PWAInstallBanner.jsx                 : Custom bottom sheet handling beforeinstallprompt PWA install
+│   │   ├── PdfViewerModal.jsx                   : Shared embedded PDF viewer modal with non-admin Drive toolbar mask & anti-tamper guard
 │   │   ├── ProtectedRoute.jsx                   : React Router wrapper enforcing auth and role requirements
 │   │   ├── RemoveBookModal.jsx                  : Specialized confirmation modal for deleting catalog books
-│   │   ├── SolvedPyqCard.jsx                    : Reusable text-based Solved PYQ card with expandable solution panel
+│   │   ├── SolvedPyqCard.jsx                    : Reusable text-based Solved PYQ card supporting direct or expandable solution display
 │   │   ├── SpotlightSection.jsx                 : Unified course spotlight showcase with capsule pill tabs and auto-scrolling marquee
 │   │   └── TopBar.jsx                           : Top header bar with social links, scroll-direction show/hide, user dropdown
 │   ├── context/
@@ -176,6 +177,7 @@ ExamFobiya/
 │   │   └── UserService.js                       : User catalog fetcher, table sorting, role updater, password reset & welcome emails
 │   ├── utils/
 │   │   ├── api.js                               : Dynamic backend URL resolver (DEV: 127.0.0.1:5000, PROD: VITE_API_URL) and warmBackend helper
+│   │   ├── contentProtection.js                 : Non-admin overlay mask integrity verifier, MutationObserver tamper guard, and copy/selection blocker
 │   │   ├── csvExporter.js                       : Client-side CSV generator for exportable data
 │   │   ├── documentUtils.js                     : Lazy-loaded PDF baseline extraction (pdfjs-dist) & DOCX conversion (mammoth)
 │   │   ├── imageUtils.js                        : Google Drive / Googleusercontent WebP cover URL optimizer (direct lh3 endpoint)
@@ -475,6 +477,12 @@ B. Complete Route Matrix:
     - Props: None
     - Behavior: Captures beforeinstallprompt event; surfaces customized install card; invokes prompt() on click.
 
+12b. PdfViewerModal:
+    - File: src/components/PdfViewerModal.jsx
+    - Props: { pdf, isAdmin, onClose }
+    - Exports: PdfViewerModal (default), getEmbedUrl, getDownloadUrl
+    - Behavior: Shared embedded Google Drive preview modal used by Questions.jsx and Search.jsx. Locks background scroll while open and supports Escape-key close. For non-admin users (!isAdmin), renders a full-width top toolbar overlay (.pdf-iframe-popout-mask, height: 60px across desktop, tablet, and mobile so multi-page PDFs stay scrollable below) plus MutationObserver/computed-style tamper detection (via src/utils/contentProtection.js) that closes the viewer if modal DOM or mask styles are altered. Admins bypass both the mask and tamper observer.
+
 13. ProtectedRoute:
     - File: src/components/ProtectedRoute.jsx
     - Props: { children, requiredRole }
@@ -484,6 +492,11 @@ B. Complete Route Matrix:
     - File: src/components/RemoveBookModal.jsx
     - Props: { isOpen, book, onConfirm, onClose }
     - Behavior: Specialized confirmation modal verifying deletion of book catalog item.
+
+14b. SolvedPyqCard:
+    - File: src/components/SolvedPyqCard.jsx
+    - Props: { pyq, isExpanded, onToggleExpand, alwaysShowSolution, isAdmin, onEdit, onDelete }
+    - Behavior: Renders a sectioned text-based Solved PYQ card (Course, Subject, Year, Question, Solution, and optional Admin Edit/Delete buttons). For non-admin users (!isAdmin), covers both Question (.solution-section-details) and Solution (.solved-pyq-solution-box) areas with full-area responsive transparent masks (.solved-pyq-content-mask), disables selection/copy/context-menu events (.solved-pyq-protected-area), and monitors DOM/computed styles via useTamperGuard to replace content with a tamper notice if altered via page inspection. Admins bypass all masks and protection checks.
 
 15. SpotlightSection:
     - File: src/components/SpotlightSection.jsx
@@ -508,7 +521,7 @@ B. Complete Route Matrix:
    - Features: Full academic catalog with responsive filter sidebar (Course: BCA, DCA, PGDCA; Semester: 1st through 6th), search input, sorting controls, and grid of BookCard components.
 
 3. Questions (src/pages/Questions.jsx):
-   - Features: Course selector tabs (BCA, DCA, PGDCA), subject selector, year filter, search bar, interactive question accordion with formatted HTML answers, and embedded PDF viewer.
+   - Features: Course selector tabs (BCA, DCA, PGDCA), subject selector, year filter, search bar, interactive question accordion with formatted HTML answers, and shared PdfViewerModal (with full-width non-admin Drive toolbar mask and admin exemption).
 
 4. ProgrammingSolutions (src/pages/ProgrammingSolutions.jsx):
    - Features: Multi-language code library (C, C#, C++, Java, Python), topic filters, syntax-highlighted code viewer, copy-to-clipboard, input/output test case blocks, and fullscreen code modal.
@@ -517,7 +530,7 @@ B. Complete Route Matrix:
    - The live Programming Solutions content includes the BCA Python Programming question bank through Question 150, the PGDCA Programming using C & C++ bank with 68 C and 66 C++ solutions, and 45 C# solutions for BCA Programming in .NET (Questions 1–31 and 33–46; Question 32 is omitted because the supplied prompt was incomplete). Records remain stored in the book document's `programmingSolutions` array.
 
 4b. SolvedPyqs (src/pages/SolvedPyqs.jsx):
-    - Features: Fully text-based Solved PYQ's repository matching the shared 95% / max-width: 100rem page shell, including a top "This page is under Testing" status notice banner above the heading. Includes course filter pills (All, BCA, DCA, PGDCA, plus custom courses), live search across question/solution/subject/year/course, dropdown filters (Course, Year, Subject), expandable solution panels, and an admin-only Add/Edit modal ordered as: Course (dropdown of available courses), Subject (dependent dropdown populated from Books/Questions under the selected course), Year (dropdown covering the past 15 years from current year), Question (textarea), and Solution (textarea), plus Delete confirmation. Non-logged-in visitors can open the page header/search bar but see an inline login gate ("You have not Logged In. Please log in to access." with a Login button navigating to /login) instead of questions.
+    - Features: Fully text-based Solved PYQ's repository matching the shared 95% / max-width: 100rem page shell, including a top "This page is under Testing" status notice banner above the heading. Includes course filter pills (All, BCA, DCA, PGDCA, plus custom courses), live search across question/solution/subject/year/course, dropdown filters (Course, Year, Subject), direct inline solution display on every card (via SolvedPyqCard alwaysShowSolution without a View Solution toggle button), document-level protected copy/selection blocking (useProtectedCopyBlock) alongside per-card non-admin Question/Solution masks and inspection tamper guards (exempting Admins), and an admin-only Add/Edit modal ordered as: Course (dropdown of available courses), Subject (dependent dropdown populated from Books/Questions under the selected course), Year (dropdown covering the past 15 years from current year), Question (textarea), and Solution (textarea), plus Delete confirmation. Non-logged-in visitors can open the page header/search bar but see an inline login gate ("You have not Logged In. Please log in to access." with a Login button navigating to /login) instead of questions.
 
 5. AdminDashboard (src/pages/AdminDashboard.jsx):
    - Features: Multi-tab administrative portal with instant cached/progressive rendering (no full-screen blocking loader) and admin-gated parallel data fetching (MainContent evaluates startup auth once and preloads /admin + parallel telemetry only for already-logged-in admins; guests, regular users, and later admin logins skip startup preload, while verified admins mounting /admin load all 5 dashboard sections concurrently with localStorage cache + pulsing stat skeletons):
@@ -541,7 +554,7 @@ B. Complete Route Matrix:
    - Features: Admin interface to update or delete uploaded question paper PDFs, edit labels, update exam years, and manage document links.
 
 10. Search (src/pages/Search.jsx):
-    - Features: Global cross-entity search results spanning Books, Question Papers, Code Solutions, and Solved PYQ's; query parameter synchronization; in-page PDF preview modal; inline code/solution viewers.
+    - Features: Global cross-entity search results spanning Books, Question Papers, Code Solutions, and Solved PYQ's; query parameter synchronization; shared PdfViewerModal and SolvedPyqCard non-admin masks/anti-tamper protection (with useProtectedCopyBlock and Admin exemption); inline code/solution viewers.
 
 11. Login (src/pages/Login.jsx):
     - Features: Interactive 3D book-flip authentication portal styled with cloth cover, edge-leaf depth, and running heads:
