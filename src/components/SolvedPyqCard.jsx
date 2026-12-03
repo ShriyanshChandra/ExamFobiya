@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import SolvedPyqContent from './SolvedPyqContent';
 import {
   PROTECTED_INTERACTION_HANDLERS,
   useTamperGuard,
@@ -15,6 +16,7 @@ const SolvedPyqCard = ({
   onDelete
 }) => {
   const [isTampered, setIsTampered] = useState(false);
+  const [mediaRevision, setMediaRevision] = useState(0);
   const questionAreaRef = useRef(null);
   const questionMaskRef = useRef(null);
   const solutionAreaRef = useRef(null);
@@ -26,13 +28,17 @@ const SolvedPyqCard = ({
     }
   }, [isAdmin]);
 
+  const handleMediaChange = useCallback(() => {
+    setMediaRevision((rev) => rev + 1);
+  }, []);
+
   const isProtected = !isAdmin && !isTampered;
   const shouldCheckSolutionGeometry = alwaysShowSolution || isExpanded;
 
   const runIntegrityCheck = useTamperGuard({
     enabled: isProtected,
     observeRefs: [questionAreaRef, solutionAreaRef],
-    resetKey: `${pyq.id || ''}:${pyq.question || ''}:${pyq.solution || ''}`,
+    resetKey: `${pyq.id || ''}:${pyq.question || ''}:${pyq.solution || ''}:${mediaRevision}`,
     integrityChecks: [
       () =>
         verifyMaskIntegrity(questionAreaRef.current, questionMaskRef.current, {
@@ -70,14 +76,18 @@ const SolvedPyqCard = ({
       {...interactionHandlers}
     >
       <div className="solved-pyq-solution-header">
-        <span className="solved-pyq-section-label">Solution</span>
+        <span className="solved-pyq-section-label">Answer</span>
       </div>
       {isTampered && !isAdmin ? (
         renderTamperNotice()
       ) : (
         <>
           <div className="solved-pyq-solution-text">
-            {pyq.solution || 'No solution text available yet.'}
+            {pyq.solution ? (
+              <SolvedPyqContent content={pyq.solution} onMediaChange={handleMediaChange} />
+            ) : (
+              'No answer text available yet.'
+            )}
           </div>
           {!isAdmin && (
             <div
@@ -130,7 +140,7 @@ const SolvedPyqCard = ({
 
       <hr className="solution-section-divider" />
 
-      {/* Section 2: Text-based Question */}
+      {/* Section 2: Text & Inline Images Question */}
       <div
         ref={questionAreaRef}
         className={`solution-section solution-section-details${isProtected ? ' solved-pyq-protected-area' : ''}`}
@@ -141,7 +151,9 @@ const SolvedPyqCard = ({
           renderTamperNotice()
         ) : (
           <>
-            <p className="solved-pyq-question-text">{pyq.question}</p>
+            <div className="solved-pyq-question-text">
+              <SolvedPyqContent content={pyq.question} onMediaChange={handleMediaChange} />
+            </div>
             {!isAdmin && (
               <div
                 ref={questionMaskRef}
@@ -162,7 +174,7 @@ const SolvedPyqCard = ({
         </div>
       ) : (
         <>
-          {/* Section 3: View/Hide Solution button */}
+          {/* Section 3: View/Hide Answer button */}
           <div className="solution-section solution-section-action">
             <button
               type="button"
@@ -170,7 +182,7 @@ const SolvedPyqCard = ({
               onClick={onToggleExpand}
               aria-expanded={isExpanded}
             >
-              {isExpanded ? 'Hide Solution' : 'View Solution'}
+              {isExpanded ? 'Hide Answer' : 'View Answer'}
             </button>
           </div>
 

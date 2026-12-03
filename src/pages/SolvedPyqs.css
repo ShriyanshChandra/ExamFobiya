@@ -183,6 +183,68 @@
   font-weight: 500;
 }
 
+/* Inline <image>link</image> rendering inside Question & Solution blocks */
+.solved-pyq-inline-image-wrap {
+  display: block;
+  width: 100%;
+  margin: 0.7rem 0;
+  padding: 0.65rem;
+  border-radius: 0.6rem;
+  background: #ffffff;
+  border: 1px solid var(--surface-border);
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.solved-pyq-inline-image {
+  display: block;
+  max-width: 100%;
+  width: auto;
+  max-height: 26rem;
+  height: auto;
+  margin: 0 auto;
+  object-fit: contain;
+  border-radius: 0.35rem;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.solved-pyq-inline-image-error-wrap {
+  background: color-mix(in srgb, var(--text-color) 4%, var(--card-bg));
+  padding: 0.75rem 0.9rem;
+}
+
+.solved-pyq-inline-image-fallback {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.solved-pyq-field code {
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.3rem;
+  background: color-mix(in srgb, var(--text-color) 8%, var(--card-bg));
+  border: 1px solid var(--surface-border);
+  font-size: 0.82em;
+  color: var(--text-color);
+}
+
+.solved-pyq-editor-preview {
+  margin-top: 0.35rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, var(--text-color) 3%, var(--card-bg));
+  border: 1px solid var(--surface-border);
+  box-sizing: border-box;
+}
+
+.solved-pyq-editor-preview .solved-pyq-section-label {
+  margin-bottom: 0.45rem;
+}
+
 /* Non-admin content mask and copy/selection guard on Question & Solution areas */
 .solved-pyq-protected-area {
   position: relative;
@@ -365,14 +427,30 @@
   width: 100%;
 }
 
-.solved-pyq-field > span {
+.solved-pyq-field > span,
+.solved-pyq-field > label > span,
+.solved-pyq-field .solution-description-label label > span {
   font-size: 0.92rem;
   font-weight: 700;
   color: var(--text-color);
 }
 
-.solved-pyq-field strong {
+.solved-pyq-field > label strong,
+.solved-pyq-field .solution-description-label label strong {
   color: #dc2626;
+}
+
+.solved-pyq-image-help {
+  margin: 0.15rem 0 0.3rem;
+  word-break: break-word;
+}
+
+.solved-pyq-image-help strong {
+  color: var(--text-color);
+}
+
+.solved-pyq-image-help code {
+  overflow-wrap: anywhere;
 }
 
 .solved-pyq-field input,
@@ -438,6 +516,117 @@
 .solved-pyq-field textarea {
   resize: vertical;
   min-height: 5.5rem;
+}
+
+.solved-pyq-textarea-box {
+  width: 100%;
+  border-radius: 0.55rem;
+  border: 1px solid var(--surface-border);
+  background: color-mix(in srgb, var(--text-color) 3%, var(--card-bg));
+  overflow: hidden;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.solved-pyq-textarea-box:focus-within {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-color) 18%, transparent);
+}
+
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .solved-pyq-textarea-box:focus-within {
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-color) 18%, transparent);
+}
+
+.solved-pyq-textarea-box textarea {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.solved-pyq-textarea-box textarea:focus {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.solved-pyq-textarea-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.45rem 0.65rem;
+  border-top: 1px solid var(--surface-border);
+  background: color-mix(in srgb, var(--text-color) 4%, var(--card-bg));
+}
+
+.solved-pyq-converter-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.solved-pyq-convert-btn,
+.solved-pyq-convert-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.38rem 0.78rem;
+  border-radius: 0.45rem;
+  border: 1px solid color-mix(in srgb, var(--primary-color) 38%, var(--surface-border));
+  background: color-mix(in srgb, var(--primary-color) 12%, var(--card-bg));
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.solved-pyq-convert-btn:hover,
+.solved-pyq-convert-secondary-btn:hover {
+  background: color-mix(in srgb, var(--primary-color) 20%, var(--card-bg));
+  border-color: var(--primary-color);
+}
+
+.solved-pyq-convert-secondary-btn {
+  border-color: var(--surface-border);
+  background: var(--card-bg);
+}
+
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .solved-pyq-convert-btn {
+  border-color: color-mix(in srgb, var(--accent-color) 42%, var(--surface-border));
+  background: color-mix(in srgb, var(--accent-color) 14%, var(--card-bg));
+}
+
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .solved-pyq-convert-btn:hover,
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .solved-pyq-convert-secondary-btn:hover {
+  border-color: var(--accent-color);
+  background: color-mix(in srgb, var(--accent-color) 22%, var(--card-bg));
+}
+
+.solved-pyq-convert-btn:focus-visible,
+.solved-pyq-convert-secondary-btn:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+.solved-pyq-selection-notice {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--primary-color);
+}
+
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .solved-pyq-selection-notice {
+  color: var(--accent-color);
+}
+
+.solved-pyq-converter-section {
+  padding-top: 0.35rem;
+  border-top: 1px dashed var(--surface-border);
 }
 
 .solved-pyq-field input:focus,
@@ -521,6 +710,15 @@
     padding: 0.85rem;
   }
 
+  .solved-pyq-inline-image-wrap {
+    padding: 0.45rem;
+    margin: 0.55rem 0;
+  }
+
+  .solved-pyq-inline-image {
+    max-height: 18rem;
+  }
+
   .solved-pyq-auth-gate {
     padding: 1.75rem 1rem;
     margin-top: 1.25rem;
@@ -541,5 +739,15 @@
 
   .solved-pyq-modal-actions button {
     width: 100%;
+  }
+
+  .solved-pyq-textarea-toolbar,
+  .solved-pyq-converter-actions {
+    width: 100%;
+  }
+
+  .solved-pyq-convert-btn {
+    width: 100%;
+    text-align: center;
   }
 }

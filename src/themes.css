@@ -31,7 +31,7 @@
   --card-bg: #ffffff;
   --input-bg: rgba(255, 255, 255, 0.1);
   --input-text: #333;
-  --font-family: 'Quicksand', sans-serif;
+  --font-family: 'Quicksand', 'Noto Sans Devanagari', sans-serif;
 
   /* Dashboard tokens */
   --dashboard-wrapper-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(248, 250, 252, 0.56));
@@ -82,7 +82,7 @@
   --card-bg: #1e1e1e;
   --input-bg: rgba(255, 255, 255, 0.05);
   --input-text: #e0e0e0;
-  --font-family: 'Quicksand', sans-serif;
+  --font-family: 'Quicksand', 'Noto Sans Devanagari', sans-serif;
 
   /* Dashboard tokens */
   --dashboard-wrapper-bg: linear-gradient(180deg, rgba(14, 18, 28, 0.54), rgba(16, 20, 30, 0.66));
@@ -133,7 +133,7 @@
   --card-bg: #e8dcc8;
   --input-bg: rgba(141, 110, 99, 0.1);
   --input-text: #4e342e;
-  --font-family: 'Quicksand', sans-serif;
+  --font-family: 'Quicksand', 'Noto Sans Devanagari', sans-serif;
 }
 
 /* ─── Ocean Theme ─── */
@@ -157,7 +157,7 @@
   --card-bg: #f0fdfa;
   --input-bg: rgba(8, 145, 178, 0.08);
   --input-text: #134e4a;
-  --font-family: 'Quicksand', sans-serif;
+  --font-family: 'Quicksand', 'Noto Sans Devanagari', sans-serif;
 }
 
 
@@ -183,7 +183,7 @@
   --card-bg: #0a0a14;
   --input-bg: rgba(129, 140, 248, 0.06);
   --input-text: #e2e8f0;
-  --font-family: 'Quicksand', sans-serif;
+  --font-family: 'Quicksand', 'Noto Sans Devanagari', sans-serif;
 }
 
 /* ─── Nord Theme ─── */
@@ -207,7 +207,7 @@
   --card-bg: #e5e9f0;
   --input-bg: rgba(94, 129, 172, 0.08);
   --input-text: #2e3440;
-  --font-family: 'Quicksand', sans-serif;
+  --font-family: 'Quicksand', 'Noto Sans Devanagari', sans-serif;
 }
 
 /* ─── Sunset Theme (warm orange / purple gradient) ─── */
@@ -231,7 +231,7 @@
   --card-bg: #5c3a63;
   --input-bg: rgba(255, 126, 95, 0.1);
   --input-text: #fbe9e7;
-  --font-family: 'Quicksand', sans-serif;
+  --font-family: 'Quicksand', 'Noto Sans Devanagari', sans-serif;
 
   /* Dashboard tokens */
   --dashboard-wrapper-bg: linear-gradient(180deg, rgba(74, 47, 79, 0.6), rgba(92, 58, 99, 0.7));

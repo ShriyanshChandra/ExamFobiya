@@ -1,13 +1,18 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useBooks } from '../context/BookContext';
 import { useQuestions } from '../context/QuestionContext';
 import SolvedPyqCard from '../components/SolvedPyqCard';
+import SolvedPyqContent, {
+  hasSolvedPyqImageTags,
+  stripSolvedPyqImageTags
+} from '../components/SolvedPyqContent';
 import ConfirmationModal from '../components/ConfirmationModal';
 import Loader from '../components/Loader';
 import { isAdminUser } from '../services/AnalyticsService';
 import { useProtectedCopyBlock } from '../utils/contentProtection';
+import { convertDevLysToUnicode } from '../utils/devlysConverter';
 import useSEO from '../utils/useSEO';
 import './ProgrammingSolutions.css';
 import './SolvedPyqs.css';
@@ -64,6 +69,13 @@ const SolvedPyqs = () => {
   const [formState, setFormState] = useState(EMPTY_FORM);
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [helpField, setHelpField] = useState(null);
+  const [selectionNotice, setSelectionNotice] = useState(null);
+  const [converterText, setConverterText] = useState('');
+  const [converterNotice, setConverterNotice] = useState('');
+  const [converterCopied, setConverterCopied] = useState(false);
+  const questionTextareaRef = useRef(null);
+  const solutionTextareaRef = useRef(null);
 
   // Delete & Feedback state
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -212,8 +224,8 @@ const SolvedPyqs = () => {
 
     return solvedPyqs.filter((item) => {
       const matchesQuery = !q || (
-        (item.question && item.question.toLowerCase().includes(q)) ||
-        (item.solution && item.solution.toLowerCase().includes(q)) ||
+        (item.question && stripSolvedPyqImageTags(item.question).toLowerCase().includes(q)) ||
+        (item.solution && stripSolvedPyqImageTags(item.solution).toLowerCase().includes(q)) ||
         (item.subject && item.subject.toLowerCase().includes(q)) ||
         (item.course && item.course.toLowerCase().includes(q)) ||
         (item.year && String(item.year).toLowerCase().includes(q))
@@ -247,13 +259,22 @@ const SolvedPyqs = () => {
     setSelectedCourseTab('');
   };
 
+  const resetModalHelpers = () => {
+    setFormError('');
+    setHelpField(null);
+    setSelectionNotice(null);
+    setConverterText('');
+    setConverterNotice('');
+    setConverterCopied(false);
+  };
+
   const openAddModal = () => {
     setEditingPyqId(null);
     setFormState({
       ...EMPTY_FORM,
       course: selectedCourseTab || ''
     });
-    setFormError('');
+    resetModalHelpers();
     setIsFormModalOpen(true);
   };
 
@@ -266,7 +287,7 @@ const SolvedPyqs = () => {
       question: pyq.question || '',
       solution: pyq.solution || ''
     });
-    setFormError('');
+    resetModalHelpers();
     setIsFormModalOpen(true);
   };
 
@@ -275,7 +296,7 @@ const SolvedPyqs = () => {
     setIsFormModalOpen(false);
     setEditingPyqId(null);
     setFormState(EMPTY_FORM);
-    setFormError('');
+    resetModalHelpers();
   };
 
   const handleCourseSelectChange = (event) => {
@@ -293,6 +314,72 @@ const SolvedPyqs = () => {
     const value = event.target.value;
     setFormState((prev) => ({ ...prev, [field]: value }));
     if (formError) setFormError('');
+    if (selectionNotice?.field === field) setSelectionNotice(null);
+  };
+
+  const handleConvertSelectedInField = (field, textareaRef) => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+
+    const start = textarea.selectionStart ?? 0;
+    const end = textarea.selectionEnd ?? 0;
+
+    if (start === end) {
+      setSelectionNotice({
+        field,
+        message: 'Select DevLys 010 text inside this box first.'
+      });
+      textarea.focus();
+      return;
+    }
+
+    const currentValue = String(formState[field] || '');
+    const selectedText = currentValue.slice(start, end);
+    const convertedText = convertDevLysToUnicode(selectedText);
+    const nextValue = currentValue.slice(0, start) + convertedText + currentValue.slice(end);
+
+    setFormState((prev) => ({ ...prev, [field]: nextValue }));
+    setSelectionNotice(null);
+    if (formError) setFormError('');
+
+    window.requestAnimationFrame(() => {
+      if (!textareaRef.current) return;
+      textareaRef.current.focus();
+      textareaRef.current.setSelectionRange(start, start + convertedText.length);
+    });
+  };
+
+  const handleConvertConverterBox = () => {
+    if (!converterText.trim()) {
+      setConverterNotice('Paste DevLys 010 text in this box first.');
+      return;
+    }
+    setConverterText((prev) => convertDevLysToUnicode(prev));
+    setConverterNotice('');
+    setConverterCopied(false);
+  };
+
+  const handleCopyConverterBox = async () => {
+    if (!converterText) return;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(converterText);
+      } else {
+        const temp = document.createElement('textarea');
+        temp.value = converterText;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'absolute';
+        temp.style.left = '-9999px';
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+      }
+      setConverterCopied(true);
+      window.setTimeout(() => setConverterCopied(false), 1800);
+    } catch {
+      setConverterNotice('Could not copy automatically. Please copy from the box directly.');
+    }
   };
 
   const handleFormSubmit = async (event) => {
@@ -307,7 +394,7 @@ const SolvedPyqs = () => {
     };
 
     if (!payload.course || !payload.subject || !payload.year || !payload.question || !payload.solution) {
-      setFormError('Please fill in all fields: Course, Subject, Year, Question, and Solution.');
+      setFormError('Please fill in all fields: Course, Subject, Year, Question, and Answer.');
       return;
     }
 
@@ -325,6 +412,7 @@ const SolvedPyqs = () => {
       setIsFormModalOpen(false);
       setEditingPyqId(null);
       setFormState(EMPTY_FORM);
+      resetModalHelpers();
     } catch (error) {
       console.error('Failed to save solved PYQ:', error);
       setFormError(error.message || 'Could not save Solved PYQ. Please try again.');
@@ -346,6 +434,96 @@ const SolvedPyqs = () => {
       setDeleting(false);
       setDeleteTarget(null);
     }
+  };
+
+  const renderImageInstructionBox = () => (
+    <div className="solution-description-help solved-pyq-image-help" role="note">
+      <strong>How to add inline images</strong>
+      <span>
+        1. Upload the image to Google Drive and set Share access to <strong>Anyone with the link</strong> (Viewer).
+      </span>
+      <span>
+        2. Paste the link inside <code>&lt;image&gt;link&lt;/image&gt;</code> anywhere in the Question or Answer box.
+      </span>
+      <span>
+        3. Example: <code>Explain OSI model. &lt;image&gt;https://drive.google.com/file/d/.../view&lt;/image&gt; Layers are...</code> renders text, then the image, then text.
+      </span>
+      <span>
+        4. Multiple <code>&lt;image&gt;...&lt;/image&gt;</code> tags are supported, and a live preview appears below automatically while typing.
+      </span>
+    </div>
+  );
+
+  const renderPyqRichTextField = ({
+    field,
+    label,
+    inputId,
+    textareaRef,
+    rows,
+    placeholder,
+    previewClassName
+  }) => {
+    const fieldValue = formState[field];
+
+    return (
+      <div className="solved-pyq-field">
+        <span className="solution-description-label">
+          <label htmlFor={inputId}>
+            <span>{label} <strong>*</strong></span>
+          </label>
+          <button
+            type="button"
+            className="solution-description-info-btn"
+            onClick={() => setHelpField((prev) => (prev === field ? null : field))}
+            aria-label={`How to add images in ${label}`}
+            aria-expanded={helpField === field}
+            title="How to add inline images"
+          >
+            i
+          </button>
+        </span>
+        {helpField === field && renderImageInstructionBox()}
+        <div className="solved-pyq-textarea-box">
+          <textarea
+            ref={textareaRef}
+            id={inputId}
+            name={field}
+            rows={rows}
+            value={fieldValue}
+            onChange={handleFormFieldChange(field)}
+            onSelect={() => selectionNotice?.field === field && setSelectionNotice(null)}
+            placeholder={placeholder}
+            required
+          />
+          <div className="solved-pyq-textarea-toolbar">
+            <button
+              type="button"
+              className="solved-pyq-convert-btn"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => handleConvertSelectedInField(field, textareaRef)}
+            >
+              Convert DevLys 010 to Noto Sans Devnagari
+            </button>
+            {selectionNotice?.field === field && (
+              <span className="solved-pyq-selection-notice" role="status">
+                {selectionNotice.message}
+              </span>
+            )}
+          </div>
+        </div>
+        <small className="solved-pyq-field-hint">
+          To add an image, make the Drive link &quot;Anyone with the link&quot; and write <code>&lt;image&gt;link&lt;/image&gt;</code> anywhere in text (click <code>i</code> above for instructions).
+        </small>
+        {hasSolvedPyqImageTags(fieldValue) && (
+          <div className="solved-pyq-editor-preview">
+            <span className="solved-pyq-section-label">{label} Preview</span>
+            <div className={previewClassName}>
+              <SolvedPyqContent content={fieldValue} />
+            </div>
+          </div>
+        )}
+      </div>
+    );
   };
 
   return (
@@ -422,7 +600,7 @@ const SolvedPyqs = () => {
               id="solved-pyqs-search-input"
               name="search"
               type="text"
-              placeholder="Search by question, solution, subject, year, or course..."
+              placeholder="Search by question, answer, subject, year, or course..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
@@ -533,7 +711,7 @@ const SolvedPyqs = () => {
         ) : solvedPyqs.length === 0 ? (
           <p className="instruction-placeholder" data-nosnippet="true">
             {isAdmin
-              ? 'No solved PYQ entries yet. Click "Add Solved PYQ" above to add the first text-based question and solution.'
+              ? 'No solved PYQ entries yet. Click "Add Solved PYQ" above to add the first text-based question and answer.'
               : 'Solved previous year questions will appear here once added.'}
           </p>
         ) : filteredPyqs.length === 0 ? (
@@ -674,31 +852,83 @@ const SolvedPyqs = () => {
                   </label>
                 </div>
 
-                <label className="solved-pyq-field" htmlFor="pyq-question-input">
-                  <span>Question <strong>*</strong></span>
-                  <textarea
-                    id="pyq-question-input"
-                    name="question"
-                    rows={4}
-                    value={formState.question}
-                    onChange={handleFormFieldChange('question')}
-                    placeholder="Enter the previous year question..."
-                    required
-                  />
-                </label>
+                {renderPyqRichTextField({
+                  field: 'question',
+                  label: 'Question',
+                  inputId: 'pyq-question-input',
+                  textareaRef: questionTextareaRef,
+                  rows: 4,
+                  placeholder: 'Enter the previous year question... Use <image>drive_link</image> to embed an inline image.',
+                  previewClassName: 'solved-pyq-question-text'
+                })}
 
-                <label className="solved-pyq-field" htmlFor="pyq-solution-input">
-                  <span>Solution <strong>*</strong></span>
-                  <textarea
-                    id="pyq-solution-input"
-                    name="solution"
-                    rows={7}
-                    value={formState.solution}
-                    onChange={handleFormFieldChange('solution')}
-                    placeholder="Enter the complete text-based solution..."
-                    required
-                  />
-                </label>
+                {renderPyqRichTextField({
+                  field: 'solution',
+                  label: 'Answer',
+                  inputId: 'pyq-solution-input',
+                  textareaRef: solutionTextareaRef,
+                  rows: 7,
+                  placeholder: 'Enter the complete answer... Use <image>drive_link</image> anywhere between text to place diagrams inline.',
+                  previewClassName: 'solved-pyq-solution-text'
+                })}
+
+                <div className="solved-pyq-field solved-pyq-converter-section">
+                  <label htmlFor="pyq-devlys-converter-input">
+                    <span>DevLys 010 to Noto Sans Devnagari Converter</span>
+                  </label>
+                  <div className="solved-pyq-textarea-box solved-pyq-converter-box">
+                    <textarea
+                      id="pyq-devlys-converter-input"
+                      name="devlysConverter"
+                      rows={4}
+                      value={converterText}
+                      onChange={(event) => {
+                        setConverterText(event.target.value);
+                        if (converterNotice) setConverterNotice('');
+                        if (converterCopied) setConverterCopied(false);
+                      }}
+                      placeholder="Paste DevLys 010 text here to convert the whole text to Noto Sans Devnagari..."
+                    />
+                    <div className="solved-pyq-textarea-toolbar">
+                      <div className="solved-pyq-converter-actions">
+                        <button
+                          type="button"
+                          className="solved-pyq-convert-btn"
+                          onClick={handleConvertConverterBox}
+                        >
+                          Convert DevLys 010 to Noto Sans Devnagari
+                        </button>
+                        {converterText && (
+                          <>
+                            <button
+                              type="button"
+                              className="solved-pyq-convert-secondary-btn"
+                              onClick={handleCopyConverterBox}
+                            >
+                              {converterCopied ? 'Copied' : 'Copy'}
+                            </button>
+                            <button
+                              type="button"
+                              className="solved-pyq-convert-secondary-btn"
+                              onClick={() => {
+                                setConverterText('');
+                                setConverterNotice('');
+                                setConverterCopied(false);
+                              }}
+                            >
+                              Clear
+                            </button>
+                          </>
+                        )}
+                      </div>
+                      {converterNotice && (
+                        <span className="solved-pyq-selection-notice" role="status">
+                          {converterNotice}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
               </div>
 
               <div className="modal-actions solved-pyq-modal-actions">

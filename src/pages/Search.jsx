@@ -8,6 +8,7 @@ import ConfirmationModal from "../components/ConfirmationModal";
 import SolvedPyqCard from "../components/SolvedPyqCard";
 import Loader from "../components/Loader";
 import PdfViewerModal, { getDownloadUrl } from "../components/PdfViewerModal";
+import { stripSolvedPyqImageTags } from "../components/SolvedPyqContent";
 import { isAdminUser } from "../services/AnalyticsService";
 import { useProtectedCopyBlock } from "../utils/contentProtection";
 import useSEO from "../utils/useSEO";
@@ -329,8 +330,8 @@ function Search({ searchQuery: searchQueryProp }) {
     if (!user || !searchQuery) return [];
     const q = searchQuery.toLowerCase();
     return solvedPyqs.filter(pyq =>
-      (pyq.question && pyq.question.toLowerCase().includes(q)) ||
-      (pyq.solution && pyq.solution.toLowerCase().includes(q)) ||
+      (pyq.question && stripSolvedPyqImageTags(pyq.question).toLowerCase().includes(q)) ||
+      (pyq.solution && stripSolvedPyqImageTags(pyq.solution).toLowerCase().includes(q)) ||
       (pyq.subject && pyq.subject.toLowerCase().includes(q)) ||
       (pyq.course && pyq.course.toLowerCase().includes(q)) ||
       (pyq.year && String(pyq.year).toLowerCase().includes(q))
