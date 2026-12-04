@@ -440,6 +440,12 @@
   color: #dc2626;
 }
 
+.solved-pyq-optional-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
 .solved-pyq-image-help {
   margin: 0.15rem 0 0.3rem;
   word-break: break-word;

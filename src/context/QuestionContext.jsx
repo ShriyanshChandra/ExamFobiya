@@ -300,8 +300,8 @@ export const QuestionProvider = ({ children }) => {
     const addSolvedPyq = async (pyqData) => {
         try {
             const fields = sanitizeSolvedPyqFields(pyqData);
-            if (!fields.question || !fields.solution || !fields.year || !fields.subject || !fields.course) {
-                throw new Error('Question, Solution, Year, Subject, and Course are all required.');
+            if (!fields.question || !fields.solution || !fields.subject || !fields.course) {
+                throw new Error('Question, Answer, Subject, and Course are required.');
             }
             const now = new Date().toISOString();
             const docRef = await addDoc(getSolvedPyqsCollection(), {
@@ -321,8 +321,8 @@ export const QuestionProvider = ({ children }) => {
         try {
             if (!id) throw new Error('Solved PYQ ID is required.');
             const fields = sanitizeSolvedPyqFields(pyqData);
-            if (!fields.question || !fields.solution || !fields.year || !fields.subject || !fields.course) {
-                throw new Error('Question, Solution, Year, Subject, and Course are all required.');
+            if (!fields.question || !fields.solution || !fields.subject || !fields.course) {
+                throw new Error('Question, Answer, Subject, and Course are required.');
             }
             await updateDoc(doc(db, 'courses', 'solved_pyqs', 'items', id), {
                 ...fields,

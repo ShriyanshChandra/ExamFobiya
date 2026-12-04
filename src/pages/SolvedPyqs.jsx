@@ -393,8 +393,8 @@ const SolvedPyqs = () => {
       solution: formState.solution.trim()
     };
 
-    if (!payload.course || !payload.subject || !payload.year || !payload.question || !payload.solution) {
-      setFormError('Please fill in all fields: Course, Subject, Year, Question, and Answer.');
+    if (!payload.course || !payload.subject || !payload.question || !payload.solution) {
+      setFormError('Please fill in all required fields: Course, Subject, Question, and Answer.');
       return;
     }
 
@@ -834,16 +834,15 @@ const SolvedPyqs = () => {
                   </label>
 
                   <label className="solved-pyq-field" htmlFor="pyq-year-input">
-                    <span>Year <strong>*</strong></span>
+                    <span>Year <span className="solved-pyq-optional-label">(Optional)</span></span>
                     <div className="solved-pyq-select-wrapper">
                       <select
                         id="pyq-year-input"
                         name="year"
                         value={formState.year}
                         onChange={handleFormFieldChange('year')}
-                        required
                       >
-                        <option value="">-- Select Year --</option>
+                        <option value="">-- Select Year (Optional) --</option>
                         {availableYearOptions.map((year) => (
                           <option key={year} value={year}>{year}</option>
                         ))}

@@ -198,7 +198,8 @@ const DEVLYS_REPLACEMENTS = [
   ['@', '/'],
   ['$', '+'],
   ['#', 'रु'],
-  [':', '।']
+  [':', 'रू'],
+  [')', 'द्ध']
 ];
 
 const SORTED_REPLACEMENTS = [...DEVLYS_REPLACEMENTS].sort(

@@ -393,8 +393,8 @@ B. Complete Route Matrix:
      * pdfsLoaded: boolean
    - Methods:
      * ensureQuestionPdfsLoaded() / ensureQuestionsLoaded() / ensureUniversitiesLoaded() -> void
-     * addSolvedPyq({ question, solution, year, subject, course }) -> Promise<string (docId)> (Target: /courses/solved_pyqs/items; notifies IndexNow for '/solved-pyqs')
-     * updateSolvedPyq(id, { question, solution, year, subject, course }) -> Promise<void>
+     * addSolvedPyq({ question, solution, year, subject, course }) -> Promise<string (docId)> (Target: /courses/solved_pyqs/items; year optional; notifies IndexNow for '/solved-pyqs')
+     * updateSolvedPyq(id, { question, solution, year, subject, course }) -> Promise<void> (year optional)
      * deleteSolvedPyq(id) -> Promise<void>
      * addQuestion(newQuestion) -> Promise<void> (Target: /courses/{course}/subjects/{subject}/questions)
      * updateQuestion(id, updates, parentPath) -> Promise<void>
@@ -533,7 +533,7 @@ B. Complete Route Matrix:
    - The live Programming Solutions content includes the BCA Python Programming question bank through Question 150, the PGDCA Programming using C & C++ bank with 68 C and 66 C++ solutions, and 45 C# solutions for BCA Programming in .NET (Questions 1–31 and 33–46; Question 32 is omitted because the supplied prompt was incomplete). Records remain stored in the book document's `programmingSolutions` array.
 
 4b. SolvedPyqs (src/pages/SolvedPyqs.jsx):
-    - Features: Solved PYQ's repository matching the shared 95% / max-width: 100rem page shell, including a top "This page is under Testing" status notice banner above the heading. Includes course filter pills (All, BCA, DCA, PGDCA, plus custom courses), live search across question/solution/subject/year/course (stripping `<image>...</image>` URLs via stripSolvedPyqImageTags), dropdown filters (Course, Year, Subject), direct inline solution display on every card (via SolvedPyqCard alwaysShowSolution without a View Solution toggle button), document-level protected copy/selection blocking (useProtectedCopyBlock) alongside per-card non-admin Question/Solution masks and inspection tamper guards (exempting Admins), and an admin-only Add/Edit modal ordered as: Course, Subject, Year, Question (textarea with `<image>link</image>` hint, docked `Convert DevLys 010 to Noto Sans Devnagari` selected-text button, collapsible `i` inline-image tutorial reusing `.solution-description-info-btn` / `.solution-description-help`, and conditional live preview), and Answer (textarea with `<image>link</image>` hint, docked `Convert DevLys 010 to Noto Sans Devnagari` selected-text button, `i` tutorial, and conditional live preview), plus a standalone bottom `DevLys 010 to Noto Sans Devnagari Converter` box with full-text Convert, Copy, and Clear actions, plus Delete confirmation. Non-logged-in visitors see an inline login gate instead of questions.
+    - Features: Solved PYQ's repository matching the shared 95% / max-width: 100rem page shell, including a top "This page is under Testing" status notice banner above the heading. Includes course filter pills (All, BCA, DCA, PGDCA, plus custom courses), live search across question/solution/subject/year/course (stripping `<image>...</image>` URLs via stripSolvedPyqImageTags), dropdown filters (Course, Year, Subject), direct inline solution display on every card (via SolvedPyqCard alwaysShowSolution without a View Solution toggle button), document-level protected copy/selection blocking (useProtectedCopyBlock) alongside per-card non-admin Question/Solution masks and inspection tamper guards (exempting Admins), and an admin-only Add/Edit modal ordered as: Course (required), Subject (required), Year (optional), Question (required; textarea with `<image>link</image>` hint, docked `Convert DevLys 010 to Noto Sans Devnagari` selected-text button, collapsible `i` inline-image tutorial reusing `.solution-description-info-btn` / `.solution-description-help`, and conditional live preview), and Answer (required; textarea with `<image>link</image>` hint, docked `Convert DevLys 010 to Noto Sans Devnagari` selected-text button, `i` tutorial, and conditional live preview), plus a standalone bottom `DevLys 010 to Noto Sans Devnagari Converter` box with full-text Convert, Copy, and Clear actions, plus Delete confirmation. Non-logged-in visitors see an inline login gate instead of questions.
 
 5. AdminDashboard (src/pages/AdminDashboard.jsx):
    - Features: Multi-tab administrative portal with instant cached/progressive rendering (no full-screen blocking loader) and admin-gated parallel data fetching (MainContent evaluates startup auth once and preloads /admin + parallel telemetry only for already-logged-in admins; guests, regular users, and later admin logins skip startup preload, while verified admins mounting /admin load all 5 dashboard sections concurrently with localStorage cache + pulsing stat skeletons):
@@ -708,7 +708,7 @@ C. Authentication & Authorization Middleware (verifyAdminToken):
     - Fields:
       * question: string (plain text)
       * solution: string (plain text)
-      * year: string (e.g. "2024")
+      * year: string (optional, e.g. "2024" or "")
       * subject: string
       * course: string (e.g. "BCA")
       * createdAt: string (ISO timestamp)
