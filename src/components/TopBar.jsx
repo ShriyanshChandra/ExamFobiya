@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { createRoutePrefetchHandlers } from "../utils/routes";
+import RoleViewToggle from "./RoleViewToggle";
 import "./TopBar.css";
 
 const TOPBAR_H = "1.85rem";
@@ -33,12 +34,13 @@ const SOCIAL_LINKS = [
 ];
 
 const TopBar = () => {
-  const { user, logout } = useAuth();
+  const { user, logout, isActualAdmin } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [visible, setVisible] = useState(true);
   const lastScrollY = useRef(0);
   const settingsPrefetch = createRoutePrefetchHandlers('/settings');
+  const testingPrefetch = createRoutePrefetchHandlers('/testing');
   const registerPrefetch = createRoutePrefetchHandlers('/register');
   const loginPrefetch = createRoutePrefetchHandlers('/login');
 
@@ -139,6 +141,7 @@ const TopBar = () => {
 
       {/* Right — auth */}
       <div className="topbar-auth">
+        <RoleViewToggle variant="topbar" />
         {user ? (
           <div className="topbar-user-menu">
             <button
@@ -163,7 +166,38 @@ const TopBar = () => {
               </svg>
             </button>
             <div className="topbar-dropdown" role="menu">
-              <Link to="/settings" className="topbar-dropdown-item" role="menuitem" {...settingsPrefetch}>
+              {isActualAdmin && (
+                <Link
+                  to="/testing"
+                  className="topbar-dropdown-item"
+                  role="menuitem"
+                  {...testingPrefetch}
+                  onClick={(e) => e.currentTarget.blur()}
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M9 3h6"></path>
+                    <path d="M10 3v6l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V3"></path>
+                  </svg>
+                  <span>Testing Lab</span>
+                </Link>
+              )}
+              <Link
+                to="/settings"
+                className="topbar-dropdown-item"
+                role="menuitem"
+                {...settingsPrefetch}
+                onClick={(e) => e.currentTarget.blur()}
+              >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="14"

@@ -25,6 +25,8 @@ export const routeLoaders = {
   privacy: () => import('../pages/PrivacyPolicy'),
   maintenance: () => import('../pages/Maintenance'),
   resetPassword: () => import('../pages/ResetPassword'),
+  testing: () => import('../testing/TestingHub'),
+  testingHome: () => import('../testing/TestHome'),
 };
 
 const prefetchedLoaders = new Set();
@@ -57,6 +59,8 @@ const resolveLoaderKey = (path) => {
   if (cleanPath === '/add-programming-solution' || cleanPath.startsWith('/edit-programming-solution/')) {
     return 'addProgrammingSolution';
   }
+  if (cleanPath === '/testing') return 'testing';
+  if (cleanPath === '/testing/home') return 'testingHome';
   return null;
 };
 

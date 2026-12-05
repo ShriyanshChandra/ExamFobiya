@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
     DEFAULT_ANALYTICS,
     DEFAULT_API_KEYS_DATA,
@@ -14,10 +15,30 @@ import { getCachedMaintenanceMode, setMaintenanceMode } from '../services/System
 import { useAuth } from '../context/AuthContext';
 import { useQuestions } from '../context/QuestionContext';
 import { exportToCSV } from '../utils/csvExporter';
+import { createRoutePrefetchHandlers } from '../utils/routes';
+import { TESTING_PAGES, formatTestingPageDate, getTestingPageTimestamp } from '../testing/testingPages';
 import ConfirmationModal from '../components/ConfirmationModal';
 import CodeXmlIcon from '../components/CodeXmlIcon';
 import useSEO from '../utils/useSEO';
 import './AdminDashboard.css';
+
+const SortCaret = ({ active, direction, size = 14 }) => (
+    <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width={size}
+        height={size}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={`sort-caret-indicator ${active ? `is-sorted ${direction}` : ''}`}
+        aria-hidden="true"
+    >
+        <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+);
 
 const AdminDashboard = () => {
     useSEO({
@@ -60,6 +81,11 @@ const AdminDashboard = () => {
     const [userSortDirection, setUserSortDirection] = useState('asc');
     const [userPage, setUserPage] = useState(1);
     const [confirmRoleChangeTarget, setConfirmRoleChangeTarget] = useState(null);
+
+    const [testingSearchQuery, setTestingSearchQuery] = useState('');
+    const [testingSortField, setTestingSortField] = useState(null);
+    const [testingSortDirection, setTestingSortDirection] = useState('asc');
+    const [testingPage, setTestingPage] = useState(1);
 
     const [openDropdownId, setOpenDropdownId] = useState(null);
     const [confirmResetPasswordTarget, setConfirmResetPasswordTarget] = useState(null);
@@ -463,6 +489,52 @@ const AdminDashboard = () => {
 
     const adminUsersCount = useMemo(() => users.filter(u => u.role === 'admin').length, [users]);
     const regularUsersCount = useMemo(() => users.filter(u => u.role === 'user').length, [users]);
+
+    const handleTestingSort = (field) => {
+        if (testingSortField === field) {
+            setTestingSortDirection(prev => (prev === 'asc' ? 'desc' : 'asc'));
+        } else {
+            setTestingSortField(field);
+            setTestingSortDirection(field === 'createdAt' || field === 'lastModified' ? 'desc' : 'asc');
+        }
+    };
+
+    const filteredTestingPages = useMemo(() => {
+        const q = testingSearchQuery.trim().toLowerCase();
+        const list = TESTING_PAGES.filter((page) => (
+            !q ||
+            page.name.toLowerCase().includes(q) ||
+            page.route.toLowerCase().includes(q) ||
+            (page.tag && page.tag.toLowerCase().includes(q))
+        ));
+
+        if (!testingSortField) {
+            return list;
+        }
+
+        return [...list].sort((a, b) => {
+            let comp = 0;
+            if (testingSortField === 'name') {
+                comp = a.name.trim().toLowerCase().localeCompare(b.name.trim().toLowerCase());
+            } else if (testingSortField === 'createdAt') {
+                comp = getTestingPageTimestamp(a.createdAt) - getTestingPageTimestamp(b.createdAt);
+            } else if (testingSortField === 'lastModified') {
+                comp = getTestingPageTimestamp(a.lastModified) - getTestingPageTimestamp(b.lastModified);
+            }
+            return testingSortDirection === 'asc' ? comp : -comp;
+        });
+    }, [testingSearchQuery, testingSortField, testingSortDirection]);
+
+    useEffect(() => {
+        setTestingPage(1);
+    }, [testingSearchQuery, testingSortField, testingSortDirection]);
+
+    const TESTING_PER_PAGE = 6;
+    const totalTestingPages = Math.ceil(filteredTestingPages.length / TESTING_PER_PAGE) || 1;
+    const paginatedTestingPages = useMemo(() => {
+        const start = (testingPage - 1) * TESTING_PER_PAGE;
+        return filteredTestingPages.slice(start, start + TESTING_PER_PAGE);
+    }, [filteredTestingPages, testingPage]);
 
     const fallbackSolvedPyqsData = useMemo(() => {
         const counts = {};
@@ -1071,6 +1143,190 @@ const AdminDashboard = () => {
                                                 className="pagination-btn"
                                                 disabled={userPage >= totalUserPages}
                                                 onClick={() => setUserPage(prev => Math.min(prev + 1, totalUserPages))}
+                                            >
+                                                Next
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                    </section>
+
+                    {/* Testing Lab Section */}
+                    <section className="chart-container users-section testing-lab-section">
+                        <div className="chart-header users-header">
+                            <div>
+                                <span className="chart-kicker testing-kicker">Testing Lab</span>
+                                <h4 className="chart-title">Testing &amp; Sandbox Pages</h4>
+                            </div>
+                            <div className="users-stat-badges">
+                                <span className="stat-pill total-pill">Total: {TESTING_PAGES.length}</span>
+                                <span className="stat-pill testing-scope-pill">Internal Sandbox</span>
+                            </div>
+                        </div>
+
+                        <div className="users-controls-bar">
+                            <div className="users-search-box">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                                <input
+                                    id="testing-pages-search"
+                                    name="testingSearch"
+                                    type="text"
+                                    placeholder="Search by page name or route..."
+                                    value={testingSearchQuery}
+                                    onChange={(e) => setTestingSearchQuery(e.target.value)}
+                                    className="users-search-input"
+                                    aria-label="Search testing pages"
+                                />
+                            </div>
+                            {/* Mobile / Tablet sort bar — visible only when thead is hidden */}
+                            <div className="users-mobile-sort-bar">
+                                <span className="mobile-sort-label">Sort by:</span>
+                                <div className="mobile-sort-pills">
+                                    <button
+                                        type="button"
+                                        className={`mobile-sort-pill ${testingSortField === 'name' ? 'is-active' : ''}`}
+                                        onClick={() => handleTestingSort('name')}
+                                    >
+                                        Page Name
+                                        <SortCaret active={testingSortField === 'name'} direction={testingSortDirection} size={12} />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className={`mobile-sort-pill ${testingSortField === 'createdAt' ? 'is-active' : ''}`}
+                                        onClick={() => handleTestingSort('createdAt')}
+                                    >
+                                        Date Created
+                                        <SortCaret active={testingSortField === 'createdAt'} direction={testingSortDirection} size={12} />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className={`mobile-sort-pill ${testingSortField === 'lastModified' ? 'is-active' : ''}`}
+                                        onClick={() => handleTestingSort('lastModified')}
+                                    >
+                                        Last Modified
+                                        <SortCaret active={testingSortField === 'lastModified'} direction={testingSortDirection} size={12} />
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        {filteredTestingPages.length === 0 ? (
+                            <div className="users-empty">No testing pages found.</div>
+                        ) : (
+                            <div className="users-table-wrapper">
+                                <table className="users-table testing-pages-table">
+                                    <colgroup>
+                                        <col />
+                                        <col />
+                                        <col />
+                                        <col />
+                                    </colgroup>
+                                    <thead>
+                                        <tr>
+                                            <th>
+                                                <button
+                                                    type="button"
+                                                    className={`users-th-sort-btn ${testingSortField === 'name' ? 'is-active' : ''}`}
+                                                    onClick={() => handleTestingSort('name')}
+                                                    title={`Sort by Page Name (${testingSortField === 'name' ? (testingSortDirection === 'asc' ? 'A to Z' : 'Z to A') : 'Click to sort'})`}
+                                                    aria-label={`Sort by Page Name, currently ${testingSortField === 'name' ? testingSortDirection + 'ending' : 'unsorted'}`}
+                                                >
+                                                    <span>Page Name</span>
+                                                    <SortCaret active={testingSortField === 'name'} direction={testingSortDirection} />
+                                                </button>
+                                            </th>
+                                            <th>
+                                                <button
+                                                    type="button"
+                                                    className={`users-th-sort-btn ${testingSortField === 'createdAt' ? 'is-active' : ''}`}
+                                                    onClick={() => handleTestingSort('createdAt')}
+                                                    title={`Sort by Date Created (${testingSortField === 'createdAt' ? (testingSortDirection === 'asc' ? 'Oldest first' : 'Newest first') : 'Click to sort'})`}
+                                                    aria-label={`Sort by Date Created, currently ${testingSortField === 'createdAt' ? testingSortDirection + 'ending' : 'unsorted'}`}
+                                                >
+                                                    <span>Date Created</span>
+                                                    <SortCaret active={testingSortField === 'createdAt'} direction={testingSortDirection} />
+                                                </button>
+                                            </th>
+                                            <th>
+                                                <button
+                                                    type="button"
+                                                    className={`users-th-sort-btn ${testingSortField === 'lastModified' ? 'is-active' : ''}`}
+                                                    onClick={() => handleTestingSort('lastModified')}
+                                                    title={`Sort by Last Modified (${testingSortField === 'lastModified' ? (testingSortDirection === 'asc' ? 'Oldest first' : 'Newest first') : 'Click to sort'})`}
+                                                    aria-label={`Sort by Last Modified, currently ${testingSortField === 'lastModified' ? testingSortDirection + 'ending' : 'unsorted'}`}
+                                                >
+                                                    <span>Last Modified</span>
+                                                    <SortCaret active={testingSortField === 'lastModified'} direction={testingSortDirection} />
+                                                </button>
+                                            </th>
+                                            <th style={{ textAlign: 'right' }}>Redirect Link</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {paginatedTestingPages.map((page) => {
+                                            const initial = (page.name || 'T').charAt(0).toUpperCase();
+                                            const pagePrefetch = createRoutePrefetchHandlers(page.route);
+
+                                            return (
+                                                <tr key={page.id}>
+                                                    <td>
+                                                        <div className="user-cell-info">
+                                                            <div className="user-avatar avatar-testing" aria-hidden="true">
+                                                                {initial}
+                                                            </div>
+                                                            <div className="testing-page-name-group">
+                                                                <span className="user-name">{page.name}</span>
+                                                                <code className="testing-page-route">{page.route}</code>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td className="testing-date-cell testing-created-cell">
+                                                        {formatTestingPageDate(page.createdAt)}
+                                                    </td>
+                                                    <td className="testing-date-cell testing-modified-cell">
+                                                        {formatTestingPageDate(page.lastModified)}
+                                                    </td>
+                                                    <td style={{ textAlign: 'right' }}>
+                                                        <Link
+                                                            to={page.route}
+                                                            className="action-dropdown-trigger testing-redirect-btn"
+                                                            {...pagePrefetch}
+                                                        >
+                                                            <span>Open Page</span>
+                                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                                                <polyline points="12 5 19 12 12 19"></polyline>
+                                                            </svg>
+                                                        </Link>
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
+                                    </tbody>
+                                </table>
+
+                                {filteredTestingPages.length > TESTING_PER_PAGE && (
+                                    <div className="users-pagination">
+                                        <span className="pagination-info">
+                                            Showing {((testingPage - 1) * TESTING_PER_PAGE) + 1}-{Math.min(testingPage * TESTING_PER_PAGE, filteredTestingPages.length)} of {filteredTestingPages.length} pages
+                                        </span>
+                                        <div className="pagination-controls">
+                                            <button
+                                                type="button"
+                                                className="pagination-btn"
+                                                disabled={testingPage === 1}
+                                                onClick={() => setTestingPage(prev => Math.max(prev - 1, 1))}
+                                            >
+                                                Previous
+                                            </button>
+                                            <span className="pagination-page-num">Page {testingPage} of {totalTestingPages}</span>
+                                            <button
+                                                type="button"
+                                                className="pagination-btn"
+                                                disabled={testingPage >= totalTestingPages}
+                                                onClick={() => setTestingPage(prev => Math.min(prev + 1, totalTestingPages))}
                                             >
                                                 Next
                                             </button>

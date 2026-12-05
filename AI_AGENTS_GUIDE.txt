@@ -104,14 +104,16 @@ ExamFobiya/
 │   │   ├── NetworkStatusNotification.css        : Oval pill styling, glassmorphism, and 5-second countdown progress animation
 │   │   ├── PWAInstallBanner.jsx                 : Custom bottom sheet handling beforeinstallprompt PWA install
 │   │   ├── PdfViewerModal.jsx                   : Shared embedded PDF viewer modal with non-admin Drive toolbar mask & anti-tamper guard
-│   │   ├── ProtectedRoute.jsx                   : React Router wrapper enforcing auth and role requirements
+│   │   ├── ProtectedRoute.jsx                   : React Router wrapper enforcing auth, effective role, and real-admin checks
 │   │   ├── RemoveBookModal.jsx                  : Specialized confirmation modal for deleting catalog books
+│   │   ├── RoleViewToggle.jsx                   : Admin-only Admin/User UI preview switch component (does not alter account role)
+│   │   ├── RoleViewToggle.css                   : Theme-adaptive segmented pill toggle styles (topbar, mobile, panel)
 │   │   ├── SolvedPyqCard.jsx                    : Reusable text-based Solved PYQ card supporting direct or expandable solution display
 │   │   ├── SolvedPyqContent.jsx                 : Safe inline <image>link</image> token parser & Drive-optimized image renderer for Solved PYQs
 │   │   ├── SpotlightSection.jsx                 : Unified course spotlight showcase with capsule pill tabs and auto-scrolling marquee
-│   │   └── TopBar.jsx                           : Top header bar with social links, scroll-direction show/hide, user dropdown
+│   │   └── TopBar.jsx                           : Top header bar with social links, Admin/User view toggle, scroll-direction show/hide, user dropdown
 │   ├── context/
-│   │   ├── AuthContext.jsx                      : Firebase Auth listener, memoized auth methods, login/register/logout, Google sign-in
+│   │   ├── AuthContext.jsx                      : Firebase Auth listener, Admin/User UI preview state, memoized auth methods, Google sign-in
 │   │   ├── BookContext.jsx                      : Firestore books sync (with persistent local cache), section sorting, solution binding, IndexNow triggers
 │   │   ├── QuestionContext.jsx                  : Lazy on-demand Firestore questionPdfs, questions, and universities sync + CRUD operations
 │   │   └── ThemeContext.jsx                     : Multi-theme provider (7 themes) with localStorage sync and body classes
@@ -154,6 +156,12 @@ ExamFobiya/
 │   │   ├── IndexNowService.js                   : Instant search engine indexation client
 │   │   ├── SystemSettingsService.js             : Maintenance mode fetcher, setter, and subscriber
 │   │   └── UserService.js                       : User catalog fetcher, table sorting, role updater, password reset & welcome emails
+│   ├── testing/
+│   │   ├── testingPages.js                      : Shared metadata registry for sandbox testing pages (name, route, created/modified dates)
+│   │   ├── TestingHub.jsx                       : Real-admin-only Testing Lab index listing sandbox experiments
+│   │   ├── TestingHub.css                       : Theme-compatible styles for Testing Lab hub
+│   │   ├── TestHome.jsx                         : Sandbox copy of Home.jsx for testing ideas safely at /testing/home
+│   │   └── TestHome.css                         : Scoped style overrides (.testing-home-container) for the copied Home page
 │   ├── utils/
 │   │   ├── api.js                               : Dynamic backend URL resolver (DEV: 127.0.0.1:5000, PROD: VITE_API_URL) and warmBackend helper
 │   │   ├── contentProtection.js                 : Non-admin overlay mask integrity verifier, MutationObserver tamper guard, and copy/selection blocker
@@ -349,6 +357,8 @@ B. Complete Route Matrix:
    /edit-question-pdf               | EditQuestionPdf         | Auth       | 'admin'       | TopBar, Navbar, Footer, BackToTop
    /add-programming-solution        | AddProgrammingSolution  | Auth       | 'admin'       | TopBar, Navbar, Footer, BackToTop
    /edit-programming-solution/:b/:s | AddProgrammingSolution  | Auth       | 'admin'       | TopBar, Navbar, Footer, BackToTop
+   /testing                         | TestingHub              | Auth       | Real Admin    | TopBar, Navbar, Footer, BackToTop
+   /testing/home                    | TestHome                | Auth       | Real Admin    | TopBar, Navbar, Footer, BackToTop
    *                                | Redirect to /           | Public     | None          | N/A
 
 C. Maintenance Guard Flow:
@@ -368,9 +378,15 @@ C. Maintenance Guard Flow:
 1. AuthContext (src/context/AuthContext.jsx):
    - Hook: useAuth()
    - State:
-     * user: { uid, email, role: 'admin'|'user', username, photoURL, createdAt } | null
+     * user: { uid, email, role: 'admin'|'user', actualRole?: 'admin', username, photoURL, createdAt } | null (reflects Admin/User UI preview mode for real admins without altering Firestore)
+     * rawUser: original authenticated user object with unmodified Firestore role
+     * actualRole: 'admin' | 'user' | null
+     * isActualAdmin: boolean (true only when Firestore user role is 'admin')
+     * viewMode: 'admin' | 'user' | null (sessionStorage-persisted preview mode keyed by UID)
      * loading: boolean
    - Methods:
+     * setViewMode('admin' | 'user') -> void (real-admin only; UI preview only)
+     * toggleViewMode() -> void (real-admin only; switches between Admin and User UI preview)
      * login(email, password) -> Promise<UserCredential>
      * register(email, password, role, username) -> Promise<UserCredential>
        (Creates Auth user, sets Firestore /users/{uid} doc, and calls POST /api/send-welcome-email)
@@ -511,7 +527,7 @@ C. Maintenance Guard Flow:
     - Props:
       * onSearch (function, optional): Search submit handler
       * searchQuery (string, optional): Current search input value
-    - Elements: Brand logo, GPU-composited .navbar-flow-bg background layer, search input, nav links (Home, Books, Questions, Programming Solutions, Solved PYQ's [with top-corner "NEW" badge], About Us, Dashboard), Theme Switcher Dropdown (7 themes with active tick indicator), mobile drawer toggle, desktop user dropdown.
+    - Elements: Brand logo, GPU-composited .navbar-flow-bg background layer, search input, nav links (Home, Books, Questions, Programming Solutions, Solved PYQ's [with top-corner "NEW" badge], About Us, Dashboard), Theme Switcher Dropdown (7 themes with active tick indicator), mobile drawer toggle, mobile-only RoleViewToggle & Testing Lab link (for real admins), desktop user dropdown.
     - Behavior: Desktop nav links feature textWaveRipple keyframe effect on public routes (animation: none on /admin Dashboard), prefetch target route chunks and question PDF cache on hover/focus/touch via src/utils/routes.js, and use stationary .nav-menu li hover anchors, vertical padding buffers, and pointer-events: none on animated ::after underlines to prevent cursor flickering between default and pointer on hover boundaries.
 
 11. NetworkStatusNotification:
@@ -535,7 +551,8 @@ C. Maintenance Guard Flow:
     - Props:
       * children (ReactNode, required)
       * requiredRole (string, optional): 'admin' | 'user'
-    - Behavior: Checks auth.user. If unauthenticated, routes to /login. If user role does not match requiredRole, redirects to Home (/).
+      * requireRealAdmin (boolean, optional): allows access based on isActualAdmin even in User preview mode
+    - Behavior: Checks auth.user. If unauthenticated, routes to /login. When requireRealAdmin is true, redirects to Home (/) unless isActualAdmin is true. Otherwise, if user.role does not match requiredRole, redirects to Home (/).
 
 14. RemoveBookModal:
     - File: src/components/RemoveBookModal.jsx
@@ -545,6 +562,13 @@ C. Maintenance Guard Flow:
       * onConfirm (function, required)
       * onClose (function, required)
     - Behavior: Specialized confirmation modal verifying deletion of book catalog item.
+
+14a. RoleViewToggle:
+    - File: src/components/RoleViewToggle.jsx (and src/components/RoleViewToggle.css)
+    - Props:
+      * variant (string, optional): 'topbar' | 'mobile' | 'panel' (default: 'topbar')
+      * onAfterToggle (function, optional): Optional callback invoked after toggling
+    - Behavior: Renders only when isActualAdmin is true. Toggles AuthContext viewMode between Admin and User UI preview without altering the Firebase account role.
 
 14b. SolvedPyqCard:
     - File: src/components/SolvedPyqCard.jsx
@@ -559,7 +583,7 @@ C. Maintenance Guard Flow:
 16. TopBar:
     - File: src/components/TopBar.jsx
     - Props: None
-    - Behavior: Desktop-only top navigation bar; strictly hidden across all phone, tablet, and touch screens (<= 1200px and (hover: none) and (pointer: coarse)) via CSS display: none !important and setting --topbar-h to 0px (with Navbar fixed at top: 0). On desktop (> 1200px), detects scroll direction (hides on scroll down, reappears on scroll up); renders social links, theme-matching text colors, and user profile account menu.
+    - Behavior: Desktop-only top navigation bar; strictly hidden across all phone, tablet, and touch screens (<= 1200px and (hover: none) and (pointer: coarse)) via CSS display: none !important and setting --topbar-h to 0px (with Navbar fixed at top: 0). On desktop (> 1200px), detects scroll direction (hides on scroll down, reappears on scroll up); renders social links, theme-matching text colors, the admin-only RoleViewToggle to the left of the right-side auth/account slot, and user profile account menu (with Testing Lab shortcut for real admins).
 
 ================================================================================
 7. PAGES DIRECTORY & COMPREHENSIVE WORKFLOW SPECIFICATIONS
@@ -592,6 +616,7 @@ C. Maintenance Guard Flow:
      * Tab 3 (API Keys & Keep-Alive): Masked Brevo and Gemini key health, ping logs, manual ping triggers.
      * Tab 4 (System Controls): Global Maintenance Mode toggle.
      * Tab 5 (Client Error Logs): Structured runtime error inspector, resolution toggle, batch log purger.
+     * Section 6 (Testing Lab): Mirrors User Management (search, sortable Page Name / Date Created / Last Modified columns, mobile sort bar & cards, internal `<Link>` Redirect Link to testing pages listed in `src/testing/testingPages.js`).
 
 6. AddBook (src/pages/AddBook.jsx):
    - Features: Book creation and editing interface; category selection; semester assignment; section tagging (New Arrivals, Best Sellers, Spotlight); syllabus topics editor with page number mapping; programming solution attachment.
@@ -664,6 +689,11 @@ C. Maintenance Guard Flow:
       * Posture & Eye Distance: Side-profile sitting posture illustration (`posture-guide.jpg`), neutral neck/chin alignment, 50-70 cm (arm-length) eye-to-screen distance, 90-degree chair/elbow/foot alignment, and 4 posture habit cards.
       * Sleep & Everyday Care: Sleep, hydration, natural daylight, pause/reach-out signals, educational reading disclaimer, and quiet editorial sign-off.
     - Design Details: Page-scoped CSS custom properties (`--w-accent`, `--w-surface`, `--w-surface-soft`, `--w-surface-muted`, `--w-border`) tuned across all 7 themes (light, dark, midnight, vintage, ocean, nord, sunset) for consistent text contrast and zero emojis.
+
+19. Testing Lab & Copied Home Page (src/testing/TestingHub.jsx, src/testing/TestHome.jsx):
+    - Access: Protected via `ProtectedRoute requireRealAdmin` and allowed on `/testing/*` in `MaintenanceGuard` for real admins even when previewing as a standard User.
+    - TestingHub (/testing): Displays active UI preview mode with RoleViewToggle (`panel` variant) and links to active prototype pages.
+    - TestHome (/testing/home): Editable copy of Home.jsx reusing NewArrivals, BestSeller, SpotlightSection, and Home.css with `.testing-home-container` scope in TestHome.css and `noindex: true` SEO directive.
 
 ================================================================================
 8. FIRESTORE DATABASE SCHEMA & SECURITY RULES SPECIFICATION

@@ -74,6 +74,8 @@ const ProgrammingSolutions = lazyWithRetry(routeLoaders.programmingSolutions);
 const AddProgrammingSolution = lazyWithRetry(routeLoaders.addProgrammingSolution);
 const SolvedPyqs = lazyWithRetry(routeLoaders.solvedPyqs);
 const ResetPassword = lazyWithRetry(routeLoaders.resetPassword);
+const TestingHub = lazyWithRetry(routeLoaders.testing);
+const TestHome = lazyWithRetry(routeLoaders.testingHome);
 
 // Lightweight CSS-only fallback (avoids importing DotLottie in the main bundle)
 const SuspenseFallback = () => (
@@ -97,7 +99,7 @@ function ScrollToTop() {
 
 function MainContent({ searchQuery }) {
   const { pathname } = useLocation();
-  const isHomePage = pathname === '/';
+  const isHomePage = pathname === '/' || pathname === '/testing/home';
   const { ensureQuestionPdfsLoaded } = useQuestions();
   const { user, loading: authLoading } = useAuth();
   const adminStartupCheckedRef = useRef(false);
@@ -196,6 +198,8 @@ function MainContent({ searchQuery }) {
             <Route path="/maintenance" element={<Maintenance />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/wellness" element={<Wellness />} />
+            <Route path="/testing" element={<ProtectedRoute requireRealAdmin><TestingHub /></ProtectedRoute>} />
+            <Route path="/testing/home" element={<ProtectedRoute requireRealAdmin><TestHome /></ProtectedRoute>} />
           </Routes>
         </Suspense>
       </ErrorBoundary>
@@ -204,7 +208,7 @@ function MainContent({ searchQuery }) {
 }
 
 function MaintenanceGuard({ children }) {
-  const { user, loading } = useAuth();
+  const { user, loading, isActualAdmin } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [isMaintenance, setIsMaintenance] = useState(getCachedMaintenanceMode);
@@ -237,8 +241,9 @@ function MaintenanceGuard({ children }) {
 
     const isAdmin = user?.role === 'admin';
     const currentPath = location.pathname;
+    const isTestingRoute = currentPath === '/testing' || currentPath.startsWith('/testing/');
 
-    if (isMaintenance && !isAdmin) {
+    if (isMaintenance && !isAdmin && !(isActualAdmin && isTestingRoute)) {
       if (currentPath !== '/maintenance' && currentPath !== '/login' && currentPath !== '/admin') {
         console.log('[MaintenanceGuard] Maintenance is ON. Redirecting user to /maintenance');
         navigate('/maintenance', { replace: true });
@@ -249,7 +254,7 @@ function MaintenanceGuard({ children }) {
         navigate('/', { replace: true });
       }
     }
-  }, [isMaintenance, user, loading, location.pathname, navigate]);
+  }, [isMaintenance, user, isActualAdmin, loading, location.pathname, navigate]);
 
   const isAdmin = user?.role === 'admin';
 

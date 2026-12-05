@@ -4,6 +4,7 @@ import { useTheme } from "../context/ThemeContext";
 import { useAuth } from "../context/AuthContext";
 import { useQuestions } from "../context/QuestionContext";
 import { useRoutePrefetch, prefetchPrimaryRoutes } from "../utils/routes";
+import RoleViewToggle from "./RoleViewToggle";
 import "./Navbar.css";
 
 const NAVBAR_COLLAPSE_BREAKPOINT = 1200;
@@ -16,7 +17,7 @@ const Navbar = ({ setSearchQuery }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { theme, setTheme } = useTheme();
-  const { user, logout } = useAuth();
+  const { user, logout, isActualAdmin } = useAuth();
   const { ensureQuestionPdfsLoaded } = useQuestions() || {};
   const prefetchRoutePath = useRoutePrefetch(ensureQuestionPdfsLoaded);
 
@@ -204,6 +205,12 @@ const Navbar = ({ setSearchQuery }) => {
             </li>
           )}
 
+          {isActualAdmin && (
+            <li className="mobile-only-nav mobile-role-toggle-item">
+              <RoleViewToggle variant="mobile" />
+            </li>
+          )}
+
           <li><Link to="/" {...navLinkProps('/')}>Home</Link></li>
           <li><Link to="/books" {...navLinkProps('/books')}>Books</Link></li>
           <li><Link to="/questions" {...navLinkProps('/questions')}>Questions</Link></li>
@@ -233,6 +240,11 @@ const Navbar = ({ setSearchQuery }) => {
           {user ? (
             <>
               {user?.role !== 'admin' && <li className="nav-separator mobile-only-nav" aria-hidden="true">|</li>}
+              {isActualAdmin && (
+                <li className="mobile-only-nav">
+                  <Link to="/testing" {...navLinkProps('/testing')}>Testing Lab</Link>
+                </li>
+              )}
               <li className="mobile-only-nav">
                 <Link to="/settings" {...navLinkProps('/settings')}>Settings</Link>
               </li>

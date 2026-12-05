@@ -1,0 +1,6 @@
+/* Scoped style overrides for experimental Home page copy in src/testing/TestHome.jsx.
+   All rules here should remain scoped under .testing-home-container so production Home (/)
+   stays untouched while experimenting with new ideas. */
+.testing-home-container {
+  position: relative;
+}

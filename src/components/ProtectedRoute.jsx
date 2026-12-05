@@ -3,8 +3,8 @@ import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Loader from './Loader';
 
-const ProtectedRoute = ({ children, requiredRole }) => {
-    const { user, loading } = useAuth();
+const ProtectedRoute = ({ children, requiredRole, requireRealAdmin = false }) => {
+    const { user, loading, isActualAdmin } = useAuth();
 
     if (loading) {
         // Optional: Render a spinner or simpler loading state
@@ -14,6 +14,13 @@ const ProtectedRoute = ({ children, requiredRole }) => {
     if (!user) {
         // User is not logged in, redirect to login
         return <Navigate to="/login" replace />;
+    }
+
+    if (requireRealAdmin) {
+        if (!isActualAdmin) {
+            return <Navigate to="/" replace />;
+        }
+        return children;
     }
 
     if (requiredRole && user.role !== requiredRole) {

@@ -847,6 +847,10 @@ screen and (max-width: 1200px),
     margin-top: 0;
   }
 
+  .mobile-role-toggle-item {
+    margin: 0.1rem 0 0.35rem;
+  }
+
   .mobile-username {
     font-size: 1.15rem;
     font-weight: 700;

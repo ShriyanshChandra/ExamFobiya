@@ -7,9 +7,44 @@ import { sendWelcomeEmail } from '../services/UserService';
 import { clearAdminDashboardCache } from '../services/AnalyticsService';
 
 const AuthContext = createContext(null);
+const VIEW_MODE_STORAGE_KEY = 'examfobiya_admin_view_mode';
+
+const readStoredViewMode = (uid) => {
+    if (!uid || typeof window === 'undefined') return 'admin';
+    try {
+        const raw = window.sessionStorage.getItem(VIEW_MODE_STORAGE_KEY);
+        if (!raw) return 'admin';
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.uid === uid && (parsed.mode === 'user' || parsed.mode === 'admin')) {
+            return parsed.mode;
+        }
+    } catch {
+        // Ignore sessionStorage read errors
+    }
+    return 'admin';
+};
+
+const writeStoredViewMode = (uid, mode) => {
+    if (!uid || typeof window === 'undefined') return;
+    try {
+        window.sessionStorage.setItem(VIEW_MODE_STORAGE_KEY, JSON.stringify({ uid, mode }));
+    } catch {
+        // Ignore sessionStorage write errors
+    }
+};
+
+const clearStoredViewMode = () => {
+    if (typeof window === 'undefined') return;
+    try {
+        window.sessionStorage.removeItem(VIEW_MODE_STORAGE_KEY);
+    } catch {
+        // Ignore sessionStorage errors
+    }
+};
 
 export const AuthProvider = ({ children }) => {
-    const [user, setUser] = useState(null);
+    const [rawUser, setRawUser] = useState(null);
+    const [viewMode, setViewModeState] = useState('admin');
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -19,7 +54,15 @@ export const AuthProvider = ({ children }) => {
                 try {
                     const userDoc = await getDoc(doc(db, "users", item.uid));
                     if (userDoc.exists()) {
-                        setUser({ ...item, ...userDoc.data() });
+                        const userData = userDoc.data();
+                        const resolvedUser = { ...item, ...userData };
+                        setRawUser(resolvedUser);
+                        if (userData?.role === 'admin') {
+                            setViewModeState(readStoredViewMode(item.uid));
+                        } else {
+                            clearStoredViewMode();
+                            setViewModeState('admin');
+                        }
                     } else {
                         // User exists in Auth but not Firestore (e.g. created in Console)
                         // Create default user doc
@@ -29,15 +72,21 @@ export const AuthProvider = ({ children }) => {
                             username: item.email.split('@')[0],
                             createdAt: new Date()
                         });
-                        setUser({ ...item, role: 'user' });
+                        clearStoredViewMode();
+                        setViewModeState('admin');
+                        setRawUser({ ...item, role: 'user' });
                     }
                 } catch (error) {
                     console.error("Error fetching/creating user data:", error);
-                    setUser(item);
+                    clearStoredViewMode();
+                    setViewModeState('admin');
+                    setRawUser(item);
                 }
             } else {
                 clearAdminDashboardCache();
-                setUser(null);
+                clearStoredViewMode();
+                setViewModeState('admin');
+                setRawUser(null);
             }
             setLoading(false);
         });
@@ -101,11 +150,11 @@ export const AuthProvider = ({ children }) => {
 
 
     const updateUsername = useCallback(async (newUsername) => {
-        if (!user?.uid) throw new Error('Not authenticated.');
+        if (!rawUser?.uid) throw new Error('Not authenticated.');
         const trimmed = newUsername.trim();
-        await setDoc(doc(db, 'users', user.uid), { username: trimmed }, { merge: true });
-        setUser((current) => ({ ...current, username: trimmed }));
-    }, [user?.uid]);
+        await setDoc(doc(db, 'users', rawUser.uid), { username: trimmed }, { merge: true });
+        setRawUser((current) => (current ? { ...current, username: trimmed } : current));
+    }, [rawUser?.uid]);
 
     const loginWithGoogle = useCallback(async () => {
         let result;
@@ -158,13 +207,50 @@ export const AuthProvider = ({ children }) => {
         return result;
     }, []);
 
+    const actualRole = rawUser?.role || null;
+    const isActualAdmin = actualRole === 'admin';
+    const activeViewRole = isActualAdmin ? viewMode : actualRole;
+
+    const setViewMode = useCallback((nextMode) => {
+        if (!isActualAdmin || !rawUser?.uid) return;
+        const normalized = nextMode === 'user' ? 'user' : 'admin';
+        setViewModeState(normalized);
+        writeStoredViewMode(rawUser.uid, normalized);
+    }, [isActualAdmin, rawUser?.uid]);
+
+    const toggleViewMode = useCallback(() => {
+        if (!isActualAdmin) return;
+        setViewMode(viewMode === 'admin' ? 'user' : 'admin');
+    }, [isActualAdmin, setViewMode, viewMode]);
+
+    const user = useMemo(() => {
+        if (!rawUser) return null;
+        if (!isActualAdmin || viewMode === 'admin') {
+            return rawUser;
+        }
+        // Simulate standard user role in UI state only; Firestore account role remains 'admin'
+        return {
+            ...rawUser,
+            role: 'user',
+            actualRole: 'admin'
+        };
+    }, [rawUser, isActualAdmin, viewMode]);
+
     const logout = useCallback(() => {
         clearAdminDashboardCache();
+        clearStoredViewMode();
+        setViewModeState('admin');
         return signOut(auth);
     }, []);
 
     const value = useMemo(() => ({
         user,
+        rawUser,
+        actualRole,
+        isActualAdmin,
+        viewMode: activeViewRole,
+        setViewMode,
+        toggleViewMode,
         login,
         register,
         logout,
@@ -172,7 +258,7 @@ export const AuthProvider = ({ children }) => {
         checkAccountExists,
         updateUsername,
         loginWithGoogle
-    }), [user, login, register, logout, loading, checkAccountExists, updateUsername, loginWithGoogle]);
+    }), [user, rawUser, actualRole, isActualAdmin, activeViewRole, setViewMode, toggleViewMode, login, register, logout, loading, checkAccountExists, updateUsername, loginWithGoogle]);
 
     return (
         <AuthContext.Provider value={value}>
