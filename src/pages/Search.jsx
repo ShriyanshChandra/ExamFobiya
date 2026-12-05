@@ -9,6 +9,7 @@ import SolvedPyqCard from "../components/SolvedPyqCard";
 import Loader from "../components/Loader";
 import PdfViewerModal, { getDownloadUrl } from "../components/PdfViewerModal";
 import { stripSolvedPyqImageTags } from "../components/SolvedPyqContent";
+import { extractSolvedPyqYears } from "../utils/solvedPyqUtils";
 import { isAdminUser } from "../services/AnalyticsService";
 import { useProtectedCopyBlock } from "../utils/contentProtection";
 import useSEO from "../utils/useSEO";
@@ -334,7 +335,7 @@ function Search({ searchQuery: searchQueryProp }) {
       (pyq.solution && stripSolvedPyqImageTags(pyq.solution).toLowerCase().includes(q)) ||
       (pyq.subject && pyq.subject.toLowerCase().includes(q)) ||
       (pyq.course && pyq.course.toLowerCase().includes(q)) ||
-      (pyq.year && String(pyq.year).toLowerCase().includes(q))
+      extractSolvedPyqYears(pyq).some((year) => year.toLowerCase().includes(q))
     );
   }, [user, searchQuery, solvedPyqs]);
 

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import SolvedPyqContent from './SolvedPyqContent';
+import { extractSolvedPyqYears } from '../utils/solvedPyqUtils';
 import {
   PROTECTED_INTERACTION_HANDLERS,
   useTamperGuard,
@@ -33,6 +34,7 @@ const SolvedPyqCard = ({
   }, []);
 
   const isProtected = !isAdmin && !isTampered;
+  const pyqYears = extractSolvedPyqYears(pyq);
   const shouldCheckSolutionGeometry = alwaysShowSolution || isExpanded;
 
   const runIntegrityCheck = useTamperGuard({
@@ -112,7 +114,9 @@ const SolvedPyqCard = ({
         <div className="solution-meta-left">
           {pyq.course && <span className="pdf-card-course">{pyq.course}</span>}
           {pyq.subject && <span className="pdf-card-subject">{pyq.subject}</span>}
-          {pyq.year && <span className="solved-pyq-year-pill">{pyq.year}</span>}
+          {pyqYears.map((year) => (
+            <span key={year} className="solved-pyq-year-pill">{year}</span>
+          ))}
         </div>
         {isAdmin && (
           <div className="solution-meta-actions">

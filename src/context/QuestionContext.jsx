@@ -3,6 +3,7 @@ import { db } from '../firebase';
 import { collection, collectionGroup, onSnapshot, addDoc, deleteDoc, doc, updateDoc, writeBatch, setDoc, getDocs } from 'firebase/firestore';
 import { useAuth } from './AuthContext';
 import { notifyIndexNow } from '../services/IndexNowService';
+import { extractSolvedPyqYears, formatSolvedPyqYears } from '../utils/solvedPyqUtils';
 
 const QuestionContext = createContext();
 
@@ -289,13 +290,17 @@ export const QuestionProvider = ({ children }) => {
     };
 
     // Solved PYQ's CRUD (Path: courses/solved_pyqs/items)
-    const sanitizeSolvedPyqFields = (pyqData) => ({
-        question: String(pyqData?.question || '').trim(),
-        solution: String(pyqData?.solution || '').trim(),
-        year: String(pyqData?.year || '').trim(),
-        subject: String(pyqData?.subject || '').trim(),
-        course: String(pyqData?.course || '').trim()
-    });
+    const sanitizeSolvedPyqFields = (pyqData) => {
+        const years = extractSolvedPyqYears(pyqData);
+        return {
+            question: String(pyqData?.question || '').trim(),
+            solution: String(pyqData?.solution || '').trim(),
+            years,
+            year: formatSolvedPyqYears(years),
+            subject: String(pyqData?.subject || '').trim(),
+            course: String(pyqData?.course || '').trim()
+        };
+    };
 
     const addSolvedPyq = async (pyqData) => {
         try {

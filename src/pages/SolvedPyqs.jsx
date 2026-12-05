@@ -13,6 +13,11 @@ import Loader from '../components/Loader';
 import { isAdminUser } from '../services/AnalyticsService';
 import { useProtectedCopyBlock } from '../utils/contentProtection';
 import { convertDevLysToUnicode } from '../utils/devlysConverter';
+import {
+  extractSolvedPyqYears,
+  formatSolvedPyqYears,
+  sortYearsDescending
+} from '../utils/solvedPyqUtils';
 import useSEO from '../utils/useSEO';
 import './ProgrammingSolutions.css';
 import './SolvedPyqs.css';
@@ -26,7 +31,7 @@ const RESULTS_BATCH_SIZE = 10;
 const EMPTY_FORM = {
   course: '',
   subject: '',
-  year: '',
+  years: [],
   question: '',
   solution: ''
 };
@@ -143,10 +148,13 @@ const SolvedPyqs = () => {
     [solvedPyqs]
   );
 
-  const uniqueYears = useMemo(
-    () => [...new Set(solvedPyqs.map((item) => item.year).filter(Boolean))].sort((a, b) => String(b).localeCompare(String(a))),
-    [solvedPyqs]
-  );
+  const uniqueYears = useMemo(() => {
+    const yearSet = new Set();
+    solvedPyqs.forEach((item) => {
+      extractSolvedPyqYears(item).forEach((year) => yearSet.add(year));
+    });
+    return sortYearsDescending([...yearSet]);
+  }, [solvedPyqs]);
 
   const uniqueSubjects = useMemo(
     () => [...new Set(solvedPyqs.map((item) => item.subject).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
@@ -211,29 +219,27 @@ const SolvedPyqs = () => {
     return list;
   }, [formState.course, formState.subject, subjectsByCourse]);
 
-  const availableYearOptions = useMemo(() => {
-    const currentYear = String(formState.year || '').trim();
-    if (currentYear && !PYQ_YEAR_OPTIONS.includes(currentYear)) {
-      return [currentYear, ...PYQ_YEAR_OPTIONS].sort((a, b) => b.localeCompare(a));
-    }
-    return PYQ_YEAR_OPTIONS;
-  }, [formState.year]);
+  const availableYearOptions = useMemo(
+    () => sortYearsDescending([...PYQ_YEAR_OPTIONS, ...formState.years]),
+    [formState.years]
+  );
 
   const filteredPyqs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
 
     return solvedPyqs.filter((item) => {
+      const itemYears = extractSolvedPyqYears(item);
       const matchesQuery = !q || (
         (item.question && stripSolvedPyqImageTags(item.question).toLowerCase().includes(q)) ||
         (item.solution && stripSolvedPyqImageTags(item.solution).toLowerCase().includes(q)) ||
         (item.subject && item.subject.toLowerCase().includes(q)) ||
         (item.course && item.course.toLowerCase().includes(q)) ||
-        (item.year && String(item.year).toLowerCase().includes(q))
+        itemYears.some((year) => year.toLowerCase().includes(q))
       );
 
       const matchesCourseTab = !selectedCourseTab || item.course === selectedCourseTab;
       const matchesCourse = !filters.course || item.course === filters.course;
-      const matchesYear = !filters.year || String(item.year) === filters.year;
+      const matchesYear = !filters.year || itemYears.includes(filters.year);
       const matchesSubject = !filters.subject || item.subject === filters.subject;
 
       return matchesQuery && matchesCourseTab && matchesCourse && matchesYear && matchesSubject;
@@ -283,7 +289,7 @@ const SolvedPyqs = () => {
     setFormState({
       course: (pyq.course || '').trim(),
       subject: (pyq.subject || '').trim(),
-      year: String(pyq.year || '').trim(),
+      years: extractSolvedPyqYears(pyq),
       question: pyq.question || '',
       solution: pyq.solution || ''
     });
@@ -315,6 +321,24 @@ const SolvedPyqs = () => {
     setFormState((prev) => ({ ...prev, [field]: value }));
     if (formError) setFormError('');
     if (selectionNotice?.field === field) setSelectionNotice(null);
+  };
+
+  const handleToggleYear = (yearValue) => {
+    const year = String(yearValue || '').trim();
+    if (!year) return;
+    setFormState((prev) => {
+      const exists = prev.years.includes(year);
+      const nextYears = exists
+        ? prev.years.filter((item) => item !== year)
+        : sortYearsDescending([...prev.years, year]);
+      return { ...prev, years: nextYears };
+    });
+    if (formError) setFormError('');
+  };
+
+  const handleClearYears = () => {
+    setFormState((prev) => ({ ...prev, years: [] }));
+    if (formError) setFormError('');
   };
 
   const handleConvertSelectedInField = (field, textareaRef) => {
@@ -385,10 +409,12 @@ const SolvedPyqs = () => {
   const handleFormSubmit = async (event) => {
     event.preventDefault();
 
+    const years = extractSolvedPyqYears(formState.years);
     const payload = {
       course: formState.course.trim(),
       subject: formState.subject.trim(),
-      year: String(formState.year || '').trim(),
+      years,
+      year: formatSolvedPyqYears(years),
       question: formState.question.trim(),
       solution: formState.solution.trim()
     };
@@ -526,29 +552,11 @@ const SolvedPyqs = () => {
     );
   };
 
+  const deleteTargetYearsText = formatSolvedPyqYears(deleteTarget);
+
   return (
     <div className="questions-container solved-pyqs-page">
       <div className="questions-content container">
-        <div className="solved-pyqs-testing-banner" role="status" data-nosnippet="true">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="12" y1="8" x2="12" y2="12"></line>
-            <line x1="12" y1="16" x2="12.01" y2="16"></line>
-          </svg>
-          <span>This page is under Testing</span>
-        </div>
-
         <h1>Solved PYQ&apos;s</h1>
 
         <div className="solved-pyqs-top-row">
@@ -832,24 +840,52 @@ const SolvedPyqs = () => {
                       </small>
                     )}
                   </label>
-
-                  <label className="solved-pyq-field" htmlFor="pyq-year-input">
-                    <span>Year <span className="solved-pyq-optional-label">(Optional)</span></span>
-                    <div className="solved-pyq-select-wrapper">
-                      <select
-                        id="pyq-year-input"
-                        name="year"
-                        value={formState.year}
-                        onChange={handleFormFieldChange('year')}
-                      >
-                        <option value="">-- Select Year (Optional) --</option>
-                        {availableYearOptions.map((year) => (
-                          <option key={year} value={year}>{year}</option>
-                        ))}
-                      </select>
-                    </div>
-                  </label>
                 </div>
+
+                <fieldset className="solved-pyq-field solved-pyq-years-fieldset">
+                  <div className="solved-pyq-years-header">
+                    <legend className="solved-pyq-years-legend">
+                      Year <span className="solved-pyq-optional-label">(Optional - select one or more)</span>
+                    </legend>
+                    {formState.years.length > 0 && (
+                      <div className="solved-pyq-years-actions">
+                        <span className="solved-pyq-years-selected-summary">
+                          Selected: {formState.years.join(', ')}
+                        </span>
+                        <button
+                          type="button"
+                          className="solved-pyq-convert-secondary-btn solved-pyq-years-clear-btn"
+                          onClick={handleClearYears}
+                        >
+                          Clear
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                  <div className="solved-pyq-years-grid">
+                    {availableYearOptions.map((year) => {
+                      const isChecked = formState.years.includes(year);
+                      const checkboxId = `pyq-year-checkbox-${year.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+                      return (
+                        <label
+                          key={year}
+                          htmlFor={checkboxId}
+                          className={`solved-pyq-year-checkbox-item${isChecked ? ' checked' : ''}`}
+                        >
+                          <input
+                            id={checkboxId}
+                            type="checkbox"
+                            name="years"
+                            value={year}
+                            checked={isChecked}
+                            onChange={() => handleToggleYear(year)}
+                          />
+                          <span>{year}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </fieldset>
 
                 {renderPyqRichTextField({
                   field: 'question',
@@ -958,7 +994,7 @@ const SolvedPyqs = () => {
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDeleteConfirm}
         title="Delete Solved PYQ"
-        message={`Are you sure you want to delete this solved PYQ for "${deleteTarget?.subject || 'this subject'}" (${deleteTarget?.course || ''}${deleteTarget?.year ? ` - ${deleteTarget.year}` : ''})? This action cannot be undone.`}
+        message={`Are you sure you want to delete this solved PYQ for "${deleteTarget?.subject || 'this subject'}" (${deleteTarget?.course || ''}${deleteTargetYearsText ? ` - ${deleteTargetYearsText}` : ''})? This action cannot be undone.`}
         variant="danger"
         confirmLabel={deleting ? 'Deleting...' : 'Yes, Delete'}
         cancelLabel="Cancel"
