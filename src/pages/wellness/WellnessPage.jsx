@@ -210,6 +210,7 @@ export default function WellnessPage() {
     description:
       'A calm reading guide for students on caring for mental health during exams, avoiding excessive screen time, sitting posture and eye-to-screen distance, and taking regular study breaks.',
     path: '/wellness',
+    noindex: true,
     keywords:
       'student mental health, avoid too much screen time, importance of study breaks, sitting posture for students, eye to screen distance, neck alignment, healthy study habits'
   });

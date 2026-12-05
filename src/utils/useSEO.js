@@ -6,6 +6,41 @@ const DEFAULT_IMAGE = `${SITE_URL}/logo512.png`;
 const DEFAULT_KEYWORDS = 'ExamFobiya, examfobiya, Examphobia, examphobia, Exam Phobia, exam phobia, Exam Fobiya, BCA books, DCA books, PGDCA books, previous year questions, programming solutions, computer science notes, university study materials';
 
 /**
+ * Returns true if the given route pathname belongs to the internal Testing Lab.
+ *
+ * @param {string} routePath - Route pathname to evaluate.
+ * @returns {boolean}
+ */
+export const isTestingRoutePath = (routePath) => {
+  if (!routePath || typeof routePath !== 'string') return false;
+  const cleanPath = routePath.split('?')[0].split('#')[0];
+  return cleanPath === '/testing' || cleanPath.startsWith('/testing/');
+};
+
+/**
+ * Creates or updates a <meta> tag in document.head.
+ */
+const setMetaTag = (attribute, key, content) => {
+  if (typeof document === 'undefined') return;
+  let el = document.querySelector(`meta[${attribute}="${key}"]`);
+  if (!el) {
+    el = document.createElement('meta');
+    el.setAttribute(attribute, key);
+    document.head.appendChild(el);
+  }
+  el.setAttribute('content', content);
+};
+
+/**
+ * Sets the <meta name="robots"> indexing directive.
+ *
+ * @param {string} content - Robots directive (e.g. "index, follow" or "noindex, nofollow").
+ */
+export const setRobotsMetaTag = (content) => {
+  setMetaTag('name', 'robots', content);
+};
+
+/**
  * Custom hook for per-page SEO metadata.
  *
  * Sets document title, meta description, canonical URL,
@@ -27,17 +62,6 @@ const useSEO = ({ title, description, path = '/', image, type = 'website', noind
     const fullTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
     document.title = fullTitle;
 
-    // --- Helper to create or update a <meta> tag ---
-    const setMeta = (attribute, key, content) => {
-      let el = document.querySelector(`meta[${attribute}="${key}"]`);
-      if (!el) {
-        el = document.createElement('meta');
-        el.setAttribute(attribute, key);
-        document.head.appendChild(el);
-      }
-      el.setAttribute('content', content);
-    };
-
     // --- Helper to create or update a <link> tag ---
     const setLink = (rel, href) => {
       let el = document.querySelector(`link[rel="${rel}"]`);
@@ -49,48 +73,55 @@ const useSEO = ({ title, description, path = '/', image, type = 'website', noind
       el.setAttribute('href', href);
     };
 
-    const pageUrl = `${SITE_URL}/${path.replace(/^\//, '')}`;
+    const currentPath = typeof window !== 'undefined' ? window.location.pathname : '';
+    const isTestingRoute = isTestingRoutePath(path) || isTestingRoutePath(currentPath);
+    const resolvedPath = isTestingRoute && currentPath ? currentPath : path;
+
+    const pageUrl = `${SITE_URL}/${resolvedPath.replace(/^\//, '')}`;
     const pageImage = image || DEFAULT_IMAGE;
     const pageKeywords = keywords ? `${keywords}, ${DEFAULT_KEYWORDS}` : DEFAULT_KEYWORDS;
 
     // --- Robots indexing directive ---
     let robotsDirective = 'index, follow';
-    if (robots) {
+    if (isTestingRoute) {
+      robotsDirective = 'noindex, nofollow';
+    } else if (robots) {
       robotsDirective = robots;
     } else if (noindex) {
       robotsDirective = nofollow ? 'noindex, nofollow' : 'noindex, follow';
     } else if (nofollow) {
       robotsDirective = 'index, nofollow';
     }
-    setMeta('name', 'robots', robotsDirective);
+    setRobotsMetaTag(robotsDirective);
 
     // --- Meta description ---
-    setMeta('name', 'description', description);
+    setMetaTag('name', 'description', description);
 
     // --- Meta keywords ---
-    setMeta('name', 'keywords', pageKeywords);
+    setMetaTag('name', 'keywords', pageKeywords);
 
     // --- Canonical URL ---
     setLink('canonical', pageUrl);
 
     // --- Open Graph ---
-    setMeta('property', 'og:title', fullTitle);
-    setMeta('property', 'og:description', description);
-    setMeta('property', 'og:url', pageUrl);
-    setMeta('property', 'og:image', pageImage);
-    setMeta('property', 'og:type', type);
-    setMeta('property', 'og:site_name', SITE_NAME);
+    setMetaTag('property', 'og:title', fullTitle);
+    setMetaTag('property', 'og:description', description);
+    setMetaTag('property', 'og:url', pageUrl);
+    setMetaTag('property', 'og:image', pageImage);
+    setMetaTag('property', 'og:type', type);
+    setMetaTag('property', 'og:site_name', SITE_NAME);
 
     // --- Twitter Card ---
-    setMeta('name', 'twitter:card', 'summary_large_image');
-    setMeta('name', 'twitter:title', fullTitle);
-    setMeta('name', 'twitter:description', description);
-    setMeta('name', 'twitter:image', pageImage);
+    setMetaTag('name', 'twitter:card', 'summary_large_image');
+    setMetaTag('name', 'twitter:title', fullTitle);
+    setMetaTag('name', 'twitter:description', description);
+    setMetaTag('name', 'twitter:image', pageImage);
 
     // Cleanup: reset title and robots meta tag when component unmounts
     return () => {
       document.title = `${SITE_NAME} - BCA, DCA & PGDCA Books & Study Materials`;
-      setMeta('name', 'robots', 'index, follow');
+      const activePath = typeof window !== 'undefined' ? window.location.pathname : '';
+      setRobotsMetaTag(isTestingRoutePath(activePath) ? 'noindex, nofollow' : 'index, follow');
     };
   }, [title, description, path, image, type, noindex, nofollow, robots, keywords]);
 };

@@ -24,5 +24,9 @@ Disallow: /register
 Disallow: /reset-password
 Disallow: /terms
 Disallow: /maintenance
+Disallow: /testing
+Disallow: /testing/
+
+# Note: /privacy and /wellness remain crawlable so search engines can read their noindex directives.
 
 Sitemap: https://www.examfobiya.com/sitemap.xml

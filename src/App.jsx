@@ -12,6 +12,7 @@ import { AuthProvider, useAuth } from "./context/AuthContext";
 import { BookProvider } from "./context/BookContext";
 import { QuestionProvider, useQuestions } from "./context/QuestionContext";
 import { routeLoaders, prefetchPrimaryRoutes, prefetchRoute } from "./utils/routes";
+import { isTestingRoutePath, setRobotsMetaTag } from "./utils/useSEO";
 import { isAdminUser, preloadAdminDashboardData } from "./services/AnalyticsService";
 import { subscribeToMaintenanceMode, fetchMaintenanceMode, getCachedMaintenanceMode } from "./services/SystemSettingsService";
 
@@ -100,6 +101,13 @@ function ScrollToTop() {
 function MainContent({ searchQuery }) {
   const { pathname } = useLocation();
   const isHomePage = pathname === '/' || pathname === '/testing/home';
+
+  // Ensure every page under the Testing Lab stays excluded from indexing even without useSEO
+  useEffect(() => {
+    if (isTestingRoutePath(pathname)) {
+      setRobotsMetaTag('noindex, nofollow');
+    }
+  }, [pathname]);
   const { ensureQuestionPdfsLoaded } = useQuestions();
   const { user, loading: authLoading } = useAuth();
   const adminStartupCheckedRef = useRef(false);

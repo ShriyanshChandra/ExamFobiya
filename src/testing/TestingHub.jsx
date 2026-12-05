@@ -16,6 +16,7 @@ const TestingHub = () => {
     description: 'Internal sandbox workspace for testing ExamFobiya page prototypes.',
     path: '/testing',
     noindex: true,
+    nofollow: true,
   });
 
   return (

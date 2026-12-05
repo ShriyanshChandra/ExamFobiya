@@ -1,4 +1,5 @@
 import { getApiUrl } from '../utils/api';
+import { isTestingRoutePath } from '../utils/useSEO';
 import { auth } from '../firebase';
 
 const SITE_URL = 'https://www.examfobiya.com';
@@ -12,7 +13,13 @@ const SITE_URL = 'https://www.examfobiya.com';
 export const notifyIndexNow = async (paths) => {
     if (!paths || paths.length === 0) return;
 
-    const urlList = paths.map(p => `${SITE_URL}${p.startsWith('/') ? p : `/${p}`}`);
+    const indexablePaths = paths
+        .map(p => (p.startsWith('/') ? p : `/${p}`))
+        .filter(p => !isTestingRoutePath(p) && p !== '/wellness' && !p.startsWith('/wellness/'));
+
+    if (indexablePaths.length === 0) return;
+
+    const urlList = indexablePaths.map(p => `${SITE_URL}${p}`);
 
     try {
         const token = await auth.currentUser?.getIdToken();

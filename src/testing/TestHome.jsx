@@ -22,7 +22,8 @@ const TestHome = () => {
     title: 'Testing Home Page Copy',
     description: 'Internal ExamFobiya sandbox copy of the Home page for testing new ideas.',
     path: '/testing/home',
-    noindex: true
+    noindex: true,
+    nofollow: true
   });
 
   const fallingBooksData = useMemo(() => {

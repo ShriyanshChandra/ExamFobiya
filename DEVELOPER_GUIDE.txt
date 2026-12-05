@@ -176,7 +176,7 @@ ExamFobiya/
 │   ├── services/
 │   │   ├── AnalyticsService.js                  : Admin analytics fetcher, API status, manual ping trigger, localStorage cache & admin-only parallel loader
 │   │   ├── ErrorLoggerService.js                : Firestore client error logger (excludes localhost)
-│   │   ├── IndexNowService.js                   : Instant search engine indexation client
+│   │   ├── IndexNowService.js                   : Instant search engine indexation client (excludes /wellness and /testing* routes)
 │   │   ├── SystemSettingsService.js             : Maintenance mode fetcher, setter, and subscriber
 │   │   └── UserService.js                       : User catalog fetcher, table sorting, role updater, password reset & welcome emails
 │   ├── testing/
@@ -196,7 +196,7 @@ ExamFobiya/
 │   │   ├── solvedPyqUtils.js                    : Shared helpers for normalizing, sorting, and formatting multi-year Solved PYQ values
 │   │   ├── useNetworkQuality.js                 : Bandwidth throughput probe monitoring speed in Mbps with head-start preload
 │   │   ├── usePWAInstall.js                     : Hook capturing beforeinstallprompt event
-│   │   └── useSEO.js                            : Dynamic document title, keywords, robots directives, OpenGraph manager
+│   │   └── useSEO.js                            : Dynamic document title, keywords, robots directives (auto noindex, nofollow for /testing*), OpenGraph manager
 │   ├── App.css                                  : Global app layout styles and animations
 │   ├── App.jsx                                  : Main router, chunk-healing lazy loader, MaintenanceGuard
 │   ├── firebase.js                              : Firebase Client SDK initialization (Auth + Firestore with persistentLocalCache)
@@ -637,11 +637,13 @@ B. Complete Route Matrix:
       * Posture & Eye Distance: Side-profile sitting posture illustration (`posture-guide.jpg`), neutral neck/chin alignment, 50-70 cm (arm-length) eye-to-screen distance, 90-degree chair/elbow/foot alignment, and 4 posture habit cards.
       * Sleep & Everyday Care: Sleep, hydration, natural daylight, pause/reach-out signals, educational reading disclaimer, and quiet editorial sign-off.
     - Design Details: Page-scoped CSS custom properties (`--w-accent`, `--w-surface`, `--w-surface-soft`, `--w-surface-muted`, `--w-border`) tuned across all 7 themes (light, dark, midnight, vintage, ocean, nord, sunset) for consistent text contrast and zero emojis.
+    - Indexing Policy: Excluded from search indexing via `useSEO({ noindex: true })` (`noindex, follow`), omitted from `public/sitemap.xml` and `scripts/generate-seo-pages.js`, and served with `X-Robots-Tag: noindex, follow` headers in `firebase.json` and `vercel.json` (while remaining crawlable in `public/robots.txt` so crawlers process the `noindex` directive).
 
 19. Testing Lab & Copied Home Page (src/testing/TestingHub.jsx, src/testing/TestHome.jsx):
     - Access: Protected via `ProtectedRoute requireRealAdmin` and allowed on `/testing/*` in `MaintenanceGuard` for real admins even when previewing as a standard User.
     - TestingHub (/testing): Displays active UI preview mode with RoleViewToggle (`panel` variant) and links to active prototype pages.
-    - TestHome (/testing/home): Editable copy of Home.jsx reusing NewArrivals, BestSeller, SpotlightSection, and Home.css with `.testing-home-container` scope in TestHome.css and `noindex: true` SEO directive.
+    - TestHome (/testing/home): Editable copy of Home.jsx reusing NewArrivals, BestSeller, SpotlightSection, and Home.css with `.testing-home-container` scope in TestHome.css and `noindex: true, nofollow: true` SEO directive.
+    - Indexing Exclusion: Disallowed in `public/robots.txt` (`/testing`, `/testing/`), excluded from `public/sitemap.xml` and `scripts/generate-seo-pages.js`, served with `X-Robots-Tag: noindex, nofollow` headers in `firebase.json` and `vercel.json`, and automatically enforced with `noindex, nofollow` across all `/testing` and `/testing/*` paths by `useSEO.js` (`isTestingRoutePath`) and `App.jsx` (`MainContent`).
 
 ================================================================================
 9. BACKEND ARCHITECTURE, MIDDLEWARE & SERVER LOGIC
@@ -1026,7 +1028,8 @@ B. Search Engine Snippet & Title Protection (Crawler Safeguards):
   5. Static Pre-rendered Route HTML Shells (Build Pipeline):
      - `scripts/generate-seo-pages.js` runs automatically on `npm run build`.
      - Generates route-specific static HTML files in `dist/` (`/books/index.html`, `/programming-solutions/index.html`,
-       `/questions/index.html`, `/about/index.html`, `/login/index.html`, `/privacy/index.html`).
+       `/solved-pyqs/index.html`, `/questions/index.html`, `/about/index.html`, `/login/index.html`, `/privacy/index.html`),
+       explicitly excluding `/wellness` and all `/testing*` routes (`EXCLUDED_SEO_PREFIXES`).
      - Pre-renders unique `<title>`, `<meta name="description">`, `<link rel="canonical">`, OpenGraph,
        and rich semantic `#root` curriculum outlines so search crawlers receive 100% crawlable content
        immediately on initial HTTP GET.
@@ -1188,7 +1191,7 @@ Theme Contrast & Accessibility Mandates:
    - Renders custom installation banner with prompt() execution.
 
 3. Dynamic SEO & Metadata (src/utils/useSEO.js):
-   - Injects document title, meta descriptions, canonical URLs, robots directives (noindex for /admin and /reset-password).
+   - Injects document title, meta descriptions, canonical URLs, robots directives (noindex for /admin, /reset-password, /wellness, and automatic `noindex, nofollow` for all `/testing` and `/testing/*` routes).
    - Manages OpenGraph tags and search indexation keywords including variations ("Examphobia", "Exam Phobia").
 
 ================================================================================
