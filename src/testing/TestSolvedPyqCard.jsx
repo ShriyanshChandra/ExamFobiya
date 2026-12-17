@@ -19,7 +19,7 @@ const TestSolvedPyqCard = ({
 }) => {
   const pyqYears = extractSolvedPyqYears(pyq);
   const universityName = normalizeUniversityName(pyq.university);
-  const hasMetaLeft = Boolean(showMeta && (pyq.course || universityName || pyq.subject)) || pyqYears.length > 0;
+  const hasMetaLeft = Boolean(showMeta && (pyq.course || universityName || pyq.subject));
   const hasAdminActions = Boolean(isAdmin && (onEdit || onDelete));
 
   return (
@@ -36,11 +36,6 @@ const TestSolvedPyqCard = ({
             {showMeta && pyq.subject && (
               <span className="test-solved-pyq-meta-subject">{pyq.subject}</span>
             )}
-            {pyqYears.map((year) => (
-              <span key={year} className="solved-pyq-year-pill">
-                {year}
-              </span>
-            ))}
           </div>
 
           {hasAdminActions && (
@@ -69,7 +64,18 @@ const TestSolvedPyqCard = ({
       )}
 
       <div className="test-solved-pyq-qa-question">
-        <span className="solved-pyq-section-label">Question</span>
+        <div className="test-solved-pyq-question-header">
+          <span className="solved-pyq-section-label">Question</span>
+          {pyqYears.length > 0 && (
+            <div className="test-solved-pyq-question-years">
+              {pyqYears.map((year) => (
+                <span key={year} className="solved-pyq-year-pill">
+                  {year}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
         <div className="solved-pyq-question-text">
           <SolvedPyqContent content={pyq.question} onMediaChange={onMediaChange} />
         </div>
