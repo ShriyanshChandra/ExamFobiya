@@ -77,6 +77,7 @@ const SolvedPyqs = lazyWithRetry(routeLoaders.solvedPyqs);
 const ResetPassword = lazyWithRetry(routeLoaders.resetPassword);
 const TestingHub = lazyWithRetry(routeLoaders.testing);
 const TestHome = lazyWithRetry(routeLoaders.testingHome);
+const TestSolvedPyqs = lazyWithRetry(routeLoaders.testingSolvedPyqs);
 
 // Lightweight CSS-only fallback (avoids importing DotLottie in the main bundle)
 const SuspenseFallback = () => (
@@ -208,6 +209,7 @@ function MainContent({ searchQuery }) {
             <Route path="/wellness" element={<Wellness />} />
             <Route path="/testing" element={<ProtectedRoute requireRealAdmin><TestingHub /></ProtectedRoute>} />
             <Route path="/testing/home" element={<ProtectedRoute requireRealAdmin><TestHome /></ProtectedRoute>} />
+            <Route path="/testing/solved-pyqs" element={<ProtectedRoute requireRealAdmin><TestSolvedPyqs /></ProtectedRoute>} />
           </Routes>
         </Suspense>
       </ErrorBoundary>

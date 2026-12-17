@@ -89,6 +89,10 @@ if (process.env.NODE_ENV !== 'production') {
 }
 
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+app.use((_req, res, next) => {
+    res.setHeader('Permissions-Policy', 'display-capture=()');
+    next();
+});
 app.use(cors({
     origin(origin, callback) {
         if (!origin || allowedOrigins.has(origin) || isLocalOrPrivateNetworkOrigin(origin)) {

@@ -116,6 +116,51 @@ const ChapterContent = ({ eyebrow, title, sub, points, onLogin, onRegister, show
     </div>
 );
 
+/* ─── Shared Google Auth Section ─── */
+const GoogleAuthSection = ({ onGoogleLogin, disabled, onLoadingChange, onError }) => {
+    const [googleLoading, setGoogleLoading] = useState(false);
+
+    const handleClick = async () => {
+        onError('');
+        setGoogleLoading(true);
+        onLoadingChange?.(true);
+        try {
+            await onGoogleLogin();
+        } catch (err) {
+            onError(err.message || 'Google sign-in failed.');
+        } finally {
+            setGoogleLoading(false);
+            onLoadingChange?.(false);
+        }
+    };
+
+    return (
+        <>
+            <div className="lb-or-divider" style={{ width: '100%' }}>
+                <span>or</span>
+            </div>
+            <button
+                type="button"
+                className="lb-google-btn"
+                disabled={disabled || googleLoading}
+                onClick={handleClick}
+            >
+                {googleLoading ? (
+                    <span className="google-btn-spinner" />
+                ) : (
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">
+                        <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/>
+                        <path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/>
+                        <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/>
+                        <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/>
+                    </svg>
+                )}
+                <span>{googleLoading ? 'Signing in...' : 'Continue with Google'}</span>
+            </button>
+        </>
+    );
+};
+
 /* ─── Login Box Component ─── */
 const LoginBox = ({ role, title, onAuth, onGoogleLogin, allowRegister = true, onSwitchToRegister, onForgotPassword, onBack }) => {
     const [email, setEmail] = useState('');
@@ -202,39 +247,12 @@ const LoginBox = ({ role, title, onAuth, onGoogleLogin, allowRegister = true, on
                 </button>
 
                 {role === 'user' && onGoogleLogin && (
-                    <>
-                        <div className="lb-or-divider" style={{ width: '100%' }}>
-                            <span>or</span>
-                        </div>
-                        <button
-                            type="button"
-                            className="lb-google-btn"
-                            disabled={loading || googleLoading}
-                            onClick={async () => {
-                                setLocalError('');
-                                setGoogleLoading(true);
-                                try {
-                                    await onGoogleLogin();
-                                } catch (err) {
-                                    setLocalError(err.message || 'Google sign-in failed.');
-                                } finally {
-                                    setGoogleLoading(false);
-                                }
-                            }}
-                        >
-                            {googleLoading ? (
-                                <span className="google-btn-spinner" />
-                            ) : (
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">
-                                    <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/>
-                                    <path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/>
-                                    <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/>
-                                    <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/>
-                                </svg>
-                            )}
-                            <span>{googleLoading ? 'Signing in...' : 'Continue with Google'}</span>
-                        </button>
-                    </>
+                    <GoogleAuthSection
+                        onGoogleLogin={onGoogleLogin}
+                        disabled={loading}
+                        onLoadingChange={setGoogleLoading}
+                        onError={setLocalError}
+                    />
                 )}
 
                 {allowRegister && (
@@ -257,13 +275,14 @@ const LoginBox = ({ role, title, onAuth, onGoogleLogin, allowRegister = true, on
 };
 
 /* ─── Registration Box Component ─── */
-const RegisterBox = ({ onSuccess, onSwitchToLogin, onBack, register }) => {
+const RegisterBox = ({ onSuccess, onSwitchToLogin, onBack, register, onGoogleLogin }) => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
+    const [googleLoading, setGoogleLoading] = useState(false);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -289,7 +308,7 @@ const RegisterBox = ({ onSuccess, onSwitchToLogin, onBack, register }) => {
     };
 
     return (
-        <form onSubmit={handleSubmit} className="lb-form-container">
+        <form onSubmit={handleSubmit} className="lb-form-container lb-form-container--register">
             <div className="lb-form-head">
                 <p className="lb-form-eyebrow">New Reader</p>
                 <h3 className="lb-form-title">Create your account</h3>
@@ -351,12 +370,21 @@ const RegisterBox = ({ onSuccess, onSwitchToLogin, onBack, register }) => {
                 <span>Show Password</span>
             </label>
 
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: 'calc(var(--u) * 0.4)' }}>
-                <button type="submit" className="lb-cta" disabled={loading} style={{ width: '100%' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: 'calc(var(--u) * 0.3)' }}>
+                <button type="submit" className="lb-cta" disabled={loading || googleLoading} style={{ width: '100%' }}>
                     {loading ? 'Registering...' : 'Register'}
                 </button>
 
-                <p style={{ marginTop: 'calc(var(--u) * 0.8)', fontSize: 'calc(var(--u) * 1.15 * var(--k))', color: 'var(--book-ink)' }}>
+                {onGoogleLogin && (
+                    <GoogleAuthSection
+                        onGoogleLogin={onGoogleLogin}
+                        disabled={loading}
+                        onLoadingChange={setGoogleLoading}
+                        onError={setError}
+                    />
+                )}
+
+                <p className="lb-auth-switch-text">
                     Already have an account?{' '}
                     <button type="button" onClick={onSwitchToLogin} className="lb-link-btn" style={{ fontWeight: 600 }}>
                         Login
@@ -879,6 +907,7 @@ const Login = ({ initialMode = 'cover' }) => {
                                     onSwitchToLogin={() => openUser('login')}
                                     onBack={back}
                                     register={register}
+                                    onGoogleLogin={handleGoogleLogin}
                                 />
                             ) : (
                                 <LoginBox

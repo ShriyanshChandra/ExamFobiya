@@ -27,6 +27,7 @@ export const routeLoaders = {
   resetPassword: () => import('../pages/ResetPassword'),
   testing: () => import('../testing/TestingHub'),
   testingHome: () => import('../testing/TestHome'),
+  testingSolvedPyqs: () => import('../testing/TestSolvedPyqs'),
 };
 
 const prefetchedLoaders = new Set();
@@ -61,6 +62,7 @@ const resolveLoaderKey = (path) => {
   }
   if (cleanPath === '/testing') return 'testing';
   if (cleanPath === '/testing/home') return 'testingHome';
+  if (cleanPath === '/testing/solved-pyqs') return 'testingSolvedPyqs';
   return null;
 };
 

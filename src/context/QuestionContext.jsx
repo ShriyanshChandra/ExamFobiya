@@ -3,7 +3,11 @@ import { db } from '../firebase';
 import { collection, collectionGroup, onSnapshot, addDoc, deleteDoc, doc, updateDoc, writeBatch, setDoc, getDocs } from 'firebase/firestore';
 import { useAuth } from './AuthContext';
 import { notifyIndexNow } from '../services/IndexNowService';
-import { extractSolvedPyqYears, formatSolvedPyqYears } from '../utils/solvedPyqUtils';
+import {
+    extractSolvedPyqYears,
+    formatSolvedPyqYears,
+    normalizeUniversityName
+} from '../utils/solvedPyqUtils';
 
 const QuestionContext = createContext();
 
@@ -93,7 +97,7 @@ export const QuestionProvider = ({ children }) => {
 
     const loading = pdfsRequested && !pdfsLoaded;
 
-    // 4. Fetch ALL Solved PYQ's under courses/solved_pyqs/items only for authenticated users
+    // 4. Fetch ALL Solved PYQs under courses/solved_pyqs/items only for authenticated users
     useEffect(() => {
         if (authLoading) {
             setSolvedPyqsLoading(true);
@@ -289,7 +293,7 @@ export const QuestionProvider = ({ children }) => {
         }
     };
 
-    // Solved PYQ's CRUD (Path: courses/solved_pyqs/items)
+    // Solved PYQs CRUD (Path: courses/solved_pyqs/items)
     const sanitizeSolvedPyqFields = (pyqData) => {
         const years = extractSolvedPyqYears(pyqData);
         return {
@@ -297,7 +301,8 @@ export const QuestionProvider = ({ children }) => {
             solution: String(pyqData?.solution || '').trim(),
             years,
             year: formatSolvedPyqYears(years),
-            subject: String(pyqData?.subject || '').trim(),
+            subject: String(pyqData?.subject || '').trim().replace(/\s+/g, ' '),
+            university: normalizeUniversityName(pyqData?.university),
             course: String(pyqData?.course || '').trim()
         };
     };

@@ -1,0 +1,123 @@
+LIVE TESTING LAB SHARING GUIDE (NGROK)
+======================================
+
+Purpose
+-------
+Share your local Vite development server (port 3000) securely over the internet
+so other admins in any city can view Testing Lab pages (/testing, /testing/home,
+/testing/solved-pyqs) live with instant updates as code changes are saved here,
+without needing to push code to GitHub or deploy to production.
+
+
+What Is Already Configured
+--------------------------
+- Vite dev server runs on port 3000 (configured in vite.config.js).
+- ngrok (3.39.15) is already installed at /opt/homebrew/bin/ngrok with a valid
+  config at ~/Library/Application Support/ngrok/ngrok.yml.
+- /testing, /testing/home, and /testing/solved-pyqs are protected by
+  <ProtectedRoute requireRealAdmin> in src/App.jsx, so only signed-in real
+  admin accounts can view them.
+
+
+Quick Start (Every Session)
+---------------------------
+1. Make sure the local dev server is running in Terminal 1:
+     npm run dev
+   (Confirm Vite is listening on http://localhost:3000.)
+
+2. Open a second terminal window/tab and start ngrok:
+     ngrok http 3000 --host-header=localhost:3000
+
+   Note: Always include --host-header=localhost:3000 so Vite does not block the
+   external *.ngrok-free.app hostname.
+
+3. Optional - keep your Mac from sleeping during a long review session:
+     caffeinate -d
+
+4. Copy the HTTPS Forwarding URL printed by ngrok, for example:
+     https://abcd-1234.ngrok-free.app
+
+5. Send the Testing Lab link to the other admins:
+     https://abcd-1234.ngrok-free.app/testing
+
+
+What Remote Admins Need to Do
+-----------------------------
+1. Open the shared https://...ngrok-free.app/testing URL in their browser.
+2. On the ngrok free tier, click "Visit Site" on the first-visit warning page.
+3. Sign in with a real Admin account:
+   - Email and password login works immediately on any ngrok URL.
+   - Google Sign-In only works if the current ngrok domain is added to Firebase
+     Authorized Domains (see "Permanent URL Setup" below).
+4. Keep the tab open: any edit saved locally refreshes automatically via Vite
+   HMR over the HTTPS tunnel.
+
+
+How to Stop Sharing
+-------------------
+1. Switch to the ngrok terminal and press Ctrl+C.
+2. The public URL stops working immediately.
+3. If you started caffeinate -d, press Ctrl+C there as well.
+
+
+Optional: Permanent Static URL + Google Sign-In Setup (One-Time)
+----------------------------------------------------------------
+Free ngrok URLs change each time you restart ngrok, unless you claim your one
+free static domain from ngrok:
+
+1. Log in to the ngrok dashboard -> Domains -> Create / Claim your free static
+   domain (example: your-name.ngrok-free.app).
+2. Add that exact domain (without https://) in Firebase Console:
+   Authentication -> Settings -> Authorized domains -> Add domain.
+3. Start ngrok using your static domain:
+     ngrok http 3000 --domain=your-name.ngrok-free.app --host-header=localhost:3000
+
+After this one-time setup, the Testing Lab link stays the same across restarts
+and Google Sign-In works for all admins.
+
+
+Optional: Extra Password Lock on the Tunnel
+-------------------------------------------
+Even though /testing routes already require real Admin authentication, public
+routes (like / and /books) are visible to anyone with the ngrok URL while the
+tunnel is open. To lock the entire tunnel behind a username and password:
+
+  ngrok http 3000 --host-header=localhost:3000 --basic-auth="admin:ChooseAStrongPass"
+
+
+Project-Specific Limitations & Troubleshooting
+----------------------------------------------
+1. "Blocked request. This host is not allowed"
+   - Cause: ngrok was started without --host-header=localhost:3000.
+   - Fix: Restart ngrok with --host-header=localhost:3000.
+
+2. Google Sign-In shows auth/unauthorized-domain
+   - Cause: Current ngrok hostname is not in Firebase Authorized Domains.
+   - Fix: Either sign in using Admin email and password, or add the ngrok
+     domain in Firebase Console -> Authentication -> Settings -> Authorized domains.
+
+3. Backend /api calls failing for remote admins
+   - Pages under src/testing/ (TestHome, TestSolvedPyqs) talk directly to
+     Firebase Auth and Firestore, so they work with only port 3000 tunneled.
+   - Other routes that call the Express backend via getApiUrl() in
+     src/utils/api.js (Admin Dashboard analytics, OTP/password reset, AI tools)
+     default to http://127.0.0.1:5000 in dev mode when VITE_API_URL is unset,
+     which resolves to the remote admin's own machine instead of yours.
+   - Fix if backend APIs are needed remotely: add a Vite proxy for /api in
+     vite.config.js pointing to http://127.0.0.1:5000, or set VITE_API_URL to
+     your deployed Render backend and add the ngrok origin to CORS_ORIGINS.
+
+4. Remote admin sees "Site cannot be reached" or connection closed
+   - Confirm npm run dev (port 3000) and ngrok are still running and your Mac
+     did not go to sleep.
+
+
+Alternatives (If Needed Later)
+------------------------------
+- Cloudflare Tunnel (free, no "Visit Site" warning page):
+    1. Install once: brew install cloudflared
+    2. In vite.config.js under server:, add: allowedHosts: ['.trycloudflare.com']
+    3. Run: cloudflared tunnel --url http://localhost:3000
+- Tailscale (private network only; requires all admins to install Tailscale).
+- Vercel / Firebase Hosting Preview Deployments (automatic URL on git push;
+  requires pushing a branch instead of streaming unsaved local edits).

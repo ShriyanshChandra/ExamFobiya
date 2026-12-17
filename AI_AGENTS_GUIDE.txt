@@ -108,8 +108,9 @@ ExamFobiya/
 │   │   ├── RemoveBookModal.jsx                  : Specialized confirmation modal for deleting catalog books
 │   │   ├── RoleViewToggle.jsx                   : Admin-only Admin/User UI preview switch component (does not alter account role)
 │   │   ├── RoleViewToggle.css                   : Theme-adaptive segmented pill toggle styles (topbar, mobile, panel)
-│   │   ├── SolvedPyqCard.jsx                    : Reusable text-based Solved PYQ card supporting direct or expandable solution display
+│   │   ├── SolvedPyqCard.jsx                    : Reusable Solved PYQ card supporting expandable or direct Question/Answer view with masks
 │   │   ├── SolvedPyqContent.jsx                 : Safe inline <image>link</image> token parser & Drive-optimized image renderer for Solved PYQs
+│   │   ├── SolvedPyqProtectionLayers.jsx        : Shared tamper-guarded container providing interaction mask, repeating user watermark, and privacy curtain
 │   │   ├── SpotlightSection.jsx                 : Unified course spotlight showcase with capsule pill tabs and auto-scrolling marquee
 │   │   └── TopBar.jsx                           : Top header bar with social links, Admin/User view toggle, scroll-direction show/hide, user dropdown
 │   ├── context/
@@ -140,8 +141,8 @@ ExamFobiya/
 │   │   ├── ResetPassword.css                    : Glassmorphism styles, animated criteria SVGs, theme contrast rules
 │   │   ├── Search.jsx                           : Global cross-entity search results view with in-page PDF preview modal
 │   │   ├── Settings.jsx                         : User profile settings (username, password update, saved library tabs)
-│   │   ├── SolvedPyqs.jsx                       : Text-based Solved PYQ's explorer with inline admin add/edit modal & filters
-│   │   ├── SolvedPyqs.css                       : Theme-compatible styles for Solved PYQ's page, cards, and add/edit modal
+│   │   ├── SolvedPyqs.jsx                       : Text-based Solved PYQ's explorer (BCA/DCA/PGDCA) with toggleable filters, search, & Admin add/edit modal
+│   │   ├── SolvedPyqs.css                       : Theme-compatible styles for live Solved PYQ's cards, inline images, masks, and Admin modal
 │   │   ├── TermsAndConditions.jsx               : User agreement and service terms
 │   │   ├── UploadQuestions.jsx                  : Batch question / PDF uploader with AI parsing and DOCX ingestion
 │   │   ├── Welcome.jsx                          : Post-signup onboarding welcome screen
@@ -161,16 +162,19 @@ ExamFobiya/
 │   │   ├── TestingHub.jsx                       : Real-admin-only Testing Lab index listing sandbox experiments
 │   │   ├── TestingHub.css                       : Theme-compatible styles for Testing Lab hub
 │   │   ├── TestHome.jsx                         : Sandbox copy of Home.jsx for testing ideas safely at /testing/home
-│   │   └── TestHome.css                         : Scoped style overrides (.testing-home-container) for the copied Home page
+│   │   ├── TestHome.css                         : Scoped style overrides (.testing-home-container) for the copied Home page
+│   │   ├── TestSolvedPyqCard.jsx                : Unified Question + Answer block without question numbering for Testing Lab Solved PYQs
+│   │   ├── TestSolvedPyqs.jsx                   : Testing Lab Solved PYQs prototype (/testing/solved-pyqs) with Course->Uni->Subject drill-down & capture deterrents
+│   │   └── TestSolvedPyqs.css                   : Theme-compatible styles for Testing Lab Solved PYQs full-width Q&As, open filters, & protection layers
 │   ├── utils/
 │   │   ├── api.js                               : Dynamic backend URL resolver (DEV: 127.0.0.1:5000, PROD: VITE_API_URL) and warmBackend helper
-│   │   ├── contentProtection.js                 : Non-admin overlay mask integrity verifier, MutationObserver tamper guard, and copy/selection blocker
+│   │   ├── contentProtection.js                 : Non-admin mask/watermark integrity verifier, MutationObserver tamper guard, copy blocker & screen-capture deterrent
 │   │   ├── csvExporter.js                       : Client-side CSV generator for exportable data
 │   │   ├── devlysConverter.js                   : Legacy DevLys 010 ASCII-to-Unicode Devanagari converter (for Noto Sans Devanagari)
 │   │   ├── documentUtils.js                     : Lazy-loaded PDF baseline extraction (pdfjs-dist) & DOCX conversion (mammoth)
 │   │   ├── imageUtils.js                        : Google Drive / Googleusercontent WebP cover URL optimizer (direct lh3 endpoint)
 │   │   ├── routes.js                            : Shared lazy route loader map and idle/hover route prefetch utilities
-│   │   ├── solvedPyqUtils.js                    : Shared helpers for normalizing, sorting, and formatting multi-year Solved PYQ values
+│   │   ├── solvedPyqUtils.js                    : Shared Solved PYQs courses, universities, ABVU subject maps, and multi-year normalization helpers
 │   │   ├── useNetworkQuality.js                 : Bandwidth throughput probe monitoring speed in Mbps with head-start preload
 │   │   ├── usePWAInstall.js                     : Hook capturing beforeinstallprompt event
 │   │   └── useSEO.js                            : Dynamic document title, keywords, robots directives (auto noindex, nofollow for /testing*), OpenGraph manager
@@ -424,8 +428,8 @@ C. Maintenance Guard Flow:
      * pdfsLoaded: boolean
    - Methods:
      * ensureQuestionPdfsLoaded() / ensureQuestionsLoaded() / ensureUniversitiesLoaded() -> void
-     * addSolvedPyq({ question, solution, years, year, subject, course }) -> Promise<string (docId)> (Target: /courses/solved_pyqs/items; years/year optional multi-year; notifies IndexNow for '/solved-pyqs')
-     * updateSolvedPyq(id, { question, solution, years, year, subject, course }) -> Promise<void> (years/year optional multi-year)
+     * addSolvedPyq({ question, solution, years, year, subject, university, course }) -> Promise<string (docId)> (Target: /courses/solved_pyqs/items; years/year and university optional; notifies IndexNow for '/solved-pyqs')
+     * updateSolvedPyq(id, { question, solution, years, year, subject, university, course }) -> Promise<void> (years/year and university optional)
      * deleteSolvedPyq(id) -> Promise<void>
      * addQuestion(newQuestion) -> Promise<void> (Target: /courses/{course}/subjects/{subject}/questions)
      * updateQuestion(id, updates, parentPath) -> Promise<void>
@@ -570,10 +574,12 @@ C. Maintenance Guard Flow:
       * onAfterToggle (function, optional): Optional callback invoked after toggling
     - Behavior: Renders only when isActualAdmin is true. Toggles AuthContext viewMode between Admin and User UI preview without altering the Firebase account role.
 
-14b. SolvedPyqCard:
-    - File: src/components/SolvedPyqCard.jsx
-    - Props: { pyq, isExpanded, onToggleExpand, alwaysShowSolution, isAdmin, onEdit, onDelete }
-    - Behavior: Renders a sectioned Solved PYQ card (Course badge, Subject, one pill per Year, Question, Answer, and optional Admin Edit/Delete buttons) using solvedPyqUtils (src/utils/solvedPyqUtils.js) and SolvedPyqContent (src/components/SolvedPyqContent.jsx) to safely split `<image>link</image>` tokens into ordered text fragments and Drive-optimized WebP diagrams (with thumbnail/uc fallbacks and `stripSolvedPyqImageTags` for search matching). When alwaysShowSolution is true (used on SolvedPyqs.jsx), renders the Answer block directly without a View/Hide Answer button; when false (used on Search.jsx), uses the View/Hide Answer accordion. For non-admin users (!isAdmin), both Question (.solution-section-details) and Solution (.solved-pyq-solution-box) regions are covered by responsive full-area transparent masks (.solved-pyq-content-mask), block selection/copy/context-menu events (.solved-pyq-protected-area), and run useTamperGuard (MutationObserver + computed-style geometry verification, tracking mediaRevision on image fallback) to replace card content with a tamper notice if modified via page inspection. Admins bypass all masks and protection checks. Shared between SolvedPyqs.jsx and Search.jsx.
+14b. SolvedPyqCard, SolvedPyqProtectionLayers & TestSolvedPyqCard:
+    - Files: src/components/SolvedPyqCard.jsx, src/components/SolvedPyqProtectionLayers.jsx, src/testing/TestSolvedPyqCard.jsx
+    - Props (SolvedPyqCard): { pyq, isExpanded, onToggleExpand, alwaysShowSolution, isAdmin, onEdit, onDelete }
+    - Behavior (SolvedPyqCard): Shared card used on live SolvedPyqs.jsx and Search.jsx. Renders course badge, subject, optional year pills, Admin Edit/Delete actions, and formatted Question + Answer via SolvedPyqContent (supporting `<image>drive_link</image>` tokens). For non-admin users (!isAdmin), attaches copy/context/drag blocking handlers, transparent overlays (.solved-pyq-content-mask), and MutationObserver/geometry tamper guards via useTamperGuard.
+    - Props (SolvedPyqProtectionLayers): { isAdmin, isObscured, obscureReason, watermarkText, resetKey, className, children }
+    - Behavior (SolvedPyqProtectionLayers & TestSolvedPyqCard): Used in Testing Lab (`/testing/solved-pyqs`). TestSolvedPyqCard renders continuous unified Question + Answer blocks without question numbering, while SolvedPyqProtectionLayers wraps content for non-admin users with a transparent interaction mask (`touch-action: pan-y`), repeating theme-adaptive user-identifying SVG watermark, `useTamperGuard` (mask + watermark verification), and automatic blackout privacy curtain triggered on tab/app blur, visibility change, or screenshot/print shortcuts. Admins bypass all protection layers.
 
 15. SpotlightSection:
     - File: src/components/SpotlightSection.jsx
@@ -607,7 +613,7 @@ C. Maintenance Guard Flow:
    - The live Programming Solutions content includes the BCA Python Programming question bank through Question 150, the PGDCA Programming using C & C++ bank with 68 C and 66 C++ solutions, and 45 C# solutions for BCA Programming in .NET (Questions 1–31 and 33–46; Question 32 is omitted because the supplied prompt was incomplete). Records remain stored in the book document's `programmingSolutions` array.
 
 4b. SolvedPyqs (src/pages/SolvedPyqs.jsx):
-    - Features: Solved PYQ's repository matching the shared 95% / max-width: 100rem page shell. Includes course filter pills (All, BCA, DCA, PGDCA, plus custom courses), live search across question/solution/subject/year(s)/course (stripping `<image>...</image>` URLs via stripSolvedPyqImageTags), dropdown filters (Course, Year, Subject matching individual years via extractSolvedPyqYears), direct inline solution display on every card (via SolvedPyqCard alwaysShowSolution without a View Solution toggle button), document-level protected copy/selection blocking (useProtectedCopyBlock) alongside per-card non-admin Question/Solution masks and inspection tamper guards (exempting Admins), and an admin-only Add/Edit modal ordered as: Course (required), Subject (required), Year (optional multi-select checkboxes supporting multiple years per question plus Clear button), Question (required; textarea with `<image>link</image>` hint, docked `Convert DevLys 010 to Noto Sans Devnagari` selected-text button, collapsible `i` inline-image tutorial reusing `.solution-description-info-btn` / `.solution-description-help`, and conditional live preview), and Answer (required; textarea with `<image>link</image>` hint, docked `Convert DevLys 010 to Noto Sans Devnagari` selected-text button, `i` tutorial, and conditional live preview), plus a standalone bottom `DevLys 010 to Noto Sans Devnagari Converter` box with full-text Convert, Copy, and Clear actions, plus Delete confirmation. Non-logged-in visitors see an inline login gate instead of questions.
+    - Features: Live Solved PYQ's repository at `/solved-pyqs` (BCA, DCA, PGDCA) with course tabs, search input, toggleable Filters panel (Course, Year, Subject, Clear Filters), direct Question + Answer SolvedPyqCard list with Show More pagination, non-admin `useProtectedCopyBlock` & mask guards, DevLys 010 converter, and admin-only Add/Edit modal. Non-logged-in visitors see an inline login gate.
 
 5. AdminDashboard (src/pages/AdminDashboard.jsx):
    - Features: Multi-tab administrative portal with progressive rendering and admin-gated parallel data loading (MainContent checks auth once at startup and preloads /admin + parallel telemetry strictly for already-authenticated admins; guests, regular users, and sessions logging in later skip startup preload, while verified admins mounting /admin fetch all 5 sections in parallel with localStorage caching and skeleton placeholders):
@@ -637,7 +643,7 @@ C. Maintenance Guard Flow:
 11. Login (src/pages/Login.jsx):
     - Features: Interactive 3D book-flip authentication portal styled with cloth cover, edge-leaf depth, and running heads:
       * User Portal: Chapter landing featuring side-by-side "USER LOGIN" and "REGISTER" CTA buttons; opens email/password login (with standardized placeholders "Enter your email" and "Enter your password") and One-Click Google Sign-In with 3D leaf-flip animation. Once flipped, action buttons are automatically removed from the chapter page.
-      * Register Portal: Chapter landing; clicking "REGISTER" flips the left leaf over to reveal the "Register" chapter on the left page (with action buttons removed) and the registration textboxes (RegisterBox) on the right page, complete with email ("Enter your email"), password ("Enter your password"), confirm password, OTP verification (/send-otp, /api/verify-otp), and seamless switching between Login and Register.
+      * Register Portal: Chapter landing; clicking "REGISTER" flips the left leaf over to reveal the "Register" chapter on the left page (with action buttons removed) and the registration form (RegisterBox) on the right page, complete with email ("Enter your email"), password ("Enter your password"), confirm password, shared Google Sign-In button ("Continue with Google"), and seamless switching between Login and Register.
       * Admin Portal: Chapter landing with "ADMIN LOGIN" CTA; reveals vertically centered email/password login with strict backend role verification (/api/check-admin). Once flipped, action buttons are automatically removed from the chapter page. The base right page is exclusively dedicated to the Admin Portal, eliminating duplicate DOM inputs.
       * Forgot Password Portal: Interactive right-to-left 3D page flip transition (.lb-leaf--forgot) triggered by clicking "Forgot Password?" from either User Login or Admin Login. As the right page turns over to the left (0deg to -180deg), it reveals Chapter "Forgot Password" on the left page (folio 4) with account recovery overview and displays the Forgot Password form (ForgotPasswordBox, folio 5) on the right page for entering email, OTP code verification, and new password creation. The redundant "Back to contents" button is omitted from the right form page, keeping it solely on the left Chapter page. Clicking "Back to Login" (styled with a blue underline) smoothly flips the leaf back from left to right (1200ms) to restore the login form. Clicking "Back to contents" from the Forgot Password page preserves `forgotState` (`closing-to-cover`) throughout the 1200ms closing duration, flipping smoothly and directly from Forgot Password to the Contents cover without intermediate portal flashes for both user and admin roles.
       * Transition Architecture:
@@ -691,10 +697,11 @@ C. Maintenance Guard Flow:
     - Design Details: Page-scoped CSS custom properties (`--w-accent`, `--w-surface`, `--w-surface-soft`, `--w-surface-muted`, `--w-border`) tuned across all 7 themes (light, dark, midnight, vintage, ocean, nord, sunset) for consistent text contrast and zero emojis.
     - Indexing Policy: Excluded from search indexing via `useSEO({ noindex: true })` (`noindex, follow`), omitted from `public/sitemap.xml` and `scripts/generate-seo-pages.js`, and served with `X-Robots-Tag: noindex, follow` headers in `firebase.json` and `vercel.json` (while remaining crawlable in `public/robots.txt` so crawlers process the `noindex` directive).
 
-19. Testing Lab & Copied Home Page (src/testing/TestingHub.jsx, src/testing/TestHome.jsx):
+19. Testing Lab, Copied Home Page & Solved PYQs Redesign (src/testing/TestingHub.jsx, src/testing/TestHome.jsx, src/testing/TestSolvedPyqs.jsx):
     - Access: Protected via `ProtectedRoute requireRealAdmin` and allowed on `/testing/*` in `MaintenanceGuard` for real admins even when previewing as a standard User.
-    - TestingHub (/testing): Displays active UI preview mode with RoleViewToggle (`panel` variant) and links to active prototype pages.
+    - TestingHub (/testing): Displays active UI preview mode with RoleViewToggle (`panel` variant) and links to active prototype pages registered in `src/testing/testingPages.js`.
     - TestHome (/testing/home): Editable copy of Home.jsx reusing NewArrivals, BestSeller, SpotlightSection, and Home.css with `.testing-home-container` scope in TestHome.css and `noindex: true, nofollow: true` SEO directive.
+    - TestSolvedPyqs (/testing/solved-pyqs): Redesigned Solved PYQs prototype matching the full-width 95% / max-width: 100rem shell, displaying PGDCA & DCA only (BCA omitted for now), search bar without Filter toggle button, always-open inline filter row directly below (`Course`, `University`, archived-year `Subject`, and padded `Clear Filters` at the end of the row), University -> Subject accordion drill-down (`Atal Bihari Vajpayee University` with 6 syllabus subjects per course; `CV Raman University` empty notice) with right-pointing `>` arrows rotating downwards `v` when active, active subject Q&As rendered as continuous unified TestSolvedPyqCard blocks (no question numbering) with `Show More` pagination and `Other Subjects` list below, non-admin capture deterrents (`SolvedPyqProtectionLayers`, `useProtectedCopyBlock`, `useScreenCaptureDeterrent`, `@media print` hide, `Permissions-Policy: display-capture=()`), and Admin Add/Edit modal with University + custom subject support & DevLys 010 converter.
     - Indexing Exclusion: Disallowed in `public/robots.txt` (`/testing`, `/testing/`), excluded from `public/sitemap.xml` and `scripts/generate-seo-pages.js`, served with `X-Robots-Tag: noindex, nofollow` headers in `firebase.json` and `vercel.json`, and automatically enforced with `noindex, nofollow` across all `/testing` and `/testing/*` paths by `useSEO.js` (`isTestingRoutePath`) and `App.jsx` (`MainContent`).
 
 ================================================================================
@@ -766,10 +773,11 @@ A. Collections & Data Schemas:
       * years: string[] (optional, e.g. ["2024", "2022"] or [])
       * year: string (optional comma-joined display/legacy field, e.g. "2024, 2022" or "")
       * subject: string
-      * course: string (e.g. "BCA")
+      * university: string (e.g. "Atal Bihari Vajpayee University" | "CV Raman University")
+      * course: string (e.g. "PGDCA" | "DCA")
       * createdAt: string (ISO timestamp)
       * updatedAt: string (ISO timestamp)
-    - Security: Covered by match /courses/{course} (requires request.auth != null when course == 'solved_pyqs'; public read for other courses, admin write for all). Also gated client-side in QuestionContext, SolvedPyqs, and Search.
+    - Security: Covered by match /courses/{course} (requires request.auth != null when course == 'solved_pyqs'; public read for other courses, admin write for all). Also gated client-side in QuestionContext, SolvedPyqs, TestSolvedPyqs, and Search.
 
 5. /universities/{universityId}
    - Document ID: Auto-generated string

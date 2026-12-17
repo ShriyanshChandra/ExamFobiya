@@ -34,4 +34,14 @@ export const TESTING_PAGES = [
     description:
       'Editable copy of the ExamFobiya Home page with hero, course cards, New Arrivals, Best Sellers, and Spotlight releases.',
   },
+  {
+    id: 'solved-pyqs-redesign',
+    tag: 'Idea 02',
+    name: 'Solved PYQs Redesign',
+    route: '/testing/solved-pyqs',
+    createdAt: '2026-12-17',
+    lastModified: '2026-12-17',
+    description:
+      'Redesigned Solved PYQs flow (PGDCA & DCA, Atal Bihari Vajpayee & CV Raman Universities, subject drill-down, open filter row, Show More, Other Subjects, and capture deterrents).',
+  },
 ];
