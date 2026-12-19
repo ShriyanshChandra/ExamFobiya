@@ -18,7 +18,6 @@ import {
 } from '../utils/contentProtection';
 import { convertDevLysToUnicode } from '../utils/devlysConverter';
 import {
-  ABVU_SUBJECTS_BY_COURSE,
   ATAL_BIHARI_UNIVERSITY,
   EMPTY_SUBJECT_QA_MESSAGE,
   SOLVED_PYQ_COURSES,
@@ -182,18 +181,19 @@ const TestSolvedPyqs = () => {
     if (selectedCourse) {
       const seen = new Set();
       const entries = [];
-      const uniToUse = selectedUniversity || ATAL_BIHARI_UNIVERSITY;
-      getSubjectsForCourseAndUniversity(selectedCourse, uniToUse, enabledPyqs).forEach((subject) => {
-        const key = normalizeTextKey(subject);
-        if (key && !seen.has(key)) {
-          seen.add(key);
-          entries.push({
-            subject,
-            course: selectedCourse,
-            university: uniToUse,
-            label: subject
-          });
-        }
+      getUniversitiesForCourse(selectedCourse, enabledPyqs).forEach((uni) => {
+        getSubjectsForCourseAndUniversity(selectedCourse, uni, enabledPyqs).forEach((subject) => {
+          const key = normalizeTextKey(subject);
+          if (key && !seen.has(key)) {
+            seen.add(key);
+            entries.push({
+              subject,
+              course: selectedCourse,
+              university: uni,
+              label: subject
+            });
+          }
+        });
       });
       enabledPyqs.forEach((item) => {
         if (normalizeTextKey(item.course) !== normalizeTextKey(selectedCourse)) return;
@@ -1409,17 +1409,17 @@ const TestSolvedPyqs = () => {
       {/* Delete Confirmation Modal */}
       <ConfirmationModal
         isOpen={Boolean(deleteTarget)}
+        onClose={() => !deleting && setDeleteTarget(null)}
+        onConfirm={handleDeleteConfirm}
         title="Delete Solved PYQ"
         message={
           deleteTarget
             ? `Are you sure you want to delete this Solved PYQ (${deleteTarget.course || ''} - ${deleteTarget.subject || ''}${deleteTargetYearsText ? `, ${deleteTargetYearsText}` : ''})? This action cannot be undone.`
             : ''
         }
-        confirmText={deleting ? 'Deleting...' : 'Delete'}
-        cancelText="Cancel"
-        confirmType="danger"
-        onConfirm={handleDeleteConfirm}
-        onCancel={() => !deleting && setDeleteTarget(null)}
+        variant="danger"
+        confirmLabel={deleting ? 'Deleting...' : 'Delete'}
+        cancelLabel="Cancel"
       />
     </div>
   );

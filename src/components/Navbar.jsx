@@ -222,7 +222,7 @@ const Navbar = ({ setSearchQuery }) => {
               {...navLinkProps('/solved-pyqs')}
             >
               <span className="nav-label-badge-anchor">
-                <span>Solved PYQ&apos;s</span>
+                <span>Solved PYQs</span>
                 <span className="nav-new-badge" aria-label="New">NEW</span>
               </span>
             </Link>

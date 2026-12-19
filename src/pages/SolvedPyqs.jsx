@@ -1,72 +1,118 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { useBooks } from '../context/BookContext';
 import { useQuestions } from '../context/QuestionContext';
+import ConfirmationModal from '../components/ConfirmationModal';
+import Loader from '../components/Loader';
 import SolvedPyqCard from '../components/SolvedPyqCard';
 import SolvedPyqContent, {
   hasSolvedPyqImageTags,
   stripSolvedPyqImageTags
 } from '../components/SolvedPyqContent';
-import ConfirmationModal from '../components/ConfirmationModal';
-import Loader from '../components/Loader';
+import SolvedPyqProtectedContainer from '../components/SolvedPyqProtectionLayers';
 import { isAdminUser } from '../services/AnalyticsService';
-import { useProtectedCopyBlock } from '../utils/contentProtection';
+import {
+  useProtectedCopyBlock,
+  useScreenCaptureDeterrent
+} from '../utils/contentProtection';
 import { convertDevLysToUnicode } from '../utils/devlysConverter';
 import {
+  ATAL_BIHARI_UNIVERSITY,
+  EMPTY_SUBJECT_QA_MESSAGE,
+  SOLVED_PYQ_COURSES,
+  SOLVED_PYQ_UNIVERSITIES,
   extractSolvedPyqYears,
   formatSolvedPyqYears,
+  getSubjectsForCourseAndUniversity,
+  getUniversitiesForCourse,
+  isSolvedPyqCourseEnabled,
+  normalizeTextKey,
+  normalizeUniversityName,
   sortYearsDescending
 } from '../utils/solvedPyqUtils';
 import useSEO from '../utils/useSEO';
 import './ProgrammingSolutions.css';
 import './SolvedPyqs.css';
 
-const DEFAULT_COURSE_TABS = ['BCA', 'DCA', 'PGDCA'];
 const CURRENT_YEAR = new Date().getFullYear();
 const PYQ_YEAR_OPTIONS = Array.from({ length: 16 }, (_, index) => String(CURRENT_YEAR - index));
-const INITIAL_RESULTS_COUNT = 7;
-const RESULTS_BATCH_SIZE = 10;
+const INITIAL_QA_COUNT = 7;
+const QA_BATCH_SIZE = 10;
+const CUSTOM_SUBJECT_VALUE = '__custom_subject__';
 
 const EMPTY_FORM = {
   course: '',
+  university: ATAL_BIHARI_UNIVERSITY,
   subject: '',
+  customSubject: '',
   years: [],
   question: '',
   solution: ''
 };
 
+const getLatestYearSortValue = (pyq) => {
+  const years = sortYearsDescending(extractSolvedPyqYears(pyq));
+  const firstYear = Number(years[0]);
+  return Number.isFinite(firstYear) ? firstYear : -1;
+};
+
+const sortPyqsByLatestYear = (items) =>
+  [...items].sort((a, b) => getLatestYearSortValue(b) - getLatestYearSortValue(a));
+
+const ChevronArrow = ({ isOpen = false }) => (
+  <svg
+    className={`solved-pyq-chevron${isOpen ? ' is-open' : ''}`}
+    xmlns="http://www.w3.org/2000/svg"
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.4"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <polyline points="9 18 15 12 9 6" />
+  </svg>
+);
+
 const SolvedPyqs = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, loading: authLoading } = useAuth();
-  const isAdmin = isAdminUser(user);
-  useProtectedCopyBlock(Boolean(user) && !isAdmin);
-  const { books, loading: booksLoading } = useBooks();
+  const { user, loading: authLoading, viewMode } = useAuth();
+  const isRealAdmin = isAdminUser(user);
+  const isAdmin = isRealAdmin && viewMode === 'admin';
+  const protectionEnabled = Boolean(user) && !isAdmin;
+
+  useProtectedCopyBlock(protectionEnabled);
+  const { isObscured, obscureReason, watermarkText } = useScreenCaptureDeterrent({
+    enabled: protectionEnabled,
+    user
+  });
+
   const {
-    questionPdfs,
     solvedPyqs,
     solvedPyqsLoading,
     addSolvedPyq,
     updateSolvedPyq,
     deleteSolvedPyq
-  } = useQuestions({ subscribePdfs: isAdmin });
+  } = useQuestions({ subscribePdfs: isRealAdmin });
 
   useSEO({
-    title: "Solved PYQ's for BCA, DCA & PGDCA",
-    description: "Browse and study text-based solved previous year questions (Solved PYQ's) for BCA, DCA, and PGDCA organized by course, subject, and year.",
+    title: 'Solved PYQs for PGDCA & DCA',
+    description: 'Browse and study solved previous year questions (Solved PYQs) for PGDCA and DCA organized by university and subject.',
     path: '/solved-pyqs'
   });
 
-  const [selectedCourseTab, setSelectedCourseTab] = useState('');
+  // Drill-down & Search state
+  // Note: Year filter is archived for now and replaced by Subject filter.
+  const [selectedCourse, setSelectedCourse] = useState('');
+  const [selectedUniversity, setSelectedUniversity] = useState('');
+  const [selectedSubject, setSelectedSubject] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
-  const [showFilters, setShowFilters] = useState(false);
-  const [filters, setFilters] = useState({
-    course: '',
-    year: '',
-    subject: ''
-  });
-  const [visibleResultCount, setVisibleResultCount] = useState(INITIAL_RESULTS_COUNT);
+  const [visibleResultCount, setVisibleResultCount] = useState(INITIAL_QA_COUNT);
+  const [mediaRevision, setMediaRevision] = useState(0);
 
   // Add / Edit modal state
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
@@ -81,8 +127,10 @@ const SolvedPyqs = () => {
   const [converterCopied, setConverterCopied] = useState(false);
   const questionTextareaRef = useRef(null);
   const solutionTextareaRef = useRef(null);
+  const subjectPanelRef = useRef(null);
+  const searchInputRef = useRef(null);
 
-  // Delete & Feedback state
+  // Delete & feedback state
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [feedback, setFeedback] = useState(null);
@@ -94,17 +142,175 @@ const SolvedPyqs = () => {
     }, 5000);
   };
 
-  // Support opening Edit directly when navigated from global Search
-  useEffect(() => {
-    const incomingEdit = location.state?.editPyq;
-    if (incomingEdit && isAdmin) {
-      openEditModal(incomingEdit);
-      window.history.replaceState({}, document.title);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.state, isAdmin]);
+  const handleMediaChange = useCallback(() => {
+    setMediaRevision((rev) => rev + 1);
+  }, []);
 
-  // Lock background page scroll while modal is open
+  // Only expose enabled courses (PGDCA & DCA; BCA removed for now)
+  const enabledPyqs = useMemo(
+    () => solvedPyqs.filter((item) => isSolvedPyqCourseEnabled(item.course)),
+    [solvedPyqs]
+  );
+
+  // Universities shown for selected course (or default list in filter bar)
+  const universitiesForCourse = useMemo(() => {
+    if (!selectedCourse) return SOLVED_PYQ_UNIVERSITIES;
+    return getUniversitiesForCourse(selectedCourse, enabledPyqs);
+  }, [selectedCourse, enabledPyqs]);
+
+  // Subject list when inside a specific Course + University
+  const subjectsForCourseAndUni = useMemo(() => {
+    if (!selectedCourse || !selectedUniversity) return [];
+    return getSubjectsForCourseAndUniversity(selectedCourse, selectedUniversity, enabledPyqs);
+  }, [selectedCourse, selectedUniversity, enabledPyqs]);
+
+  // Options for the open Subject filter dropdown
+  const subjectDropdownOptions = useMemo(() => {
+    if (selectedCourse && selectedUniversity) {
+      return subjectsForCourseAndUni.map((subject) => ({
+        subject,
+        course: selectedCourse,
+        university: selectedUniversity,
+        label: subject
+      }));
+    }
+
+    if (selectedCourse) {
+      const seen = new Set();
+      const entries = [];
+      getUniversitiesForCourse(selectedCourse, enabledPyqs).forEach((uni) => {
+        getSubjectsForCourseAndUniversity(selectedCourse, uni, enabledPyqs).forEach((subject) => {
+          const key = normalizeTextKey(subject);
+          if (key && !seen.has(key)) {
+            seen.add(key);
+            entries.push({
+              subject,
+              course: selectedCourse,
+              university: uni,
+              label: subject
+            });
+          }
+        });
+      });
+      enabledPyqs.forEach((item) => {
+        if (normalizeTextKey(item.course) !== normalizeTextKey(selectedCourse)) return;
+        const subj = String(item.subject || '').trim().replace(/\s+/g, ' ');
+        const key = normalizeTextKey(subj);
+        if (key && !seen.has(key)) {
+          seen.add(key);
+          entries.push({
+            subject: subj,
+            course: selectedCourse,
+            university: normalizeUniversityName(item.university) || ATAL_BIHARI_UNIVERSITY,
+            label: subj
+          });
+        }
+      });
+      return entries;
+    }
+
+    // No course selected yet: show PGDCA + DCA presets and any extra subjects from Firestore
+    const seen = new Set();
+    const entries = [];
+    SOLVED_PYQ_COURSES.forEach((course) => {
+      const uniList = selectedUniversity
+        ? [selectedUniversity]
+        : getUniversitiesForCourse(course, enabledPyqs);
+      uniList.forEach((uni) => {
+        getSubjectsForCourseAndUniversity(course, uni, enabledPyqs).forEach((subject) => {
+          const key = `${normalizeTextKey(course)}::${normalizeTextKey(subject)}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            entries.push({
+              subject,
+              course,
+              university: uni,
+              label: `${subject} (${course})`
+            });
+          }
+        });
+      });
+    });
+    return entries;
+  }, [selectedCourse, selectedUniversity, subjectsForCourseAndUni, enabledPyqs]);
+
+  // Precomputed Q&A count by normalized subject under selectedCourse + selectedUniversity
+  const subjectCountsMap = useMemo(() => {
+    const counts = new Map();
+    if (!selectedCourse || !selectedUniversity) return counts;
+    const targetCourseKey = normalizeTextKey(selectedCourse);
+    const targetUniKey = normalizeTextKey(selectedUniversity);
+
+    enabledPyqs.forEach((item) => {
+      if (normalizeTextKey(item.course) !== targetCourseKey) return;
+      if (normalizeTextKey(normalizeUniversityName(item.university)) !== targetUniKey) return;
+      const subjectKey = normalizeTextKey(item.subject);
+      if (!subjectKey) return;
+      counts.set(subjectKey, (counts.get(subjectKey) || 0) + 1);
+    });
+    return counts;
+  }, [enabledPyqs, selectedCourse, selectedUniversity]);
+
+  // Q&As for currently focused subject
+  const subjectPyqs = useMemo(() => {
+    if (!selectedCourse || !selectedUniversity || !selectedSubject) return [];
+    const targetCourseKey = normalizeTextKey(selectedCourse);
+    const targetUniKey = normalizeTextKey(selectedUniversity);
+    const targetSubjectKey = normalizeTextKey(selectedSubject);
+
+    const matched = enabledPyqs.filter((item) => {
+      if (normalizeTextKey(item.course) !== targetCourseKey) return false;
+      if (normalizeTextKey(normalizeUniversityName(item.university)) !== targetUniKey) return false;
+      return normalizeTextKey(item.subject) === targetSubjectKey;
+    });
+
+    return sortPyqsByLatestYear(matched);
+  }, [enabledPyqs, selectedCourse, selectedUniversity, selectedSubject]);
+
+  const otherSubjects = useMemo(() => {
+    if (!selectedSubject) return [];
+    const activeKey = normalizeTextKey(selectedSubject);
+    return subjectsForCourseAndUni.filter((subject) => normalizeTextKey(subject) !== activeKey);
+  }, [subjectsForCourseAndUni, selectedSubject]);
+
+  // Keyword search mode (when search input has text)
+  const trimmedSearchQuery = searchQuery.trim();
+  const searchMatches = useMemo(() => {
+    if (!trimmedSearchQuery) return [];
+    const q = trimmedSearchQuery.toLowerCase();
+
+    const matched = enabledPyqs.filter((item) => {
+      const itemUni = normalizeUniversityName(item.university);
+      if (selectedCourse && normalizeTextKey(item.course) !== normalizeTextKey(selectedCourse)) {
+        return false;
+      }
+      if (selectedUniversity && normalizeTextKey(itemUni) !== normalizeTextKey(selectedUniversity)) {
+        return false;
+      }
+      if (selectedSubject && normalizeTextKey(item.subject) !== normalizeTextKey(selectedSubject)) {
+        return false;
+      }
+
+      const itemYears = extractSolvedPyqYears(item);
+      return (
+        (item.question && stripSolvedPyqImageTags(item.question).toLowerCase().includes(q)) ||
+        (item.solution && stripSolvedPyqImageTags(item.solution).toLowerCase().includes(q)) ||
+        (item.subject && item.subject.toLowerCase().includes(q)) ||
+        (itemUni && itemUni.toLowerCase().includes(q)) ||
+        (item.course && item.course.toLowerCase().includes(q)) ||
+        itemYears.some((year) => year.toLowerCase().includes(q))
+      );
+    });
+
+    return sortPyqsByLatestYear(matched);
+  }, [enabledPyqs, trimmedSearchQuery, selectedCourse, selectedUniversity, selectedSubject]);
+
+  // Reset pagination when drill-down or search changes
+  useEffect(() => {
+    setVisibleResultCount(INITIAL_QA_COUNT);
+  }, [selectedCourse, selectedUniversity, selectedSubject, searchQuery]);
+
+  // Lock background page scroll while Add/Edit modal is open
   useEffect(() => {
     if (isFormModalOpen) {
       document.body.style.overflow = 'hidden';
@@ -119,151 +325,84 @@ const SolvedPyqs = () => {
     };
   }, [isFormModalOpen]);
 
-  // Close Add/Edit modal on Escape
-  useEffect(() => {
-    if (!isFormModalOpen) return undefined;
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape' && !saving) {
-        closeFormModal();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isFormModalOpen, saving]);
+  // Handlers for Course, University, Subject & Open Filter Row
+  const handleSelectCourse = (course, { toggle = true } = {}) => {
+    const nextCourse = toggle && selectedCourse === course ? '' : course;
+    setSelectedCourse(nextCourse);
+    setSelectedUniversity('');
+    setSelectedSubject('');
+  };
 
-  const courseTabs = useMemo(() => {
-    const extraCourses = Array.from(
-      new Set(
-        solvedPyqs
-          .map((item) => item.course?.trim())
-          .filter((course) => course && !DEFAULT_COURSE_TABS.includes(course))
-      )
-    ).sort((a, b) => a.localeCompare(b));
+  const handleToggleUniversity = (uni) => {
+    const normalized = normalizeUniversityName(uni);
+    if (selectedUniversity === normalized) {
+      setSelectedUniversity('');
+      setSelectedSubject('');
+    } else {
+      setSelectedUniversity(normalized);
+      setSelectedSubject('');
+    }
+  };
 
-    return [...DEFAULT_COURSE_TABS, ...extraCourses];
-  }, [solvedPyqs]);
+  const handleUniversityFilterChange = (event) => {
+    const nextUni = normalizeUniversityName(event.target.value);
+    setSelectedUniversity(nextUni);
+    setSelectedSubject('');
+  };
 
-  const uniqueCourses = useMemo(
-    () => [...new Set(solvedPyqs.map((item) => item.course).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
-    [solvedPyqs]
-  );
+  const handleSubjectSelect = (subject, { scroll = false } = {}) => {
+    setSelectedSubject(subject);
+    if (scroll && subjectPanelRef.current) {
+      window.requestAnimationFrame(() => {
+        subjectPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+  };
 
-  const uniqueYears = useMemo(() => {
-    const yearSet = new Set();
-    solvedPyqs.forEach((item) => {
-      extractSolvedPyqYears(item).forEach((year) => yearSet.add(year));
-    });
-    return sortYearsDescending([...yearSet]);
-  }, [solvedPyqs]);
+  const handleSubjectFilterChange = (event) => {
+    const chosenSubject = event.target.value;
+    if (!chosenSubject) {
+      setSelectedSubject('');
+      return;
+    }
 
-  const uniqueSubjects = useMemo(
-    () => [...new Set(solvedPyqs.map((item) => item.subject).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
-    [solvedPyqs]
-  );
-
-  // Derive available courses and per-course subjects from Books + Question PDFs + existing Solved PYQ's
-  const subjectsByCourse = useMemo(() => {
-    const map = {};
-    const addSubjectForCourse = (courseRaw, subjectRaw) => {
-      const course = courseRaw?.trim();
-      const subject = subjectRaw?.trim();
-      if (!course || !subject) return;
-      if (!map[course]) map[course] = new Set();
-      map[course].add(subject);
-    };
-
-    books.forEach((book) => addSubjectForCourse(book.category, book.title));
-    questionPdfs.forEach((pdf) => addSubjectForCourse(pdf.course, pdf.subject));
-    solvedPyqs.forEach((pyq) => addSubjectForCourse(pyq.course, pyq.subject));
-
-    return Object.fromEntries(
-      Object.entries(map).map(([course, subjectSet]) => [
-        course,
-        [...subjectSet].sort((a, b) => a.localeCompare(b))
-      ])
+    const match = subjectDropdownOptions.find(
+      (opt) => normalizeTextKey(opt.subject) === normalizeTextKey(chosenSubject)
     );
-  }, [books, questionPdfs, solvedPyqs]);
-
-  const availableCourseOptions = useMemo(() => {
-    const discovered = new Set(DEFAULT_COURSE_TABS);
-    books.forEach((book) => {
-      const category = book.category?.trim();
-      if (category) discovered.add(category);
-    });
-    questionPdfs.forEach((pdf) => {
-      const course = pdf.course?.trim();
-      if (course) discovered.add(course);
-    });
-    solvedPyqs.forEach((item) => {
-      const course = item.course?.trim();
-      if (course) discovered.add(course);
-    });
-    if (formState.course?.trim()) {
-      discovered.add(formState.course.trim());
+    if (match) {
+      setSelectedCourse(match.course);
+      setSelectedUniversity(match.university);
+      setSelectedSubject(match.subject);
+    } else {
+      setSelectedSubject(chosenSubject);
     }
-
-    const extraCourses = [...discovered]
-      .filter((course) => !DEFAULT_COURSE_TABS.includes(course))
-      .sort((a, b) => a.localeCompare(b));
-
-    return [...DEFAULT_COURSE_TABS, ...extraCourses];
-  }, [books, questionPdfs, solvedPyqs, formState.course]);
-
-  const availableSubjectsForCourse = useMemo(() => {
-    if (!formState.course) return [];
-    const list = subjectsByCourse[formState.course] || [];
-    const currentSubject = formState.subject?.trim();
-    if (currentSubject && !list.includes(currentSubject)) {
-      return [currentSubject, ...list].sort((a, b) => a.localeCompare(b));
-    }
-    return list;
-  }, [formState.course, formState.subject, subjectsByCourse]);
-
-  const availableYearOptions = useMemo(
-    () => sortYearsDescending([...PYQ_YEAR_OPTIONS, ...formState.years]),
-    [formState.years]
-  );
-
-  const filteredPyqs = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-
-    return solvedPyqs.filter((item) => {
-      const itemYears = extractSolvedPyqYears(item);
-      const matchesQuery = !q || (
-        (item.question && stripSolvedPyqImageTags(item.question).toLowerCase().includes(q)) ||
-        (item.solution && stripSolvedPyqImageTags(item.solution).toLowerCase().includes(q)) ||
-        (item.subject && item.subject.toLowerCase().includes(q)) ||
-        (item.course && item.course.toLowerCase().includes(q)) ||
-        itemYears.some((year) => year.toLowerCase().includes(q))
-      );
-
-      const matchesCourseTab = !selectedCourseTab || item.course === selectedCourseTab;
-      const matchesCourse = !filters.course || item.course === filters.course;
-      const matchesYear = !filters.year || itemYears.includes(filters.year);
-      const matchesSubject = !filters.subject || item.subject === filters.subject;
-
-      return matchesQuery && matchesCourseTab && matchesCourse && matchesYear && matchesSubject;
-    });
-  }, [solvedPyqs, searchQuery, selectedCourseTab, filters]);
-
-  // Reset pagination when filters or search change
-  useEffect(() => {
-    setVisibleResultCount(INITIAL_RESULTS_COUNT);
-  }, [searchQuery, selectedCourseTab, filters]);
-
-  const activeFilterCount = Object.values(filters).filter(Boolean).length;
-  const visibleResults = filteredPyqs.slice(0, visibleResultCount);
-  const remainingResults = Math.max(filteredPyqs.length - visibleResultCount, 0);
-
-  const handleFilterChange = (key, value) => {
-    setFilters((prev) => ({ ...prev, [key]: value }));
   };
 
   const clearFilters = () => {
-    setFilters({ course: '', year: '', subject: '' });
+    setSelectedCourse('');
+    setSelectedUniversity('');
+    setSelectedSubject('');
     setSearchQuery('');
-    setSelectedCourseTab('');
   };
+
+  const handleShowMore = (totalLength) => {
+    setVisibleResultCount((count) => Math.min(count + QA_BATCH_SIZE, totalLength));
+  };
+
+  // Add / Edit Modal Helpers
+  const modalSubjectOptions = useMemo(() => {
+    if (!formState.course || !formState.university) return [];
+    return getSubjectsForCourseAndUniversity(
+      formState.course,
+      formState.university,
+      enabledPyqs
+    );
+  }, [formState.course, formState.university, enabledPyqs]);
+
+  const modalYearOptions = useMemo(
+    () => sortYearsDescending([...PYQ_YEAR_OPTIONS, ...(formState.years || [])]),
+    [formState.years]
+  );
 
   const resetModalHelpers = () => {
     setFormError('');
@@ -275,20 +414,40 @@ const SolvedPyqs = () => {
   };
 
   const openAddModal = () => {
+    const defaultCourse = selectedCourse || '';
+    const defaultUni = selectedUniversity || ATAL_BIHARI_UNIVERSITY;
+    const defaultSubjects = defaultCourse
+      ? getSubjectsForCourseAndUniversity(defaultCourse, defaultUni, enabledPyqs)
+      : [];
+    const defaultSubject =
+      selectedSubject && defaultSubjects.includes(selectedSubject) ? selectedSubject : '';
+
     setEditingPyqId(null);
     setFormState({
       ...EMPTY_FORM,
-      course: selectedCourseTab || ''
+      course: defaultCourse,
+      university: defaultUni,
+      subject: defaultSubject
     });
     resetModalHelpers();
     setIsFormModalOpen(true);
   };
 
   const openEditModal = (pyq) => {
+    const course = (pyq.course || '').trim();
+    const university = normalizeUniversityName(pyq.university) || ATAL_BIHARI_UNIVERSITY;
+    const subject = (pyq.subject || '').trim();
+    const knownSubjects = course
+      ? getSubjectsForCourseAndUniversity(course, university, enabledPyqs)
+      : [];
+    const isPreset = !subject || knownSubjects.includes(subject);
+
     setEditingPyqId(pyq.id);
     setFormState({
-      course: (pyq.course || '').trim(),
-      subject: (pyq.subject || '').trim(),
+      course,
+      university,
+      subject: isPreset ? subject : CUSTOM_SUBJECT_VALUE,
+      customSubject: isPreset ? '' : subject,
       years: extractSolvedPyqYears(pyq),
       question: pyq.question || '',
       solution: pyq.solution || ''
@@ -296,6 +455,16 @@ const SolvedPyqs = () => {
     resetModalHelpers();
     setIsFormModalOpen(true);
   };
+
+  // Support opening Edit directly when navigated from global Search
+  useEffect(() => {
+    const incomingEdit = location.state?.editPyq;
+    if (incomingEdit && isAdmin) {
+      openEditModal(incomingEdit);
+      window.history.replaceState({}, document.title);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.state, isAdmin]);
 
   const closeFormModal = () => {
     if (saving) return;
@@ -305,14 +474,23 @@ const SolvedPyqs = () => {
     resetModalHelpers();
   };
 
-  const handleCourseSelectChange = (event) => {
-    const nextCourse = event.target.value;
-    const nextCourseSubjects = nextCourse ? (subjectsByCourse[nextCourse] || []) : [];
-    setFormState((prev) => ({
-      ...prev,
-      course: nextCourse,
-      subject: nextCourseSubjects.includes(prev.subject) ? prev.subject : ''
-    }));
+  const handleModalCourseOrUniChange = (field) => (event) => {
+    const nextValue = event.target.value;
+    setFormState((prev) => {
+      const nextCourse = field === 'course' ? nextValue : prev.course;
+      const nextUni = field === 'university' ? nextValue : prev.university;
+      const nextSubjects =
+        nextCourse && nextUni
+          ? getSubjectsForCourseAndUniversity(nextCourse, nextUni, enabledPyqs)
+          : [];
+      const keepSubject =
+        prev.subject === CUSTOM_SUBJECT_VALUE || nextSubjects.includes(prev.subject);
+      return {
+        ...prev,
+        [field]: nextValue,
+        subject: keepSubject ? prev.subject : ''
+      };
+    });
     if (formError) setFormError('');
   };
 
@@ -410,17 +588,23 @@ const SolvedPyqs = () => {
     event.preventDefault();
 
     const years = extractSolvedPyqYears(formState.years);
+    const resolvedSubject =
+      formState.subject === CUSTOM_SUBJECT_VALUE
+        ? formState.customSubject.trim()
+        : formState.subject.trim();
+
     const payload = {
       course: formState.course.trim(),
-      subject: formState.subject.trim(),
+      university: normalizeUniversityName(formState.university),
+      subject: resolvedSubject,
       years,
       year: formatSolvedPyqYears(years),
       question: formState.question.trim(),
       solution: formState.solution.trim()
     };
 
-    if (!payload.course || !payload.subject || !payload.question || !payload.solution) {
-      setFormError('Please fill in all required fields: Course, Subject, Question, and Answer.');
+    if (!payload.course || !payload.university || !payload.subject || !payload.question || !payload.solution) {
+      setFormError('Please fill in all required fields: Course, University, Subject, Question, and Answer.');
       return;
     }
 
@@ -552,28 +736,34 @@ const SolvedPyqs = () => {
     );
   };
 
+  const visibleSubjectPyqs = subjectPyqs.slice(0, visibleResultCount);
+  const remainingSubjectPyqs = Math.max(subjectPyqs.length - visibleResultCount, 0);
+  const visibleSearchResults = searchMatches.slice(0, visibleResultCount);
+  const remainingSearchResults = Math.max(searchMatches.length - visibleResultCount, 0);
   const deleteTargetYearsText = formatSolvedPyqYears(deleteTarget);
 
   return (
     <div className="questions-container solved-pyqs-page">
       <div className="questions-content container">
-        <h1>Solved PYQ&apos;s</h1>
+        <h1>Solved PYQs</h1>
 
+        {feedback && (
+          <div className={`solved-pyq-feedback ${feedback.type}`} role="status">
+            {feedback.message}
+          </div>
+        )}
+
+        {/* Course Tabs (PGDCA & DCA only; BCA removed for now) + Admin Add Button above search bar */}
         <div className="solved-pyqs-top-row">
-          <div className="lang-tabs-section" style={{ margin: 0 }}>
-            <button
-              type="button"
-              className={`lang-tab-pill${selectedCourseTab === '' ? ' active' : ''}`}
-              onClick={() => setSelectedCourseTab('')}
-            >
-              All
-            </button>
-            {courseTabs.map((course) => (
+          <div className="lang-tabs-section" style={{ margin: 0 }} role="tablist" aria-label="Filter by course">
+            {SOLVED_PYQ_COURSES.map((course) => (
               <button
                 key={course}
                 type="button"
-                className={`lang-tab-pill${selectedCourseTab === course ? ' active' : ''}`}
-                onClick={() => setSelectedCourseTab((prev) => (prev === course ? '' : course))}
+                role="tab"
+                aria-selected={selectedCourse === course}
+                className={`lang-tab-pill ${selectedCourse === course ? 'active' : ''}`}
+                onClick={() => handleSelectCourse(course)}
               >
                 {course}
               </button>
@@ -583,118 +773,137 @@ const SolvedPyqs = () => {
           {isAdmin && (
             <button
               type="button"
-              onClick={openAddModal}
               className="uq-upload-btn"
+              onClick={openAddModal}
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <line x1="12" y1="5" x2="12" y2="19"></line>
-                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
               </svg>
               <span>Add Solved PYQ</span>
             </button>
           )}
         </div>
 
-        {feedback && (
-          <div className={`solved-pyq-feedback ${feedback.type}`} role="status">
-            {feedback.message}
-          </div>
-        )}
-
-        {/* Search Bar + Filter Toggle */}
-        <div className="search-section">
+        {/* Search Bar + Always-Open Inline Filters Row (no filter toggle button, no enclosing box) */}
+        <div className="search-section solved-pyq-search-section">
           <div className="search-input-wrapper">
             <input
+              ref={searchInputRef}
               id="solved-pyqs-search-input"
               name="search"
               type="text"
-              placeholder="Search by question, answer, subject, year, or course..."
+              placeholder="Search solved PYQs by question, answer, subject, university, or course..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  setVisibleResultCount(INITIAL_QA_COUNT);
+                }
+              }}
               className="questions-search-input"
+              aria-label="Search solved PYQs"
             />
+            {searchQuery && (
+              <button
+                type="button"
+                className="solved-pyq-search-clear-btn"
+                onClick={() => {
+                  setSearchQuery('');
+                  searchInputRef.current?.focus();
+                }}
+                aria-label="Clear search"
+              >
+                &times;
+              </button>
+            )}
             <button
               type="button"
               className="questions-search-btn"
-              aria-label="Search Solved PYQ's"
-              onClick={() => setVisibleResultCount(INITIAL_RESULTS_COUNT)}
+              aria-label="Search Solved PYQs"
+              onClick={() => {
+                setVisibleResultCount(INITIAL_QA_COUNT);
+                searchInputRef.current?.focus();
+              }}
             >
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
               </svg>
             </button>
           </div>
-
-          <button
-            type="button"
-            className={`questions-filter-btn ${showFilters ? 'active' : ''}`}
-            onClick={() => setShowFilters((prev) => !prev)}
-          >
-            <span>Filters</span>
-            {activeFilterCount > 0 && <span className="filter-count">{activeFilterCount}</span>}
-          </button>
         </div>
 
-        {showFilters && (
-          <div className="questions-filters-panel">
-            <div className="questions-filter-grid">
-              <label className="questions-filter-field" htmlFor="solved-pyqs-course-filter">
-                <span>Course</span>
-                <select
-                  id="solved-pyqs-course-filter"
-                  name="course"
-                  value={filters.course}
-                  onChange={(e) => handleFilterChange('course', e.target.value)}
-                >
-                  <option value="">All courses</option>
-                  {uniqueCourses.map((course) => (
-                    <option key={course} value={course}>{course}</option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="questions-filter-field" htmlFor="solved-pyqs-year-filter">
-                <span>Year</span>
-                <select
-                  id="solved-pyqs-year-filter"
-                  name="year"
-                  value={filters.year}
-                  onChange={(e) => handleFilterChange('year', e.target.value)}
-                >
-                  <option value="">All years</option>
-                  {uniqueYears.map((year) => (
-                    <option key={year} value={String(year)}>{year}</option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="questions-filter-field" htmlFor="solved-pyqs-subject-filter">
-                <span>Subject</span>
-                <select
-                  id="solved-pyqs-subject-filter"
-                  name="subject"
-                  value={filters.subject}
-                  onChange={(e) => handleFilterChange('subject', e.target.value)}
-                >
-                  <option value="">All subjects</option>
-                  {uniqueSubjects.map((subject) => (
-                    <option key={subject} value={subject}>{subject}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
-
-            <div className="questions-filter-actions">
-              <button type="button" className="questions-clear-filters-btn" onClick={clearFilters}>
-                Clear Filters
-              </button>
-            </div>
+        {/* Open inline filter row: Course, University, Subject (Year filter archived for now), Clear Filters */}
+        <div className="solved-pyq-inline-filters" role="group" aria-label="Filter Solved PYQs">
+          <div className="questions-filter-field">
+            <label htmlFor="pyq-filter-course">Course</label>
+            <select
+              id="pyq-filter-course"
+              value={selectedCourse}
+              onChange={(event) => handleSelectCourse(event.target.value, { toggle: false })}
+            >
+              <option value="">All Courses</option>
+              {SOLVED_PYQ_COURSES.map((course) => (
+                <option key={course} value={course}>{course}</option>
+              ))}
+            </select>
           </div>
-        )}
 
-        {/* Results (Questions visible only to logged-in users) */}
+          <div className="questions-filter-field">
+            <label htmlFor="pyq-filter-university">University</label>
+            <select
+              id="pyq-filter-university"
+              value={selectedUniversity}
+              onChange={handleUniversityFilterChange}
+            >
+              <option value="">All Universities</option>
+              {universitiesForCourse.map((uni) => (
+                <option key={uni} value={uni}>{uni}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="questions-filter-field">
+            <label htmlFor="pyq-filter-subject">Subject</label>
+            <select
+              id="pyq-filter-subject"
+              value={selectedSubject}
+              onChange={handleSubjectFilterChange}
+            >
+              <option value="">All Subjects</option>
+              {subjectDropdownOptions.map((option) => (
+                <option key={`${option.course}::${option.subject}`} value={option.subject}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="solved-pyq-filter-clear-wrap">
+            <button
+              type="button"
+              className="solved-pyq-clear-filters-btn"
+              onClick={clearFilters}
+            >
+              Clear Filters
+            </button>
+          </div>
+        </div>
+
+        {/* Content Area */}
         {authLoading ? (
           <div className="questions-loading-container" style={{ minHeight: '240px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Loader text="Checking access..." size={140} />
@@ -714,45 +923,229 @@ const SolvedPyqs = () => {
           </div>
         ) : solvedPyqsLoading ? (
           <div className="questions-loading-container" style={{ minHeight: '240px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Loader text="Loading solved PYQ's..." size={140} />
+            <Loader text="Loading solved PYQs..." size={140} />
           </div>
-        ) : solvedPyqs.length === 0 ? (
+        ) : trimmedSearchQuery ? (
+          /* Mode A: Active Keyword Search Results */
+          <section className="solved-pyq-search-results" aria-label="Search results">
+            {searchMatches.length === 0 ? (
+              <p className="no-results" data-nosnippet="true">
+                No Solved PYQs found for &quot;{trimmedSearchQuery}&quot;.
+              </p>
+            ) : (
+              <>
+                <div className="solved-pyq-subject-heading-row">
+                  <h3>Search Results</h3>
+                  <span className="solved-pyq-subject-meta">
+                    Showing {visibleSearchResults.length} of {searchMatches.length}{' '}
+                    {searchMatches.length === 1 ? 'Question' : 'Questions'}
+                  </span>
+                </div>
+
+                <SolvedPyqProtectedContainer
+                  isAdmin={isAdmin}
+                  isObscured={isObscured}
+                  obscureReason={obscureReason}
+                  watermarkText={watermarkText}
+                  resetKey={`search:${trimmedSearchQuery}:${visibleSearchResults.length}:${mediaRevision}`}
+                >
+                  <div className="solved-pyq-qa-list">
+                    {visibleSearchResults.map((pyq) => (
+                      <SolvedPyqCard
+                        key={pyq.id}
+                        pyq={pyq}
+                        unified
+                        isAdmin={isAdmin}
+                        showMeta
+                        onEdit={openEditModal}
+                        onDelete={(item) => setDeleteTarget(item)}
+                        onMediaChange={handleMediaChange}
+                      />
+                    ))}
+                  </div>
+                </SolvedPyqProtectedContainer>
+
+                {remainingSearchResults > 0 && (
+                  <button
+                    type="button"
+                    className="results-show-more-btn solved-pyq-show-more-btn"
+                    onClick={() => handleShowMore(searchMatches.length)}
+                  >
+                    Show More
+                  </button>
+                )}
+              </>
+            )}
+          </section>
+        ) : !selectedCourse ? (
+          /* Mode B: Nothing selected yet — simple clean prompt (Select Your Course section removed) */
           <p className="instruction-placeholder" data-nosnippet="true">
-            {isAdmin
-              ? 'No solved PYQ entries yet. Click "Add Solved PYQ" above to add the first text-based question and answer.'
-              : 'Solved previous year questions will appear here once added.'}
-          </p>
-        ) : filteredPyqs.length === 0 ? (
-          <p className="no-results" data-nosnippet="true">
-            {searchQuery.trim()
-              ? `No solved PYQ's found for "${searchQuery.trim()}".`
-              : selectedCourseTab
-                ? `No solved PYQ's found for "${selectedCourseTab}".`
-                : "No solved PYQ's found matching your criteria."}
+            {selectedUniversity
+              ? `Select PGDCA or DCA above to view subjects for ${selectedUniversity}.`
+              : 'Select a course above to view universities and subjects.'}
           </p>
         ) : (
-          <div className="pdf-results-list">
-            {visibleResults.map((pyq) => (
-              <SolvedPyqCard
-                key={pyq.id}
-                pyq={pyq}
-                alwaysShowSolution
-                isAdmin={isAdmin}
-                onEdit={openEditModal}
-                onDelete={(item) => setDeleteTarget(item)}
-              />
-            ))}
+          /* Mode C: Course Selected -> Universities Accordion -> Subjects -> Active Q&A + Show More + Other Subjects */
+          <section className="solved-pyq-flow" aria-label={`${selectedCourse} Universities and Subjects`}>
+            <div className="solved-pyq-flow-header">
+              <span className="solved-pyq-flow-eyebrow">{selectedCourse} Universities</span>
+            </div>
 
-            {remainingResults > 0 && (
-              <button
-                type="button"
-                className="results-show-more-btn"
-                onClick={() => setVisibleResultCount((count) => Math.min(count + RESULTS_BATCH_SIZE, filteredPyqs.length))}
-              >
-                Show More
-              </button>
-            )}
-          </div>
+            <div className="solved-pyq-university-list">
+              {universitiesForCourse.map((uni) => {
+                const isUniOpen = normalizeTextKey(selectedUniversity) === normalizeTextKey(uni);
+
+                return (
+                  <div
+                    key={uni}
+                    className={`solved-pyq-university-item${isUniOpen ? ' is-open' : ''}`}
+                  >
+                    <button
+                      type="button"
+                      className={`solved-pyq-accordion-row${isUniOpen ? ' is-open' : ''}`}
+                      aria-expanded={isUniOpen}
+                      onClick={() => handleToggleUniversity(uni)}
+                    >
+                      <span className="solved-pyq-row-title">{uni}</span>
+                      <ChevronArrow isOpen={isUniOpen} />
+                    </button>
+
+                    {isUniOpen && (
+                      <div className="solved-pyq-university-body">
+                        {subjectsForCourseAndUni.length === 0 ? (
+                          <div className="solved-pyq-empty-subject" role="status">
+                            <p>
+                              No subjects available right now for {uni}. Please check again later in a few weeks.
+                            </p>
+                          </div>
+                        ) : !selectedSubject ? (
+                          <div className="solved-pyq-subject-list">
+                            {subjectsForCourseAndUni.map((subject) => {
+                              const count = subjectCountsMap.get(normalizeTextKey(subject)) || 0;
+                              return (
+                                <button
+                                  key={subject}
+                                  type="button"
+                                  className="solved-pyq-subject-row"
+                                  aria-expanded="false"
+                                  onClick={() => handleSubjectSelect(subject)}
+                                >
+                                  <span className="solved-pyq-row-title">{subject}</span>
+                                  <span className="solved-pyq-row-right">
+                                    {count > 0 && (
+                                      <span className="solved-pyq-count-pill">
+                                        {count} {count === 1 ? 'Q&A' : 'Q&As'}
+                                      </span>
+                                    )}
+                                    <ChevronArrow isOpen={false} />
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        ) : (
+                          /* Focused Subject View: Active Subject Bar (down arrow) -> Q&As + Show More -> Other Subjects below */
+                          <div className="solved-pyq-active-subject-view" ref={subjectPanelRef}>
+                            <button
+                              type="button"
+                              className="solved-pyq-subject-row is-open"
+                              aria-expanded="true"
+                              onClick={() => setSelectedSubject('')}
+                            >
+                              <span className="solved-pyq-row-title solved-pyq-active-subject-title">
+                                {selectedSubject}
+                              </span>
+                              <span className="solved-pyq-row-right">
+                                <span className="solved-pyq-count-pill">
+                                  {subjectPyqs.length > 0
+                                    ? `Showing ${visibleSubjectPyqs.length} of ${subjectPyqs.length} Q&As`
+                                    : '0 Q&As'}
+                                </span>
+                                <ChevronArrow isOpen />
+                              </span>
+                            </button>
+
+                            <div className="solved-pyq-subject-panel" aria-label={`${selectedSubject} questions and answers`}>
+                              {subjectPyqs.length === 0 ? (
+                                <div className="solved-pyq-empty-subject" role="status">
+                                  <p>{EMPTY_SUBJECT_QA_MESSAGE}</p>
+                                </div>
+                              ) : (
+                                <>
+                                  <SolvedPyqProtectedContainer
+                                    isAdmin={isAdmin}
+                                    isObscured={isObscured}
+                                    obscureReason={obscureReason}
+                                    watermarkText={watermarkText}
+                                    resetKey={`${selectedCourse}:${uni}:${selectedSubject}:${visibleSubjectPyqs.length}:${mediaRevision}`}
+                                  >
+                                    <div className="solved-pyq-qa-list">
+                                      {visibleSubjectPyqs.map((pyq) => (
+                                        <SolvedPyqCard
+                                          key={pyq.id}
+                                          pyq={pyq}
+                                          unified
+                                          isAdmin={isAdmin}
+                                          showMeta={false}
+                                          onEdit={openEditModal}
+                                          onDelete={(item) => setDeleteTarget(item)}
+                                          onMediaChange={handleMediaChange}
+                                        />
+                                      ))}
+                                    </div>
+                                  </SolvedPyqProtectedContainer>
+
+                                  {remainingSubjectPyqs > 0 && (
+                                    <button
+                                      type="button"
+                                      className="results-show-more-btn solved-pyq-show-more-btn"
+                                      onClick={() => handleShowMore(subjectPyqs.length)}
+                                    >
+                                      Show More
+                                    </button>
+                                  )}
+                                </>
+                              )}
+                            </div>
+
+                            {otherSubjects.length > 0 && (
+                              <div className="solved-pyq-other-subjects">
+                                <h4 className="solved-pyq-other-heading">Other Subjects</h4>
+                                <div className="solved-pyq-subject-list">
+                                  {otherSubjects.map((subject) => {
+                                    const count = subjectCountsMap.get(normalizeTextKey(subject)) || 0;
+                                    return (
+                                      <button
+                                        key={subject}
+                                        type="button"
+                                        className="solved-pyq-subject-row"
+                                        aria-expanded="false"
+                                        onClick={() => handleSubjectSelect(subject, { scroll: true })}
+                                      >
+                                        <span className="solved-pyq-row-title">{subject}</span>
+                                        <span className="solved-pyq-row-right">
+                                          {count > 0 && (
+                                            <span className="solved-pyq-count-pill">
+                                              {count} {count === 1 ? 'Q&A' : 'Q&As'}
+                                            </span>
+                                          )}
+                                          <ChevronArrow isOpen={false} />
+                                        </span>
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
         )}
       </div>
 
@@ -767,11 +1160,11 @@ const SolvedPyqs = () => {
         >
           <div
             className="modal-content confirmation-modal solved-pyq-modal"
-            onClick={(e) => e.stopPropagation()}
+            onClick={(event) => event.stopPropagation()}
           >
             <div className="modal-header solved-pyq-modal-header">
               <h3 id="solved-pyq-modal-title">
-                {editingPyqId ? "Edit Solved PYQ" : "Add Solved PYQ"}
+                {editingPyqId ? 'Edit Solved PYQ' : 'Add Solved PYQ'}
               </h3>
               <button
                 type="button"
@@ -792,7 +1185,7 @@ const SolvedPyqs = () => {
                   </div>
                 )}
 
-                <div className="solved-pyq-meta-fields-grid">
+                <div className="solved-pyq-meta-grid">
                   <label className="solved-pyq-field" htmlFor="pyq-course-input">
                     <span>Course <strong>*</strong></span>
                     <div className="solved-pyq-select-wrapper">
@@ -800,12 +1193,30 @@ const SolvedPyqs = () => {
                         id="pyq-course-input"
                         name="course"
                         value={formState.course}
-                        onChange={handleCourseSelectChange}
+                        onChange={handleModalCourseOrUniChange('course')}
                         required
                       >
                         <option value="">-- Select Course --</option>
-                        {availableCourseOptions.map((course) => (
+                        {SOLVED_PYQ_COURSES.map((course) => (
                           <option key={course} value={course}>{course}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </label>
+
+                  <label className="solved-pyq-field" htmlFor="pyq-uni-input">
+                    <span>University <strong>*</strong></span>
+                    <div className="solved-pyq-select-wrapper">
+                      <select
+                        id="pyq-uni-input"
+                        name="university"
+                        value={formState.university}
+                        onChange={handleModalCourseOrUniChange('university')}
+                        required
+                      >
+                        <option value="">-- Select University --</option>
+                        {SOLVED_PYQ_UNIVERSITIES.map((uni) => (
+                          <option key={uni} value={uni}>{uni}</option>
                         ))}
                       </select>
                     </div>
@@ -819,28 +1230,36 @@ const SolvedPyqs = () => {
                         name="subject"
                         value={formState.subject}
                         onChange={handleFormFieldChange('subject')}
-                        disabled={!formState.course}
+                        disabled={!formState.course || !formState.university}
                         required
                       >
                         <option value="">
-                          {!formState.course
-                            ? '-- Select Course First --'
-                            : booksLoading && availableSubjectsForCourse.length === 0
-                              ? 'Loading subjects...'
-                              : '-- Select Subject --'}
+                          {!formState.course || !formState.university
+                            ? '-- Select Course & University --'
+                            : '-- Select Subject --'}
                         </option>
-                        {availableSubjectsForCourse.map((subject) => (
+                        {modalSubjectOptions.map((subject) => (
                           <option key={subject} value={subject}>{subject}</option>
                         ))}
+                        <option value={CUSTOM_SUBJECT_VALUE}>+ Custom Subject...</option>
                       </select>
                     </div>
-                    {formState.course && !booksLoading && availableSubjectsForCourse.length === 0 && (
-                      <small className="solved-pyq-field-hint">
-                        No subjects found for this course yet. Add books for {formState.course} first.
-                      </small>
-                    )}
                   </label>
                 </div>
+
+                {formState.subject === CUSTOM_SUBJECT_VALUE && (
+                  <label className="solved-pyq-field" htmlFor="pyq-custom-subject-input">
+                    <span>Custom Subject Name <strong>*</strong></span>
+                    <input
+                      id="pyq-custom-subject-input"
+                      type="text"
+                      value={formState.customSubject}
+                      onChange={handleFormFieldChange('customSubject')}
+                      placeholder="Enter subject name..."
+                      required
+                    />
+                  </label>
+                )}
 
                 <fieldset className="solved-pyq-field solved-pyq-years-fieldset">
                   <div className="solved-pyq-years-header">
@@ -863,7 +1282,7 @@ const SolvedPyqs = () => {
                     )}
                   </div>
                   <div className="solved-pyq-years-grid">
-                    {availableYearOptions.map((year) => {
+                    {modalYearOptions.map((year) => {
                       const isChecked = formState.years.includes(year);
                       const checkboxId = `pyq-year-checkbox-${year.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
                       return (
@@ -990,13 +1409,17 @@ const SolvedPyqs = () => {
 
       {/* Delete Confirmation Modal */}
       <ConfirmationModal
-        isOpen={!!deleteTarget}
-        onClose={() => setDeleteTarget(null)}
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => !deleting && setDeleteTarget(null)}
         onConfirm={handleDeleteConfirm}
         title="Delete Solved PYQ"
-        message={`Are you sure you want to delete this solved PYQ for "${deleteTarget?.subject || 'this subject'}" (${deleteTarget?.course || ''}${deleteTargetYearsText ? ` - ${deleteTargetYearsText}` : ''})? This action cannot be undone.`}
+        message={
+          deleteTarget
+            ? `Are you sure you want to delete this Solved PYQ (${deleteTarget.course || ''} - ${deleteTarget.subject || ''}${deleteTargetYearsText ? `, ${deleteTargetYearsText}` : ''})? This action cannot be undone.`
+            : ''
+        }
         variant="danger"
-        confirmLabel={deleting ? 'Deleting...' : 'Yes, Delete'}
+        confirmLabel={deleting ? 'Deleting...' : 'Delete'}
         cancelLabel="Cancel"
       />
     </div>

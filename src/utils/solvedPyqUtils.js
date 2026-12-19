@@ -32,6 +32,11 @@ export const ABVU_SUBJECTS_BY_COURSE = {
   ]
 };
 
+export const CVRU_SUBJECTS_BY_COURSE = {
+  PGDCA: ['Computer Network and Internet'],
+  DCA: []
+};
+
 export const EMPTY_SUBJECT_QA_MESSAGE =
   'No Questions available right now for this subject. Please check again later in a few weeks.';
 
@@ -94,7 +99,9 @@ export const getSubjectsForCourseAndUniversity = (course, university, solvedPyqs
   const presetSubjects =
     normalizedUniversity === ATAL_BIHARI_UNIVERSITY
       ? ABVU_SUBJECTS_BY_COURSE[normalizedCourse] || []
-      : [];
+      : normalizedUniversity === CV_RAMAN_UNIVERSITY
+        ? CVRU_SUBJECTS_BY_COURSE[normalizedCourse] || []
+        : [];
 
   const subjects = [...presetSubjects];
   const seenKeys = new Set(subjects.map(normalizeTextKey));

@@ -1,6 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import SolvedPyqContent from './SolvedPyqContent';
-import { extractSolvedPyqYears } from '../utils/solvedPyqUtils';
+import {
+  extractSolvedPyqYears,
+  normalizeUniversityName
+} from '../utils/solvedPyqUtils';
 import {
   PROTECTED_INTERACTION_HANDLERS,
   useTamperGuard,
@@ -12,6 +15,9 @@ const SolvedPyqCard = ({
   isExpanded = false,
   onToggleExpand,
   alwaysShowSolution = false,
+  unified = false,
+  showMeta = false,
+  onMediaChange: externalOnMediaChange,
   isAdmin = false,
   onEdit,
   onDelete
@@ -33,8 +39,9 @@ const SolvedPyqCard = ({
     setMediaRevision((rev) => rev + 1);
   }, []);
 
-  const isProtected = !isAdmin && !isTampered;
+  const isProtected = !unified && !isAdmin && !isTampered;
   const pyqYears = extractSolvedPyqYears(pyq);
+  const universityName = normalizeUniversityName(pyq.university);
   const shouldCheckSolutionGeometry = alwaysShowSolution || isExpanded;
 
   const runIntegrityCheck = useTamperGuard({
@@ -103,6 +110,83 @@ const SolvedPyqCard = ({
       )}
     </div>
   );
+
+  if (unified) {
+    const hasMetaLeft = Boolean(showMeta && (pyq.course || universityName || pyq.subject));
+    const hasAdminActions = Boolean(isAdmin && (onEdit || onDelete));
+
+    return (
+      <article className="solved-pyq-qa-block">
+        {(hasMetaLeft || hasAdminActions) && (
+          <div className="solved-pyq-qa-meta">
+            <div className="solved-pyq-qa-meta-left">
+              {showMeta && pyq.course && (
+                <span className="pdf-card-course">{pyq.course}</span>
+              )}
+              {showMeta && universityName && (
+                <span className="solved-pyq-uni-pill">{universityName}</span>
+              )}
+              {showMeta && pyq.subject && (
+                <span className="solved-pyq-meta-subject">{pyq.subject}</span>
+              )}
+            </div>
+
+            {hasAdminActions && (
+              <div className="solution-meta-actions">
+                {onEdit && (
+                  <button
+                    type="button"
+                    className="pdf-edit-btn"
+                    onClick={() => onEdit(pyq)}
+                  >
+                    Edit
+                  </button>
+                )}
+                {onDelete && (
+                  <button
+                    type="button"
+                    className="pdf-edit-btn solution-delete-btn"
+                    onClick={() => onDelete(pyq)}
+                  >
+                    Delete
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="solved-pyq-qa-question">
+          <div className="solved-pyq-question-header">
+            <span className="solved-pyq-section-label">Question</span>
+            {pyqYears.length > 0 && (
+              <div className="solved-pyq-question-years">
+                {pyqYears.map((year) => (
+                  <span key={year} className="solved-pyq-year-pill">
+                    {year}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="solved-pyq-question-text">
+            <SolvedPyqContent content={pyq.question} onMediaChange={externalOnMediaChange} />
+          </div>
+        </div>
+
+        <div className="solved-pyq-qa-answer">
+          <span className="solved-pyq-section-label">Answer</span>
+          <div className="solved-pyq-solution-text">
+            {pyq.solution ? (
+              <SolvedPyqContent content={pyq.solution} onMediaChange={externalOnMediaChange} />
+            ) : (
+              'No answer text available yet.'
+            )}
+          </div>
+        </div>
+      </article>
+    );
+  }
 
   return (
     <article
