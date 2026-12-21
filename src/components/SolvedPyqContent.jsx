@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import MissingImageFallback from './MissingImageFallback';
 import { extractGoogleDriveFileId, optimizeBookImageUrl } from '../utils/imageUtils';
 
 const IMAGE_TAG_REGEX = /<image>\s*([\s\S]*?)\s*<\/image>/gi;
@@ -117,9 +118,11 @@ const SolvedPyqInlineImage = ({ rawUrl, onMediaChange }) => {
   if (attemptIndex >= candidates.length) {
     return (
       <span className="solved-pyq-inline-image-wrap solved-pyq-inline-image-error-wrap">
-        <span className="solved-pyq-inline-image-fallback">
-          Image unavailable. Ensure the Google Drive link allows &quot;Anyone with the link&quot; viewing.
-        </span>
+        <MissingImageFallback
+          compact
+          label="Diagram unavailable"
+          caption='Image unavailable. Ensure the Google Drive link allows "Anyone with the link" viewing.'
+        />
       </span>
     );
   }

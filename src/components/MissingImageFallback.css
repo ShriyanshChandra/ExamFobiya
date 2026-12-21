@@ -1,0 +1,85 @@
+/* ═══════════════════════════════════════════════════════════════════
+   MissingImageFallback.css — Subtle "EF" monogram shadow placeholder
+   Adapts cleanly across all 7 themes using themes.css custom properties.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.ef-missing-image {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  width: 100%;
+  height: 100%;
+  padding: 1.25rem;
+  box-sizing: border-box;
+  background: color-mix(in srgb, var(--text-color) 4%, var(--card-bg));
+  color: color-mix(in srgb, var(--text-color) 18%, transparent);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .ef-missing-image {
+  background: color-mix(in srgb, var(--text-color) 5%, var(--card-bg));
+  color: color-mix(in srgb, var(--text-color) 22%, transparent);
+}
+
+.ef-missing-image-monogram {
+  display: block;
+  width: min(56%, 8.5rem);
+  height: auto;
+  max-height: 75%;
+  filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--text-color) 12%, transparent));
+  pointer-events: none;
+}
+
+.ef-missing-image--compact {
+  padding: 1rem 0.9rem;
+  gap: 0.5rem;
+  border-radius: 0.45rem;
+}
+
+.ef-missing-image--compact .ef-missing-image-monogram {
+  width: 3.75rem;
+  max-height: 4.75rem;
+}
+
+.ef-missing-image-caption {
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--text-muted);
+  word-break: break-word;
+}
+
+/* Specific container aspect ratios & integration */
+.book-img-fallback {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 196 / 300;
+  border-radius: 0;
+  transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.book-card:hover .book-img-fallback {
+  transform: scale(1.04);
+}
+
+.modal-book-image-fallback {
+  width: 100%;
+  max-width: 15.625rem;
+  aspect-ratio: 196 / 300;
+  max-height: 50vh;
+  border-radius: 0.5rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  margin-bottom: 1.25rem;
+}
+
+.add-book-cover-fallback {
+  width: 100%;
+  max-width: 10rem;
+  aspect-ratio: 2 / 3;
+  border: 1px dashed var(--surface-border);
+  border-radius: 0.25rem;
+}

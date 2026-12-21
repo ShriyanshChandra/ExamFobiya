@@ -1,20 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import ReactDOM from 'react-dom';
 import 'react-quill-new/dist/quill.core.css';
-import { optimizeBookImageUrl } from '../utils/imageUtils';
+import MissingImageFallback from './MissingImageFallback';
+import { isMissingImageUrl, optimizeBookImageUrl } from '../utils/imageUtils';
 import './BookDetailsModal.css';
 
-const MODAL_PLACEHOLDER = 'https://via.placeholder.com/300x450?text=No+Image';
-
 const BookDetailsModal = ({ book, onClose }) => {
+    const rawImage = isMissingImageUrl(book?.image) ? '' : book.image.trim();
     const optimizedImage = React.useMemo(
-        () => optimizeBookImageUrl(book?.image || '', 800),
-        [book?.image]
+        () => optimizeBookImageUrl(rawImage, 800),
+        [rawImage]
     );
-    const [imgSrc, setImgSrc] = useState(() => optimizedImage || MODAL_PLACEHOLDER);
+    const [imgSrc, setImgSrc] = useState(() => optimizedImage);
 
     useEffect(() => {
-        setImgSrc(optimizedImage || MODAL_PLACEHOLDER);
+        setImgSrc(optimizedImage);
     }, [optimizedImage]);
 
     // Prevent body/html scroll when modal is open
@@ -44,20 +44,27 @@ const BookDetailsModal = ({ book, onClose }) => {
                 <div className="modal-body">
                     {/* Left Section - Book Image and Title */}
                     <div className="modal-left-section">
-                        <img
-                            src={imgSrc}
-                            alt={book.title}
-                            className="modal-book-image"
-                            referrerPolicy="no-referrer"
-                            onError={() => {
-                                setImgSrc((currentSrc) => {
-                                    if (book.image && currentSrc !== book.image && currentSrc !== MODAL_PLACEHOLDER) {
-                                        return book.image;
-                                    }
-                                    return MODAL_PLACEHOLDER;
-                                });
-                            }}
-                        />
+                        {imgSrc ? (
+                            <img
+                                src={imgSrc}
+                                alt={book.title}
+                                className="modal-book-image"
+                                referrerPolicy="no-referrer"
+                                onError={() => {
+                                    setImgSrc((currentSrc) => {
+                                        if (rawImage && currentSrc && currentSrc !== rawImage) {
+                                            return rawImage;
+                                        }
+                                        return '';
+                                    });
+                                }}
+                            />
+                        ) : (
+                            <MissingImageFallback
+                                label={`${book.title} cover unavailable`}
+                                className="modal-book-image-fallback"
+                            />
+                        )}
                         <h3 className="modal-book-title">{book.title}</h3>
 
                     </div>

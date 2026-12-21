@@ -1258,7 +1258,7 @@
   color: var(--text-color);
 }
 
-/* Protection Layers (Watermark + Mask touch-action + Screen/Blur Blackout Curtain) */
+/* Protection Layers (Mask touch-action + Screen/Blur Blackout Curtain) */
 .solved-pyq-protected-shell {
   position: relative;
   width: 100%;
@@ -1269,16 +1269,6 @@
 .solved-pyqs-page .solved-pyq-protected-area {
   position: relative;
   width: 100%;
-  border-radius: inherit;
-}
-
-.solved-pyq-watermark {
-  position: absolute;
-  inset: 0;
-  z-index: 6;
-  pointer-events: none;
-  background-repeat: repeat;
-  background-size: 420px 220px;
   border-radius: inherit;
 }
 

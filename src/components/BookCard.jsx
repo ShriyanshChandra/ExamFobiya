@@ -1,24 +1,25 @@
 import React, { useState, useEffect, useCallback, Suspense } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import CodeXmlIcon from './CodeXmlIcon';
-import { optimizeBookImageUrl } from '../utils/imageUtils';
+import MissingImageFallback from './MissingImageFallback';
+import { isMissingImageUrl, optimizeBookImageUrl } from '../utils/imageUtils';
 import './BookCard.css';
 
 const BookDetailsModal = React.lazy(() => import('./BookDetailsModal'));
-const PLACEHOLDER_IMAGE = 'https://via.placeholder.com/150?text=Load+Error';
 
 const BookCard = React.memo(({ book, index = 0, canEdit, onRemove, isMarquee = false, isDuplicate = false }) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const navigate = useNavigate();
 
+    const rawImage = isMissingImageUrl(book.image) ? '' : book.image.trim();
     const optimizedImage = React.useMemo(
-        () => optimizeBookImageUrl(book.image || '', 400),
-        [book.image]
+        () => optimizeBookImageUrl(rawImage, 400),
+        [rawImage]
     );
-    const [imgSrc, setImgSrc] = useState(() => optimizedImage || PLACEHOLDER_IMAGE);
+    const [imgSrc, setImgSrc] = useState(() => optimizedImage);
 
     useEffect(() => {
-        setImgSrc(optimizedImage || PLACEHOLDER_IMAGE);
+        setImgSrc(optimizedImage);
     }, [optimizedImage]);
 
     const openDetails = useCallback(() => setIsModalOpen(true), []);
@@ -33,12 +34,12 @@ const BookCard = React.memo(({ book, index = 0, canEdit, onRemove, isMarquee = f
 
     const handleImageError = useCallback(() => {
         setImgSrc((currentSrc) => {
-            if (book.image && currentSrc !== book.image && currentSrc !== PLACEHOLDER_IMAGE) {
-                return book.image;
+            if (rawImage && currentSrc && currentSrc !== rawImage) {
+                return rawImage;
             }
-            return PLACEHOLDER_IMAGE;
+            return '';
         });
-    }, [book.image]);
+    }, [rawImage]);
 
     const handleCardMouseEnter = useCallback((e) => {
         const rect = e.currentTarget.getBoundingClientRect();
@@ -108,18 +109,25 @@ const BookCard = React.memo(({ book, index = 0, canEdit, onRemove, isMarquee = f
                         <CodeXmlIcon size="1.35rem" />
                     </button>
                 )}
-                <img
-                    src={imgSrc}
-                    alt={book.title}
-                    width={196}
-                    height={300}
-                    className="book-img"
-                    loading={eagerLoad ? "eager" : "lazy"}
-                    fetchPriority={!isDuplicate && index < 3 ? "high" : undefined}
-                    decoding="async"
-                    referrerPolicy="no-referrer"
-                    onError={handleImageError}
-                />
+                {imgSrc ? (
+                    <img
+                        src={imgSrc}
+                        alt={book.title}
+                        width={196}
+                        height={300}
+                        className="book-img"
+                        loading={eagerLoad ? "eager" : "lazy"}
+                        fetchPriority={!isDuplicate && index < 3 ? "high" : undefined}
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        onError={handleImageError}
+                    />
+                ) : (
+                    <MissingImageFallback
+                        label={`${book.title} cover unavailable`}
+                        className="book-img-fallback"
+                    />
+                )}
                 <div className="book-content">
                     <div className="book-card-meta-row">
                         {book.category && (

@@ -86,7 +86,7 @@ const SolvedPyqs = () => {
   const protectionEnabled = Boolean(user) && !isAdmin;
 
   useProtectedCopyBlock(protectionEnabled);
-  const { isObscured, obscureReason, watermarkText } = useScreenCaptureDeterrent({
+  const { isObscured, obscureReason } = useScreenCaptureDeterrent({
     enabled: protectionEnabled,
     user
   });
@@ -946,7 +946,6 @@ const SolvedPyqs = () => {
                   isAdmin={isAdmin}
                   isObscured={isObscured}
                   obscureReason={obscureReason}
-                  watermarkText={watermarkText}
                   resetKey={`search:${trimmedSearchQuery}:${visibleSearchResults.length}:${mediaRevision}`}
                 >
                   <div className="solved-pyq-qa-list">
@@ -1076,7 +1075,6 @@ const SolvedPyqs = () => {
                                     isAdmin={isAdmin}
                                     isObscured={isObscured}
                                     obscureReason={obscureReason}
-                                    watermarkText={watermarkText}
                                     resetKey={`${selectedCourse}:${uni}:${selectedSubject}:${visibleSubjectPyqs.length}:${mediaRevision}`}
                                   >
                                     <div className="solved-pyq-qa-list">

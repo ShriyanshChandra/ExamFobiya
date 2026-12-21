@@ -98,6 +98,8 @@ ExamFobiya/
 │   │   ├── Footer.jsx                           : App footer with legal links, social icons, and copyright
 │   │   ├── GlobalErrorMonitor.jsx               : Intercepts unhandledrejection and window.onerror events
 │   │   ├── Loader.jsx                           : Lazy-loaded DotLottieReact local book loader (/animations/book-loader.lottie) with CSS/SVG Suspense and error fallback
+│   │   ├── MissingImageFallback.jsx             : Shared subtle "EF" monogram shadow placeholder (from public/logo.svg) for missing/broken images
+│   │   ├── MissingImageFallback.css             : 7-theme adaptive styling for EF missing-image placeholders across cards, modals, AddBook, and PYQs
 │   │   ├── MarqueeShelf.jsx                     : Continuous dual-track marquee container with ResizeObserver and IntersectionObserver throttling
 │   │   ├── Navbar.jsx                           : Responsive navigation bar, search bar, theme selector dropdown (7 themes), mobile drawer
 │   │   ├── NetworkStatusNotification.jsx        : 5-second auto-dismissing oval slow/unstable connection alert
@@ -110,7 +112,7 @@ ExamFobiya/
 │   │   ├── RoleViewToggle.css                   : Theme-adaptive segmented pill toggle styles (topbar, mobile, panel)
 │   │   ├── SolvedPyqCard.jsx                    : Reusable Solved PYQ card supporting unified Q&A blocks (inline year pills) and expandable Search view
 │   │   ├── SolvedPyqContent.jsx                 : Safe inline <image>link</image> token parser & Drive-optimized image renderer for Solved PYQs
-│   │   ├── SolvedPyqProtectionLayers.jsx        : Shared tamper-guarded container providing interaction mask, repeating user watermark, and privacy curtain
+│   │   ├── SolvedPyqProtectionLayers.jsx        : Shared tamper-guarded container providing interaction mask and privacy curtain
 │   │   ├── SpotlightSection.jsx                 : Unified course spotlight showcase with capsule pill tabs and auto-scrolling marquee
 │   │   └── TopBar.jsx                           : Top header bar with social links, Admin/User view toggle, scroll-direction show/hide, user dropdown
 │   ├── context/
@@ -172,7 +174,7 @@ ExamFobiya/
 │   │   ├── csvExporter.js                       : Client-side CSV generator for exportable data
 │   │   ├── devlysConverter.js                   : Legacy DevLys 010 ASCII-to-Unicode Devanagari converter (for Noto Sans Devanagari)
 │   │   ├── documentUtils.js                     : Lazy-loaded PDF baseline extraction (pdfjs-dist) & DOCX conversion (mammoth)
-│   │   ├── imageUtils.js                        : Google Drive / Googleusercontent WebP cover URL optimizer (direct lh3 endpoint)
+│   │   ├── imageUtils.js                        : Google Drive / Googleusercontent WebP cover URL optimizer and missing/placeholder URL detector
 │   │   ├── routes.js                            : Shared lazy route loader map and idle/hover route prefetch utilities
 │   │   ├── solvedPyqUtils.js                    : Shared Solved PYQs courses, universities, ABVU subject maps, and multi-year normalization helpers
 │   │   ├── useNetworkQuality.js                 : Bandwidth throughput probe monitoring speed in Mbps with head-start preload
@@ -578,8 +580,8 @@ C. Maintenance Guard Flow:
     - Files: src/components/SolvedPyqCard.jsx, src/components/SolvedPyqProtectionLayers.jsx, src/testing/TestSolvedPyqCard.jsx
     - Props (SolvedPyqCard): { pyq, isExpanded, onToggleExpand, alwaysShowSolution, unified, showMeta, onMediaChange, isAdmin, onEdit, onDelete }
     - Behavior (SolvedPyqCard): Shared card used on live SolvedPyqs.jsx (`unified={true}`) and Search.jsx (expandable mode). In `unified` mode, renders continuous unified Question + Answer blocks without question numbering, places year pills inline next to `Question`, and renders optional Course/University/Subject metadata (`showMeta`) plus Admin Edit/Delete actions. In expandable mode (`Search.jsx`), attaches copy/context/drag blocking handlers, transparent overlays (.solved-pyq-content-mask), and MutationObserver/geometry tamper guards via useTamperGuard.
-    - Props (SolvedPyqProtectionLayers): { isAdmin, isObscured, obscureReason, watermarkText, resetKey, className, children }
-    - Behavior (SolvedPyqProtectionLayers): Used on live SolvedPyqs.jsx and Testing Lab (`/testing/solved-pyqs`). Wraps content for non-admin users with a transparent interaction mask (`touch-action: pan-y`), repeating theme-adaptive user-identifying SVG watermark, `useTamperGuard` (mask + watermark verification), and automatic blackout privacy curtain triggered on tab/app blur, visibility change, or screenshot/print shortcuts. Admins bypass all protection layers.
+    - Props (SolvedPyqProtectionLayers): { isAdmin, isObscured, obscureReason, resetKey, className, children }
+    - Behavior (SolvedPyqProtectionLayers): Used on live SolvedPyqs.jsx and Testing Lab (`/testing/solved-pyqs`). Wraps content for non-admin users with a transparent interaction mask (`touch-action: pan-y`), `useTamperGuard` mask verification, and automatic blackout privacy curtain triggered on tab/app blur, visibility change, or screenshot/print shortcuts. Admins bypass all protection layers.
 
 15. SpotlightSection:
     - File: src/components/SpotlightSection.jsx
@@ -625,7 +627,7 @@ C. Maintenance Guard Flow:
      * Section 6 (Testing Lab): Mirrors User Management (search, sortable Page Name / Date Created / Last Modified columns, mobile sort bar & cards, internal `<Link>` Redirect Link to testing pages listed in `src/testing/testingPages.js`).
 
 6. AddBook (src/pages/AddBook.jsx):
-   - Features: Book creation and editing interface; category selection; semester assignment; section tagging (New Arrivals, Best Sellers, Spotlight); syllabus topics editor with page number mapping; programming solution attachment.
+   - Features: Book creation and editing interface; category selection; semester assignment; section tagging (New Arrivals, Best Sellers, Spotlight); optional cover image URL (shows `MissingImageFallback` EF shadow preview and prompts a confirmation modal when saving with no cover image); syllabus topics editor with page number mapping; programming solution attachment.
 
 7. AddProgrammingSolution (src/pages/AddProgrammingSolution.jsx):
    - Features: Code editor for programming solutions; language selector; topic tags; description editor; input/output test cases; integrated Gemini AI semantic similarity detector preventing duplicate submissions.

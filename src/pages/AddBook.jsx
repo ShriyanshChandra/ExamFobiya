@@ -5,6 +5,8 @@ import { extractTextFromFile, formatToTopics } from '../utils/documentUtils';
 import './AddBook.css';
 import ConfirmationModal from '../components/ConfirmationModal';
 import Loader from '../components/Loader';
+import MissingImageFallback from '../components/MissingImageFallback';
+import { isMissingImageUrl } from '../utils/imageUtils';
 import useSEO from '../utils/useSEO';
 
 const decodeHtmlForNotepad = (value) => {
@@ -132,6 +134,7 @@ const AddBook = () => {
     const [sections, setSections] = useState([]);
     const [sectionOrders, setSectionOrders] = useState({});
     const [image, setImage] = useState(null);
+    const [previewFailed, setPreviewFailed] = useState(false);
     const [syllabus, setSyllabus] = useState({ contents: '', pageNumbers: [''] });
     const [loading, setLoading] = useState(false);
     const [entryMode, setEntryMode] = useState('pdf');
@@ -152,6 +155,10 @@ const AddBook = () => {
         setAlertModal(null);
         if (closeAction) closeAction();
     };
+
+    useEffect(() => {
+        setPreviewFailed(false);
+    }, [image]);
 
     // Load book data if editing
     useEffect(() => {
@@ -343,6 +350,8 @@ const AddBook = () => {
     };
 
     const [showConfirmModal, setShowConfirmModal] = useState(false);
+    const [showMissingCoverWarning, setShowMissingCoverWarning] = useState(false);
+    const hasCoverImage = Boolean(String(image || '').trim() && !isMissingImageUrl(image));
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -370,7 +379,13 @@ const AddBook = () => {
             return;
         }
 
-        // If not duplicate, show confirmation modal
+        // Ask confirmation when no book cover is added
+        if (!hasCoverImage) {
+            setShowMissingCoverWarning(true);
+            return;
+        }
+
+        // If not duplicate and cover is present, show confirmation modal
         setShowConfirmModal(true);
     };
 
@@ -450,8 +465,8 @@ const AddBook = () => {
 
     const saveBook = async () => {
         setLoading(true);
-        // No more Firebase Storage upload logic needed for cover
-        const finalImage = image || 'https://via.placeholder.com/150';
+        // Store empty string when no cover is provided so cards show the EF logo fallback
+        const finalImage = isMissingImageUrl(image) ? '' : image;
 
         try {
             const bookData = {
@@ -641,31 +656,36 @@ const AddBook = () => {
 
                     <div className="form-row cover-form-row">
                         <div className="form-group">
-                            <label>Cover Image URL (Paste Drive Link):</label>
+                            <label>Cover Image URL (Optional - Paste Drive Link):</label>
                             <input
                                 type="text"
                                 className="url-input"
                                 placeholder="https://drive.google.com/file/d/..."
                                 value={imageUrlInput}
                                 onChange={handleUrlChange}
-                                required={!isEditMode && !image}
                             />
                             <small style={{ display: 'block', color: '#666', marginTop: '5px' }}>
-                                Supports JPEG, PNG, direct links, and Google Drive sharing links.
+                                Optional. Supports JPEG, PNG, direct links, and Google Drive sharing links.
                             </small>
                         </div>
                         <div className="form-group cover-preview-group">
                             <label>Cover Preview:</label>
                             <div className="image-preview-wrapper">
-                                {image ? (
+                                {image && !isMissingImageUrl(image) && !previewFailed ? (
                                     <img
                                         src={image}
                                         alt={title ? `Cover preview for ${title}` : "Book cover preview"}
                                         className="img-preview"
                                         referrerPolicy="no-referrer"
+                                        onError={() => setPreviewFailed(true)}
                                     />
                                 ) : (
-                                    <div className="img-preview-placeholder">No cover selected</div>
+                                    <MissingImageFallback
+                                        label={title ? `No cover selected for ${title}` : "No cover selected"}
+                                        className="add-book-cover-fallback"
+                                        compact
+                                        caption="No cover selected"
+                                    />
                                 )}
                             </div>
                         </div>
@@ -769,15 +789,29 @@ const AddBook = () => {
                 onClose={() => setShowDuplicateWarning(false)}
                 onConfirm={() => {
                     setShowDuplicateWarning(false);
-                    // For duplicate, we still want to confirm before saving? 
-                    // The previous logic was: if duplicate, warn. If confirmed, save. 
-                    // Now we might want to chain them, but let's keep it simple: if duplicate confirmed, just save.
-                    // Or maybe duplicate confirmation *is* the confirmation.
-                    // But to be safe, let's just duplicate warning -> saveBook directly as before.
+                    if (!hasCoverImage) {
+                        setShowMissingCoverWarning(true);
+                        return;
+                    }
                     saveBook();
                 }}
                 title="Duplicate Book Warning"
                 message="WARNING: A book with the same name exists! Do you still want to add this book?"
+                variant="yellow"
+            />
+
+            {/* Confirmation when no book cover is added */}
+            <ConfirmationModal
+                isOpen={showMissingCoverWarning}
+                onClose={() => setShowMissingCoverWarning(false)}
+                onConfirm={() => {
+                    setShowMissingCoverWarning(false);
+                    saveBook();
+                }}
+                title="No Book Cover Added"
+                message="There is no book cover added. Do you want to continue?"
+                confirmLabel="Yes, Continue"
+                cancelLabel="Cancel"
                 variant="yellow"
             />
 

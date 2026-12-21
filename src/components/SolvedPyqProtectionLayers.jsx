@@ -1,48 +1,26 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useTheme } from '../context/ThemeContext';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   PROTECTED_INTERACTION_HANDLERS,
   useTamperGuard,
-  verifyMaskIntegrity,
-  verifyWatermarkIntegrity
+  verifyMaskIntegrity
 } from '../utils/contentProtection';
-
-const DARK_THEMES = new Set(['dark', 'midnight', 'sunset']);
-
-const escapeXml = (value) =>
-  String(value || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
-
-const buildWatermarkSvgUri = (watermarkText, isDarkTheme) => {
-  const safeLabel = escapeXml(watermarkText || 'ExamFobiya Protected');
-  const fill = isDarkTheme ? 'rgba(255,255,255,0.09)' : 'rgba(15,23,42,0.075)';
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="220" viewBox="0 0 420 220"><text x="210" y="110" text-anchor="middle" dominant-baseline="middle" transform="rotate(-24 210 110)" font-family="Quicksand, sans-serif" font-size="12" font-weight="700" fill="${fill}">${safeLabel}</text></svg>`;
-  return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
-};
 
 /**
  * Shared tamper-guarded container for Solved PYQs content.
  * Provides copy/selection blocking, a transparent interaction mask,
- * a user-identifying tiled watermark, and an automatic blackout privacy curtain.
+ * and an automatic blackout privacy curtain.
  */
 const SolvedPyqProtectedContainer = ({
   isAdmin = false,
   isObscured = false,
   obscureReason = 'inactive',
-  watermarkText = '',
   resetKey = '',
   className = '',
   children
 }) => {
-  const { theme } = useTheme();
   const [isTampered, setIsTampered] = useState(false);
   const containerRef = useRef(null);
   const maskRef = useRef(null);
-  const watermarkRef = useRef(null);
 
   useEffect(() => {
     if (isAdmin) {
@@ -51,25 +29,17 @@ const SolvedPyqProtectedContainer = ({
   }, [isAdmin]);
 
   const isProtected = !isAdmin && !isTampered;
-  const isDarkTheme = DARK_THEMES.has(theme);
-  const watermarkStyle = useMemo(
-    () => ({
-      backgroundImage: buildWatermarkSvgUri(watermarkText, isDarkTheme)
-    }),
-    [watermarkText, isDarkTheme]
-  );
 
   const runIntegrityCheck = useTamperGuard({
     enabled: isProtected && !isObscured,
     observeRefs: [containerRef],
-    resetKey: `${resetKey}:${theme}:${watermarkText}`,
+    resetKey: `${resetKey}`,
     integrityChecks: [
       () =>
         verifyMaskIntegrity(containerRef.current, maskRef.current, {
           expectedCoverage: 'full',
           requireUserSelectNone: true
-        }),
-      () => verifyWatermarkIntegrity(containerRef.current, watermarkRef.current)
+        })
     ],
     onTamper: () => setIsTampered(true)
   });
@@ -103,12 +73,6 @@ const SolvedPyqProtectedContainer = ({
         {...interactionHandlers}
       >
         {children}
-        <div
-          ref={watermarkRef}
-          className="solved-pyq-watermark"
-          style={watermarkStyle}
-          aria-hidden="true"
-        />
         <div
           ref={maskRef}
           className="solved-pyq-content-mask"

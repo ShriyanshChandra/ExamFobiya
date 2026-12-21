@@ -14,11 +14,20 @@ export const extractGoogleDriveFileId = (url) => {
 };
 
 /**
+ * Returns true when an image URL is blank or a legacy external placeholder URL.
+ */
+export const isMissingImageUrl = (url) => {
+  const trimmed = String(url ?? '').trim();
+  if (!trimmed) return true;
+  return /via\.placeholder\.com/i.test(trimmed);
+};
+
+/**
  * Rewrites Google Drive / Googleusercontent book cover URLs to direct WebP lh3 endpoints
  * to avoid drive.google.com 302 redirects and oversized image downloads.
  */
 export const optimizeBookImageUrl = (url, width = 400) => {
-  if (!url) return '';
+  if (isMissingImageUrl(url)) return '';
 
   if (url.includes('lh3.googleusercontent.com')) {
     const suffix = `=w${width}-rw`;
