@@ -171,6 +171,7 @@ const TestSolvedPyqs = () => {
   const subjectDropdownOptions = useMemo(() => {
     if (selectedCourse && selectedUniversity) {
       return subjectsForCourseAndUni.map((subject) => ({
+        value: `${selectedCourse}::${selectedUniversity}::${subject}`,
         subject,
         course: selectedCourse,
         university: selectedUniversity,
@@ -187,6 +188,7 @@ const TestSolvedPyqs = () => {
           if (key && !seen.has(key)) {
             seen.add(key);
             entries.push({
+              value: `${selectedCourse}::${uni}::${subject}`,
               subject,
               course: selectedCourse,
               university: uni,
@@ -201,10 +203,12 @@ const TestSolvedPyqs = () => {
         const key = normalizeTextKey(subj);
         if (key && !seen.has(key)) {
           seen.add(key);
+          const resolvedUni = normalizeUniversityName(item.university) || ATAL_BIHARI_UNIVERSITY;
           entries.push({
+            value: `${selectedCourse}::${resolvedUni}::${subj}`,
             subject: subj,
             course: selectedCourse,
-            university: normalizeUniversityName(item.university) || ATAL_BIHARI_UNIVERSITY,
+            university: resolvedUni,
             label: subj
           });
         }
@@ -225,6 +229,7 @@ const TestSolvedPyqs = () => {
           if (!seen.has(key)) {
             seen.add(key);
             entries.push({
+              value: `${course}::${uni}::${subject}`,
               subject,
               course,
               university: uni,
@@ -236,6 +241,17 @@ const TestSolvedPyqs = () => {
     });
     return entries;
   }, [selectedCourse, selectedUniversity, subjectsForCourseAndUni, enabledPyqs]);
+
+  const selectedSubjectOptionValue = useMemo(() => {
+    if (!selectedSubject) return '';
+    const match = subjectDropdownOptions.find((opt) => {
+      if (normalizeTextKey(opt.subject) !== normalizeTextKey(selectedSubject)) return false;
+      if (selectedCourse && normalizeTextKey(opt.course) !== normalizeTextKey(selectedCourse)) return false;
+      if (selectedUniversity && normalizeTextKey(opt.university) !== normalizeTextKey(selectedUniversity)) return false;
+      return true;
+    });
+    return match ? match.value : '';
+  }, [selectedSubject, selectedCourse, selectedUniversity, subjectDropdownOptions]);
 
   // Precomputed Q&A count by normalized subject under selectedCourse + selectedUniversity
   const subjectCountsMap = useMemo(() => {
@@ -348,21 +364,19 @@ const TestSolvedPyqs = () => {
   };
 
   const handleSubjectFilterChange = (event) => {
-    const chosenSubject = event.target.value;
-    if (!chosenSubject) {
+    const chosenValue = event.target.value;
+    if (!chosenValue) {
       setSelectedSubject('');
       return;
     }
 
-    const match = subjectDropdownOptions.find(
-      (opt) => normalizeTextKey(opt.subject) === normalizeTextKey(chosenSubject)
-    );
+    const match = subjectDropdownOptions.find((opt) => opt.value === chosenValue);
     if (match) {
       setSelectedCourse(match.course);
       setSelectedUniversity(match.university);
       setSelectedSubject(match.subject);
     } else {
-      setSelectedSubject(chosenSubject);
+      setSelectedSubject(chosenValue);
     }
   };
 
@@ -881,12 +895,12 @@ const TestSolvedPyqs = () => {
             <label htmlFor="test-pyq-filter-subject">Subject</label>
             <select
               id="test-pyq-filter-subject"
-              value={selectedSubject}
+              value={selectedSubjectOptionValue}
               onChange={handleSubjectFilterChange}
             >
               <option value="">All Subjects</option>
               {subjectDropdownOptions.map((option) => (
-                <option key={`${option.course}::${option.subject}`} value={option.subject}>
+                <option key={option.value} value={option.value}>
                   {option.label}
                 </option>
               ))}

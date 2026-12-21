@@ -33,8 +33,20 @@ export const ABVU_SUBJECTS_BY_COURSE = {
 };
 
 export const CVRU_SUBJECTS_BY_COURSE = {
-  PGDCA: ['Computer Network and Internet'],
-  DCA: []
+  PGDCA: [
+    'Fundamentals of Computers & Information Technology',
+    'Windows & MS Office',
+    'DBMS With MS Access',
+    'Computer Network and Internet',
+    'Communication Skills & Personality Development'
+  ],
+  DCA: [
+    'Fundamentals of Computers & Information Technology',
+    'Operating Systems (DOS, Windows, Linux)',
+    'Computers in Office-I (MS Word & MS Excel)',
+    'Computers in Office-II (MS PowerPoint, MS Access & MS Outlook)',
+    'Communication Skills & Personality Development'
+  ]
 };
 
 export const EMPTY_SUBJECT_QA_MESSAGE =
