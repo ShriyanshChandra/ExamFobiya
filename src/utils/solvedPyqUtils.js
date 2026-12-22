@@ -36,16 +36,24 @@ export const CVRU_SUBJECTS_BY_COURSE = {
   PGDCA: [
     'Fundamentals of Computers & Information Technology',
     'Windows & MS Office',
-    'DBMS With MS Access',
+    'Programming Methodology & Programming in FoxPro',
     'Computer Network and Internet',
-    'Communication Skills & Personality Development'
+    'Communication Skills & Personality Development',
+    'Object Oriented Programming with C++',
+    'DBMS & SQL (With MS Access / MS SQL Server)',
+    'Computerised Accounting with Tally',
+    'Programming with VB.Net'
   ],
   DCA: [
     'Fundamentals of Computers & Information Technology',
     'Operating Systems (DOS, Windows, Linux)',
     'Computers in Office-I (MS Word & MS Excel)',
     'Computers in Office-II (MS PowerPoint, MS Access & MS Outlook)',
-    'Communication Skills & Personality Development'
+    'Communication Skills & Personality Development',
+    'Introduction to Internet & Web Technology',
+    'Introduction to Financial Accounting with Tally',
+    'Programming with Visual Basic.Net',
+    'Database Handling with FoxPro'
   ]
 };
 
