@@ -144,7 +144,7 @@ ExamFobiya/
 │   │   ├── Search.jsx                           : Global cross-entity search results view with in-page PDF preview modal
 │   │   ├── Settings.jsx                         : User profile settings (username, password update, saved library tabs)
 │   │   ├── SolvedPyqs.jsx                       : Solved PYQs Course -> University -> Subject explorer (PGDCA/DCA), open filters, unified Q&As, & capture deterrents
-│   │   ├── SolvedPyqs.css                       : Theme-compatible styles for live Solved PYQs hierarchy, unified Q&A blocks, privacy curtain, & Admin modal
+│   │   ├── SolvedPyqs.css                       : Theme-compatible styles for live Solved PYQs hierarchy, unified Q&A blocks, <=36rem stacked subject-row pills, privacy curtain, & Admin modal
 │   │   ├── TermsAndConditions.jsx               : User agreement and service terms
 │   │   ├── UploadQuestions.jsx                  : Batch question / PDF uploader with AI parsing and DOCX ingestion
 │   │   ├── Welcome.jsx                          : Post-signup onboarding welcome screen
@@ -167,7 +167,7 @@ ExamFobiya/
 │   │   ├── TestHome.css                         : Scoped style overrides (.testing-home-container) for the copied Home page
 │   │   ├── TestSolvedPyqCard.jsx                : Unified Question + Answer block without question numbering for Testing Lab Solved PYQs
 │   │   ├── TestSolvedPyqs.jsx                   : Testing Lab Solved PYQs prototype (/testing/solved-pyqs) with Course->Uni->Subject drill-down & capture deterrents
-│   │   └── TestSolvedPyqs.css                   : Theme-compatible styles for Testing Lab Solved PYQs full-width Q&As, open filters, & protection layers
+│   │   └── TestSolvedPyqs.css                   : Theme-compatible styles for Testing Lab Solved PYQs full-width Q&As, open filters, <=36rem stacked subject-row pills, & protection layers
 │   ├── utils/
 │   │   ├── api.js                               : Dynamic backend URL resolver (DEV: 127.0.0.1:5000, PROD: VITE_API_URL) and warmBackend helper
 │   │   ├── contentProtection.js                 : Non-admin mask/watermark integrity verifier, MutationObserver tamper guard, copy blocker & screen-capture deterrent

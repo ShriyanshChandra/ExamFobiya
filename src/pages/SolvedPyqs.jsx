@@ -1043,15 +1043,15 @@ const SolvedPyqs = () => {
                                   aria-expanded="false"
                                   onClick={() => handleSubjectSelect(subject)}
                                 >
-                                  <span className="solved-pyq-row-title">{subject}</span>
-                                  <span className="solved-pyq-row-right">
+                                  <span className="solved-pyq-row-main">
+                                    <span className="solved-pyq-row-title">{subject}</span>
                                     {count > 0 && (
                                       <span className="solved-pyq-count-pill">
                                         {count} {count === 1 ? 'Q&A' : 'Q&As'}
                                       </span>
                                     )}
-                                    <ChevronArrow isOpen={false} />
                                   </span>
+                                  <ChevronArrow isOpen={false} />
                                 </button>
                               );
                             })}
@@ -1065,17 +1065,17 @@ const SolvedPyqs = () => {
                               aria-expanded="true"
                               onClick={() => setSelectedSubject('')}
                             >
-                              <span className="solved-pyq-row-title solved-pyq-active-subject-title">
-                                {selectedSubject}
-                              </span>
-                              <span className="solved-pyq-row-right">
+                              <span className="solved-pyq-row-main">
+                                <span className="solved-pyq-row-title solved-pyq-active-subject-title">
+                                  {selectedSubject}
+                                </span>
                                 <span className="solved-pyq-count-pill">
                                   {subjectPyqs.length > 0
                                     ? `Showing ${visibleSubjectPyqs.length} of ${subjectPyqs.length} Q&As`
                                     : '0 Q&As'}
                                 </span>
-                                <ChevronArrow isOpen />
                               </span>
+                              <ChevronArrow isOpen />
                             </button>
 
                             <div className="solved-pyq-subject-panel" aria-label={`${selectedSubject} questions and answers`}>
@@ -1134,15 +1134,15 @@ const SolvedPyqs = () => {
                                         aria-expanded="false"
                                         onClick={() => handleSubjectSelect(subject, { scroll: true })}
                                       >
-                                        <span className="solved-pyq-row-title">{subject}</span>
-                                        <span className="solved-pyq-row-right">
+                                        <span className="solved-pyq-row-main">
+                                          <span className="solved-pyq-row-title">{subject}</span>
                                           {count > 0 && (
                                             <span className="solved-pyq-count-pill">
                                               {count} {count === 1 ? 'Q&A' : 'Q&As'}
                                             </span>
                                           )}
-                                          <ChevronArrow isOpen={false} />
                                         </span>
+                                        <ChevronArrow isOpen={false} />
                                       </button>
                                     );
                                   })}

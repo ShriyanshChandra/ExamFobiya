@@ -232,10 +232,20 @@
   box-shadow: 0 2px 12px color-mix(in srgb, var(--accent-color) 12%, transparent);
 }
 
+.test-solved-pyq-row-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  flex: 1;
+  min-width: 0;
+}
+
 .test-solved-pyq-row-title {
   flex: 1;
   min-width: 0;
-  word-break: break-word;
+  word-break: normal;
+  overflow-wrap: break-word;
   line-height: 1.4;
 }
 
@@ -252,6 +262,8 @@
 }
 
 .test-solved-pyq-count-pill {
+  flex-shrink: 0;
+  max-width: 100%;
   padding: 0.2rem 0.65rem;
   border-radius: 62.5rem;
   font-size: 0.78rem;
@@ -572,6 +584,23 @@
   }
 }
 
+/* Thin Screen Breakpoint (<= 576px / 36rem) — stack count pill below subject title */
+@media (max-width: 36rem) {
+  .test-solved-pyq-row-main {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+  }
+
+  .test-solved-pyq-row-title {
+    width: 100%;
+  }
+
+  .test-solved-pyq-count-pill {
+    white-space: normal;
+  }
+}
+
 /* Mobile Breakpoint (<= 480px / 30rem, down to 320px) */
 @media (max-width: 30rem) {
   .test-solved-pyq-inline-filters {
@@ -582,7 +611,12 @@
   .test-solved-pyq-accordion-row,
   .test-solved-pyq-subject-row {
     padding: 0.85rem 0.95rem;
+    gap: 0.75rem;
     font-size: 0.95rem;
+  }
+
+  .test-solved-pyq-active-subject-title {
+    font-size: 1.02rem;
   }
 
   .test-solved-pyq-university-body {
