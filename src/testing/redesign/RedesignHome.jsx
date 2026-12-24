@@ -146,6 +146,122 @@ const BookShelfRow = ({ id, kicker, title, books, loading, viewAllTo, viewAllSta
   );
 };
 
+const NetworkIllustration = () => (
+  <svg
+    className="ef-mock-svg"
+    viewBox="0 0 160 88"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <path
+      d="M34 26L80 44M126 24L80 44M40 66L80 44M122 65L80 44M34 26L126 24"
+      stroke="var(--ef-border-strong)"
+      strokeWidth="1.6"
+      strokeDasharray="3 3"
+    />
+    <path
+      d="M34 26L80 44L122 65"
+      stroke="var(--ef-accent)"
+      strokeWidth="1.8"
+      strokeOpacity="0.65"
+    />
+    <circle cx="80" cy="44" r="15" fill="var(--ef-accent-soft)" stroke="var(--ef-accent)" strokeWidth="1.8" />
+    <rect x="72" y="38" width="16" height="12" rx="2.5" fill="var(--ef-bg-surface)" stroke="var(--ef-accent)" strokeWidth="1.6" />
+    <line x1="76" y1="42" x2="84" y2="42" stroke="var(--ef-accent)" strokeWidth="1.5" strokeLinecap="round" />
+    <line x1="76" y1="46" x2="81" y2="46" stroke="var(--ef-accent)" strokeWidth="1.5" strokeLinecap="round" />
+    <circle cx="34" cy="26" r="8.5" fill="var(--ef-bg-surface)" stroke="var(--ef-border-strong)" strokeWidth="1.6" />
+    <circle cx="34" cy="26" r="3.2" fill="var(--ef-accent)" />
+    <circle cx="126" cy="24" r="8.5" fill="var(--ef-bg-surface)" stroke="var(--ef-border-strong)" strokeWidth="1.6" />
+    <circle cx="126" cy="24" r="3.2" fill="var(--ef-text-muted)" />
+    <circle cx="40" cy="66" r="8.5" fill="var(--ef-bg-surface)" stroke="var(--ef-border-strong)" strokeWidth="1.6" />
+    <circle cx="40" cy="66" r="3.2" fill="var(--ef-text-muted)" />
+    <circle cx="122" cy="65" r="8.5" fill="var(--ef-bg-surface)" stroke="var(--ef-accent)" strokeWidth="1.6" />
+    <circle cx="122" cy="65" r="3.2" fill="var(--ef-accent)" />
+  </svg>
+);
+
+const DatabaseIllustration = () => (
+  <svg
+    className="ef-mock-svg"
+    viewBox="0 0 160 88"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    {/* Stacked database cylinder */}
+    <path
+      d="M24 27v34c0 5.5 11.6 10 26 10s26-4.5 26-10V27"
+      fill="var(--ef-bg-surface)"
+      stroke="var(--ef-border-strong)"
+      strokeWidth="1.6"
+    />
+    <path
+      d="M24 38.5c0 5.5 11.6 10 26 10s26-4.5 26-10"
+      stroke="var(--ef-accent)"
+      strokeWidth="1.6"
+      strokeOpacity="0.65"
+    />
+    <path
+      d="M24 50c0 5.5 11.6 10 26 10s26-4.5 26-10"
+      stroke="var(--ef-border-strong)"
+      strokeWidth="1.6"
+    />
+    <ellipse cx="50" cy="27" rx="26" ry="9.5" fill="var(--ef-accent-soft)" stroke="var(--ef-accent)" strokeWidth="1.7" />
+    {/* Connector line */}
+    <path d="M76 44H90" stroke="var(--ef-accent)" strokeWidth="1.6" strokeDasharray="3 2.5" />
+    {/* Mini relational table */}
+    <rect x="90" y="21" width="48" height="46" rx="5" fill="var(--ef-bg-surface)" stroke="var(--ef-border-strong)" strokeWidth="1.6" />
+    <path d="M90 33h48" stroke="var(--ef-border-strong)" strokeWidth="1.5" />
+    <path d="M90 26a5 5 0 0 1 5-5h38a5 5 0 0 1 5 5v7H90v-7z" fill="var(--ef-accent-soft)" />
+    <line x1="108" y1="33" x2="108" y2="67" stroke="var(--ef-border-strong)" strokeWidth="1.4" />
+    <line x1="90" y1="44.5" x2="138" y2="44.5" stroke="var(--ef-border-strong)" strokeWidth="1.2" />
+    <line x1="90" y1="56" x2="138" y2="56" stroke="var(--ef-border-strong)" strokeWidth="1.2" />
+    <rect x="95" y="37" width="8" height="4" rx="1.5" fill="var(--ef-accent)" fillOpacity="0.8" />
+    <rect x="113" y="37" width="19" height="4" rx="1.5" fill="var(--ef-text-muted)" fillOpacity="0.35" />
+    <rect x="95" y="48.5" width="8" height="4" rx="1.5" fill="var(--ef-text-muted)" fillOpacity="0.45" />
+    <rect x="113" y="48.5" width="15" height="4" rx="1.5" fill="var(--ef-text-muted)" fillOpacity="0.3" />
+    <rect x="95" y="59.5" width="8" height="4" rx="1.5" fill="var(--ef-text-muted)" fillOpacity="0.45" />
+    <rect x="113" y="59.5" width="20" height="4" rx="1.5" fill="var(--ef-accent)" fillOpacity="0.45" />
+  </svg>
+);
+
+const TreeIllustration = () => (
+  <svg
+    className="ef-mock-svg"
+    viewBox="0 0 160 88"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    {/* BST edges */}
+    <path
+      d="M80 20L46 46M80 20L114 46M46 46L26 70M46 46L66 70M114 46L96 70M114 46L134 70"
+      stroke="var(--ef-border-strong)"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+    />
+    {/* Highlighted BST search path */}
+    <path
+      d="M80 20L46 46L66 70"
+      stroke="var(--ef-accent)"
+      strokeWidth="2"
+      strokeLinecap="round"
+    />
+    {/* Root */}
+    <circle cx="80" cy="20" r="10.5" fill="var(--ef-accent)" stroke="var(--ef-bg-surface)" strokeWidth="2" />
+    <circle cx="80" cy="20" r="3.2" fill="var(--ef-on-accent)" />
+    {/* Level 2 */}
+    <circle cx="46" cy="46" r="9" fill="var(--ef-accent-soft)" stroke="var(--ef-accent)" strokeWidth="1.8" />
+    <circle cx="114" cy="46" r="9" fill="var(--ef-bg-surface)" stroke="var(--ef-border-strong)" strokeWidth="1.6" />
+    {/* Leaves */}
+    <circle cx="26" cy="70" r="7" fill="var(--ef-bg-surface)" stroke="var(--ef-border-strong)" strokeWidth="1.6" />
+    <circle cx="66" cy="70" r="7.5" fill="var(--ef-highlight-soft)" stroke="var(--ef-highlight)" strokeWidth="1.8" />
+    <circle cx="96" cy="70" r="7" fill="var(--ef-bg-surface)" stroke="var(--ef-border-strong)" strokeWidth="1.6" />
+    <circle cx="134" cy="70" r="7" fill="var(--ef-bg-surface)" stroke="var(--ef-border-strong)" strokeWidth="1.6" />
+  </svg>
+);
+
 const RedesignHome = () => {
   const navigate = useNavigate();
   const { books, getBooksBySection, loading } = useBooks();
@@ -278,19 +394,25 @@ const RedesignHome = () => {
             <div className="ef-hero-bundle">
               <div className="ef-hero-mock-book ef-mock-back-left">
                 <span className="ef-mock-label">Computer Networks</span>
-                <div className="ef-mock-diagram ef-mock-network" />
+                <div className="ef-mock-diagram">
+                  <NetworkIllustration />
+                </div>
                 <span className="ef-mock-meta">Semester 5 · BCA</span>
               </div>
 
               <div className="ef-hero-mock-book ef-mock-back-right">
                 <span className="ef-mock-label">Database Management</span>
-                <div className="ef-mock-diagram ef-mock-table" />
+                <div className="ef-mock-diagram">
+                  <DatabaseIllustration />
+                </div>
                 <span className="ef-mock-meta">RDBMS · PGDCA</span>
               </div>
 
               <div className="ef-hero-mock-book ef-mock-front">
                 <span className="ef-mock-label">Data Structures in C</span>
-                <div className="ef-mock-diagram ef-mock-poly" />
+                <div className="ef-mock-diagram">
+                  <TreeIllustration />
+                </div>
                 <span className="ef-mock-meta">Semester 3 · BCA</span>
               </div>
 

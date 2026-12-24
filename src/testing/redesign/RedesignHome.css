@@ -181,29 +181,15 @@
   background: var(--ef-bg-subtle);
   position: relative;
   overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.ef-mock-poly {
-  background-image:
-    linear-gradient(135deg, transparent 48%, var(--ef-accent-border) 48%, var(--ef-accent-border) 52%, transparent 52%),
-    radial-gradient(circle at 30% 40%, var(--ef-accent) 4px, transparent 5px),
-    radial-gradient(circle at 70% 35%, var(--ef-accent) 4px, transparent 5px),
-    radial-gradient(circle at 52% 72%, var(--ef-accent) 4px, transparent 5px);
-}
-
-.ef-mock-network {
-  background-image:
-    radial-gradient(circle at 50% 50%, var(--ef-border-strong) 5px, transparent 6px),
-    radial-gradient(circle at 22% 30%, var(--ef-text-muted) 3.5px, transparent 4.5px),
-    radial-gradient(circle at 78% 30%, var(--ef-text-muted) 3.5px, transparent 4.5px),
-    radial-gradient(circle at 28% 76%, var(--ef-text-muted) 3.5px, transparent 4.5px),
-    radial-gradient(circle at 74% 76%, var(--ef-text-muted) 3.5px, transparent 4.5px);
-}
-
-.ef-mock-table {
-  background-image:
-    linear-gradient(to bottom, transparent 28%, var(--ef-border-strong) 28%, var(--ef-border-strong) 30%, transparent 30%, transparent 62%, var(--ef-border-strong) 62%, var(--ef-border-strong) 64%, transparent 64%),
-    linear-gradient(to right, transparent 34%, var(--ef-border-strong) 34%, var(--ef-border-strong) 36%, transparent 36%);
+.ef-mock-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .ef-mock-back-left {
