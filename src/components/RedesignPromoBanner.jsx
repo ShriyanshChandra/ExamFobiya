@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import './RedesignPromoBanner.css';
 
 const DISMISS_KEY = 'ef_v3_promo_dismissed';
@@ -40,9 +41,15 @@ const IconArrowRight = () => (
 );
 
 export function RedesignPromoBanner() {
+  const { isActualAdmin, loading } = useAuth();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    if (loading || !isActualAdmin) {
+      setVisible(false);
+      return undefined;
+    }
+
     try {
       if (window.sessionStorage.getItem(DISMISS_KEY) === 'true') {
         return undefined;
@@ -57,7 +64,7 @@ export function RedesignPromoBanner() {
     }, AUTO_DISMISS_MS);
 
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [loading, isActualAdmin]);
 
   const handleDismiss = () => {
     setVisible(false);
@@ -68,7 +75,7 @@ export function RedesignPromoBanner() {
     }
   };
 
-  if (!visible) return null;
+  if (loading || !isActualAdmin || !visible) return null;
 
   return (
     <div className="ef-v3-promo-toast" role="status" aria-live="polite">

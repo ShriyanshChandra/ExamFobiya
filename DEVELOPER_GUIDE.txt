@@ -1326,7 +1326,8 @@ Theme Contrast & Accessibility Mandates:
      and RedesignSolvedPyqs (available to all signed-in users alongside Bookmark).
 
 2. Live 2.0 Promo Notification (src/components/RedesignPromoBanner.jsx / .css):
-   - Mounted in App.jsx AppShell on non-redesign, non-testing routes only.
+   - Mounted in App.jsx AppShell on non-redesign, non-testing routes only, and
+     restricted strictly to real administrators (isActualAdmin && !loading).
    - Centered at top of viewport, displays "Try new Examfobiya 3.0" with a CTA button
      linking to /testing/redesign, a close (x) button, and a 7-second countdown bar.
    - Auto-dismisses after 7000ms and persists dismissal per session via sessionStorage

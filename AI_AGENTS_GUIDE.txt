@@ -1393,9 +1393,9 @@ EXAMFOBIYA 3.0 ADDITIONS (SHARE LINKS, 2.0 PROMO BANNER, ADMIN COMMAND CENTER)
   RedesignSharedBanner ("View All ..." resets the query param) and shows "Link copied"
   confirmation on both labeled and icon-only share buttons.
 - src/components/RedesignPromoBanner.jsx & .css: top-center 7s dismissible promo
-  notification shown only on original ExamFobiya 2.0 routes (not /testing/* or
-  /testing/redesign/*), saying "Try new Examfobiya 3.0" with CTA to /testing/redesign.
-  Dismissal persisted in sessionStorage ("ef_v3_promo_dismissed").
+  notification shown only to real admins (isActualAdmin) on original ExamFobiya 2.0
+  routes (not /testing/* or /testing/redesign/*), saying "Try new Examfobiya 3.0" with
+  CTA to /testing/redesign. Dismissal persisted in sessionStorage ("ef_v3_promo_dismissed").
   Note: /testing/redesign routes remain guarded by ProtectedRoute requireRealAdmin.
 - src/testing/redesign/RedesignAdmin.jsx & .css: redesigned data-dense Command Center
   with 5 KPI cards, Content Mix segmented distribution bars (with Firestore fallback),
