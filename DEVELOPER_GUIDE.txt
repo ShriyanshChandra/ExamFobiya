@@ -1357,4 +1357,14 @@ Theme Contrast & Accessibility Mandates:
    - Adds a "Back to 2.0" button in the navbar actions, Account menu, and mobile
      drawer for all users, using getOriginalRoutePath() to map each /testing/redesign/*
      path back to its matching live 2.0 route (falling back to / for /bookmarks).
+
+6. Redesigned Wellness & Health and Login / Register Pages:
+   - src/testing/redesign/RedesignWellness.jsx & .css: replaces the legacy embedded
+     wrapper with a full-width 3.0 editorial reading guide reusing all 6 existing
+     wellness images and WellnessIcons, adding a sticky chapter jump strip and an
+     interactive 4-4-4-4 guided breathing pace toggle.
+   - src/testing/redesign/RedesignAuth.jsx & .css: upgraded split-screen Sign In /
+     Create Account experience with brand logo, academic showcase panel, show/hide
+     password toggle, confirm-password & 6-char validation, Google SVG button with
+     spinner, active session card, and fixed 4-arg register(email, password, 'user', displayName).
 ================================================================================

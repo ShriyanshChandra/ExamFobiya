@@ -1409,4 +1409,10 @@ EXAMFOBIYA 3.0 ADDITIONS (SHARE LINKS, 2.0 PROMO BANNER, ADMIN COMMAND CENTER)
 - RedesignShell.jsx & .css: adds a "Back to 2.0" button in navbar actions, Account menu,
   and mobile drawer for all users via getOriginalRoutePath(), mapping each 3.0 path to
   its matching ExamFobiya 2.0 route (/bookmarks falls back to /).
+- src/testing/redesign/RedesignWellness.jsx & .css: full-width 3.0 editorial redesign
+  of Student Wellness & Health reusing existing wellness images and WellnessIcons, with
+  sticky chapter jump nav and optional 4-4-4-4 guided breathing pace toggle.
+- src/testing/redesign/RedesignAuth.jsx & .css: redesigned split-screen Sign In /
+  Create Account pages with brand logo, show/hide password toggle, confirm-password
+  validation, Google OAuth button icon/spinner, and fixed 4-arg register() call.
 ================================================================================
