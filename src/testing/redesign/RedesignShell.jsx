@@ -28,7 +28,7 @@ const NAV_LINKS = [
   { label: 'Books', to: REDESIGN_ROUTES.books },
   { label: 'Questions', to: REDESIGN_ROUTES.questions },
   { label: 'Code Solutions', to: REDESIGN_ROUTES.programmingSolutions },
-  { label: 'Solved PYQs', to: REDESIGN_ROUTES.solvedPyqs, hasDot: true },
+  { label: 'Solved PYQs', to: REDESIGN_ROUTES.solvedPyqs, badge: 'New' },
   { label: 'About', to: REDESIGN_ROUTES.about },
 ];
 
@@ -284,7 +284,7 @@ const RedesignShell = ({ children, onSearchTrigger }) => {
                 className={`ef-nav-link${isNavActive(item.to) ? ' is-active' : ''}`}
               >
                 <span>{item.label}</span>
-                {item.hasDot && <span className="ef-nav-dot" aria-label="New" />}
+                {item.badge && <span className="ef-nav-new-badge">{item.badge}</span>}
               </Link>
             ))}
           </nav>
@@ -437,7 +437,7 @@ const RedesignShell = ({ children, onSearchTrigger }) => {
                   onClick={() => setMenuOpen(false)}
                 >
                   <span>{item.label}</span>
-                  {item.hasDot && <span className="ef-pill ef-pill-highlight">New</span>}
+                  {item.badge && <span className="ef-pill ef-pill-highlight">{item.badge}</span>}
                 </Link>
               ))}
             </div>

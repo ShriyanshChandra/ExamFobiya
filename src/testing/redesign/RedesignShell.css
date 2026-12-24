@@ -121,6 +121,19 @@
   flex-shrink: 0;
 }
 
+.ef-nav-new-badge {
+  position: absolute;
+  top: -0.18rem;
+  right: 0.48rem;
+  color: var(--ef-highlight-text);
+  font-size: 0.58rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
 .ef-nav-actions {
   display: flex;
   align-items: center;
