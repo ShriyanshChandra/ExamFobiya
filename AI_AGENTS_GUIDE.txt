@@ -1406,4 +1406,7 @@ EXAMFOBIYA 3.0 ADDITIONS (SHARE LINKS, 2.0 PROMO BANNER, ADMIN COMMAND CENTER)
 - src/testing/redesign/RedesignThemeIcon.jsx: dedicated SVG icon per theme (light sun,
   dark moon, midnight moon+star, vintage feather, ocean waves, nord snowflake, sunset),
   wired to RedesignShell navbar theme button and theme picker popover tiles.
+- RedesignShell.jsx & .css: adds a "Back to 2.0" button in navbar actions, Account menu,
+  and mobile drawer for all users via getOriginalRoutePath(), mapping each 3.0 path to
+  its matching ExamFobiya 2.0 route (/bookmarks falls back to /).
 ================================================================================

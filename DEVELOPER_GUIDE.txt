@@ -1351,4 +1351,9 @@ Theme Contrast & Accessibility Mandates:
      ocean (waves), nord (snowflake), sunset (horizon sunset).
    - Used dynamically on the navbar theme trigger and beside each tile label in
      RedesignShell.jsx.
+
+5. Return to Original ExamFobiya 2.0 Control (RedesignShell.jsx / .css):
+   - Adds a "Back to 2.0" button in the navbar actions, Account menu, and mobile
+     drawer for all users, using getOriginalRoutePath() to map each /testing/redesign/*
+     path back to its matching live 2.0 route (falling back to / for /bookmarks).
 ================================================================================

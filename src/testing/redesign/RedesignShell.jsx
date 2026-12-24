@@ -32,6 +32,17 @@ const NAV_LINKS = [
   { label: 'About', to: REDESIGN_ROUTES.about },
 ];
 
+const getOriginalRoutePath = (pathname) => {
+  const prefix = '/testing/redesign';
+  if (!pathname || pathname === prefix || pathname === `${prefix}/`) return '/';
+  if (pathname.startsWith(`${prefix}/`)) {
+    const rest = pathname.slice(prefix.length);
+    if (rest === '/bookmarks' || rest.startsWith('/bookmarks/')) return '/';
+    return rest || '/';
+  }
+  return '/';
+};
+
 const RedesignShell = ({ children, onSearchTrigger }) => {
   useRedesignFonts();
 
@@ -150,6 +161,7 @@ const RedesignShell = ({ children, onSearchTrigger }) => {
   const wellnessPrefetch = createRoutePrefetchHandlers(REDESIGN_ROUTES.wellness);
   const termsPrefetch = createRoutePrefetchHandlers(REDESIGN_ROUTES.terms);
   const privacyPrefetch = createRoutePrefetchHandlers(REDESIGN_ROUTES.privacy);
+  const originalRoutePath = getOriginalRoutePath(location.pathname);
 
   return (
     <div className="ef-redesign-root">
@@ -278,6 +290,19 @@ const RedesignShell = ({ children, onSearchTrigger }) => {
           </nav>
 
           <div className="ef-nav-actions">
+            <Link
+              to={originalRoutePath}
+              className="ef-back-original-btn"
+              aria-label="Back to original Examfobiya 2.0"
+              title="Back to original Examfobiya 2.0"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+              </svg>
+              <span className="ef-back-original-label">Back to 2.0</span>
+            </Link>
+
             <div className="ef-popover-scope" ref={themeRef}>
               <button
                 type="button"
@@ -379,6 +404,9 @@ const RedesignShell = ({ children, onSearchTrigger }) => {
                       <span>Settings</span>
                       {showUsernameDot && <span className="ef-nav-dot" aria-label="New" />}
                     </Link>
+                    <Link to={originalRoutePath} className="ef-menu-item" role="menuitem">
+                      Back to Examfobiya 2.0
+                    </Link>
                     <button
                       type="button"
                       className="ef-menu-item ef-menu-item-danger"
@@ -420,9 +448,14 @@ const RedesignShell = ({ children, onSearchTrigger }) => {
                   <RoleViewToggle variant="mobile" />
                 </div>
               )}
-              <Link to="/testing" className="ef-btn ef-btn-outline" onClick={() => setMenuOpen(false)}>
-                Back to Testing Lab
+              <Link to={originalRoutePath} className="ef-btn ef-btn-outline" onClick={() => setMenuOpen(false)}>
+                Back to Examfobiya 2.0
               </Link>
+              {isActualAdmin && (
+                <Link to="/testing" className="ef-btn ef-btn-ghost" onClick={() => setMenuOpen(false)}>
+                  Back to Testing Lab
+                </Link>
+              )}
               {user ? (
                 <>
                   <Link to={REDESIGN_ROUTES.bookmarks} className="ef-btn ef-btn-ghost" onClick={() => setMenuOpen(false)}>
