@@ -17,6 +17,7 @@ import { isAdminUser, preloadAdminDashboardData } from "./services/AnalyticsServ
 import { subscribeToMaintenanceMode, fetchMaintenanceMode, getCachedMaintenanceMode } from "./services/SystemSettingsService";
 
 import PWAInstallBanner from "./components/PWAInstallBanner";
+import RedesignPromoBanner from "./components/RedesignPromoBanner";
 import BackToTop from "./components/BackToTop";
 
 import './App.css';
@@ -78,6 +79,26 @@ const ResetPassword = lazyWithRetry(routeLoaders.resetPassword);
 const TestingHub = lazyWithRetry(routeLoaders.testing);
 const TestHome = lazyWithRetry(routeLoaders.testingHome);
 const TestSolvedPyqs = lazyWithRetry(routeLoaders.testingSolvedPyqs);
+const RedesignHome = lazyWithRetry(routeLoaders.testingRedesign);
+const RedesignSolvedPyqs = lazyWithRetry(routeLoaders.testingRedesignSolvedPyqs);
+const RedesignBooks = lazyWithRetry(routeLoaders.testingRedesignBooks);
+const RedesignQuestions = lazyWithRetry(routeLoaders.testingRedesignQuestions);
+const RedesignProgrammingSolutions = lazyWithRetry(routeLoaders.testingRedesignProgrammingSolutions);
+const RedesignSearch = lazyWithRetry(routeLoaders.testingRedesignSearch);
+const RedesignAbout = lazyWithRetry(routeLoaders.testingRedesignAbout);
+const RedesignLegal = lazyWithRetry(routeLoaders.testingRedesignLegal);
+const RedesignWellness = lazyWithRetry(routeLoaders.testingRedesignWellness);
+const RedesignAuth = lazyWithRetry(routeLoaders.testingRedesignAuth);
+const RedesignResetPassword = lazyWithRetry(routeLoaders.testingRedesignResetPassword);
+const RedesignSettings = lazyWithRetry(routeLoaders.testingRedesignSettings);
+const RedesignBookmarks = lazyWithRetry(routeLoaders.testingRedesignBookmarks);
+const RedesignAdmin = lazyWithRetry(routeLoaders.testingRedesignAdmin);
+const RedesignWelcome = lazyWithRetry(() => routeLoaders.testingRedesignUtility().then((m) => ({ default: m.RedesignWelcome })));
+const RedesignMaintenance = lazyWithRetry(() => routeLoaders.testingRedesignUtility().then((m) => ({ default: m.RedesignMaintenance })));
+const RedesignAddBook = lazyWithRetry(() => routeLoaders.testingRedesignAdminEditors().then((m) => ({ default: m.RedesignAddBook })));
+const RedesignUploadQuestions = lazyWithRetry(() => routeLoaders.testingRedesignAdminEditors().then((m) => ({ default: m.RedesignUploadQuestions })));
+const RedesignEditQuestionPdf = lazyWithRetry(() => routeLoaders.testingRedesignAdminEditors().then((m) => ({ default: m.RedesignEditQuestionPdf })));
+const RedesignAddProgrammingSolution = lazyWithRetry(() => routeLoaders.testingRedesignAdminEditors().then((m) => ({ default: m.RedesignAddProgrammingSolution })));
 
 // Lightweight CSS-only fallback (avoids importing DotLottie in the main bundle)
 const SuspenseFallback = () => (
@@ -102,6 +123,7 @@ function ScrollToTop() {
 function MainContent({ searchQuery }) {
   const { pathname } = useLocation();
   const isHomePage = pathname === '/' || pathname === '/testing/home';
+  const isRedesignRoute = pathname === '/testing/redesign' || pathname.startsWith('/testing/redesign/');
 
   // Ensure every page under the Testing Lab stays excluded from indexing even without useSEO
   useEffect(() => {
@@ -179,7 +201,10 @@ function MainContent({ searchQuery }) {
   }, [authLoading, user]);
 
   return (
-    <main className={`p-6 ${isHomePage ? 'home-main' : 'page-main'}`} style={{ paddingTop: "5rem" }}>
+    <main
+      className={isRedesignRoute ? 'redesign-main' : `p-6 ${isHomePage ? 'home-main' : 'page-main'}`}
+      style={isRedesignRoute ? { paddingTop: 0 } : { paddingTop: "5rem" }}
+    >
       <ErrorBoundary>
         <Suspense fallback={<SuspenseFallback />}>
           <Routes>
@@ -210,6 +235,31 @@ function MainContent({ searchQuery }) {
             <Route path="/testing" element={<ProtectedRoute requireRealAdmin><TestingHub /></ProtectedRoute>} />
             <Route path="/testing/home" element={<ProtectedRoute requireRealAdmin><TestHome /></ProtectedRoute>} />
             <Route path="/testing/solved-pyqs" element={<ProtectedRoute requireRealAdmin><TestSolvedPyqs /></ProtectedRoute>} />
+            <Route path="/testing/redesign" element={<ProtectedRoute requireRealAdmin><RedesignHome /></ProtectedRoute>} />
+            <Route path="/testing/redesign/books" element={<ProtectedRoute requireRealAdmin><RedesignBooks /></ProtectedRoute>} />
+            <Route path="/testing/redesign/questions" element={<ProtectedRoute requireRealAdmin><RedesignQuestions /></ProtectedRoute>} />
+            <Route path="/testing/redesign/programming-solutions" element={<ProtectedRoute requireRealAdmin><RedesignProgrammingSolutions /></ProtectedRoute>} />
+            <Route path="/testing/redesign/programming-solutions/:id" element={<ProtectedRoute requireRealAdmin><RedesignProgrammingSolutions /></ProtectedRoute>} />
+            <Route path="/testing/redesign/solved-pyqs" element={<ProtectedRoute requireRealAdmin><RedesignSolvedPyqs /></ProtectedRoute>} />
+            <Route path="/testing/redesign/search" element={<ProtectedRoute requireRealAdmin><RedesignSearch /></ProtectedRoute>} />
+            <Route path="/testing/redesign/about" element={<ProtectedRoute requireRealAdmin><RedesignAbout /></ProtectedRoute>} />
+            <Route path="/testing/redesign/wellness" element={<ProtectedRoute requireRealAdmin><RedesignWellness /></ProtectedRoute>} />
+            <Route path="/testing/redesign/terms" element={<ProtectedRoute requireRealAdmin><RedesignLegal mode="terms" /></ProtectedRoute>} />
+            <Route path="/testing/redesign/privacy" element={<ProtectedRoute requireRealAdmin><RedesignLegal mode="privacy" /></ProtectedRoute>} />
+            <Route path="/testing/redesign/login" element={<ProtectedRoute requireRealAdmin><RedesignAuth initialMode="login" /></ProtectedRoute>} />
+            <Route path="/testing/redesign/register" element={<ProtectedRoute requireRealAdmin><RedesignAuth initialMode="register" /></ProtectedRoute>} />
+            <Route path="/testing/redesign/reset-password" element={<ProtectedRoute requireRealAdmin><RedesignResetPassword /></ProtectedRoute>} />
+            <Route path="/testing/redesign/settings" element={<ProtectedRoute requireRealAdmin><RedesignSettings /></ProtectedRoute>} />
+            <Route path="/testing/redesign/bookmarks" element={<ProtectedRoute requireRealAdmin><RedesignBookmarks /></ProtectedRoute>} />
+            <Route path="/testing/redesign/admin" element={<ProtectedRoute requireRealAdmin><RedesignAdmin /></ProtectedRoute>} />
+            <Route path="/testing/redesign/welcome" element={<ProtectedRoute requireRealAdmin><RedesignWelcome /></ProtectedRoute>} />
+            <Route path="/testing/redesign/maintenance" element={<ProtectedRoute requireRealAdmin><RedesignMaintenance /></ProtectedRoute>} />
+            <Route path="/testing/redesign/add-book" element={<ProtectedRoute requireRealAdmin><RedesignAddBook /></ProtectedRoute>} />
+            <Route path="/testing/redesign/edit-book/:id" element={<ProtectedRoute requireRealAdmin><RedesignAddBook /></ProtectedRoute>} />
+            <Route path="/testing/redesign/upload-questions" element={<ProtectedRoute requireRealAdmin><RedesignUploadQuestions /></ProtectedRoute>} />
+            <Route path="/testing/redesign/edit-question-pdf" element={<ProtectedRoute requireRealAdmin><RedesignEditQuestionPdf /></ProtectedRoute>} />
+            <Route path="/testing/redesign/add-programming-solution" element={<ProtectedRoute requireRealAdmin><RedesignAddProgrammingSolution /></ProtectedRoute>} />
+            <Route path="/testing/redesign/edit-programming-solution/:bookId/:solutionId" element={<ProtectedRoute requireRealAdmin><RedesignAddProgrammingSolution /></ProtectedRoute>} />
           </Routes>
         </Suspense>
       </ErrorBoundary>
@@ -300,6 +350,25 @@ function MaintenanceGuard({ children }) {
   );
 }
 
+function AppShell({ searchQuery, setSearchQuery }) {
+  const { pathname } = useLocation();
+  const isRedesignRoute = pathname === '/testing/redesign' || pathname.startsWith('/testing/redesign/');
+  const isTestingRoute = isTestingRoutePath(pathname);
+
+  return (
+    <>
+      <ScrollToTop />
+      {!isRedesignRoute && !isTestingRoute && <RedesignPromoBanner />}
+      {!isRedesignRoute && <TopBar />}
+      {!isRedesignRoute && <Navbar setSearchQuery={setSearchQuery} />}
+      <MainContent searchQuery={searchQuery} />
+      {!isRedesignRoute && <Footer />}
+      {!isRedesignRoute && <BackToTop />}
+      {!isRedesignRoute && <PWAInstallBanner />}
+    </>
+  );
+}
+
 function App() {
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -311,13 +380,7 @@ function App() {
             <QuestionProvider>
               <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
                 <MaintenanceGuard>
-                  <ScrollToTop />
-                  <TopBar />
-                  <Navbar setSearchQuery={setSearchQuery} />
-                  <MainContent searchQuery={searchQuery} />
-                  <Footer />
-                  <BackToTop />
-                  <PWAInstallBanner />
+                  <AppShell searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
                 </MaintenanceGuard>
               </Router>
             </QuestionProvider>

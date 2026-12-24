@@ -473,7 +473,6 @@ const AddBook = () => {
                 title,
                 category, // Save category
                 semester: category === 'BCA' ? semester : null, // Save semester only if BCA
-                author: "Smart Publications",
                 sections,
                 sectionOrders,
                 image: finalImage,
@@ -639,8 +638,6 @@ const AddBook = () => {
                             </div>
                         </div>
                     )}
-
-                    {/* Author removed - defaulted to Smart Publications */}
 
                     <div className="form-group">
                         <label>Sections:</label>

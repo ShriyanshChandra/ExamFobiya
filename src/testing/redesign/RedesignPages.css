@@ -1,0 +1,597 @@
+/* Shared PC editorial styles for ExamFobiya 3.0 secondary pages:
+   About, Legal (Terms & Privacy), Auth, Reset Password, Settings,
+   Wellness wrapper, Welcome, Maintenance, and Admin Editor wrappers. */
+
+.ef-page-band {
+  padding: 3rem 0 2.5rem;
+  border-bottom: 1px solid var(--ef-border);
+  background: var(--ef-bg-canvas);
+}
+
+.ef-page-band-dots {
+  position: relative;
+  overflow: hidden;
+}
+
+.ef-page-band-dots::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(var(--ef-dot-color) 1.25px, transparent 1.25px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.8) 0%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.8) 0%, transparent 100%);
+}
+
+.ef-page-band-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.ef-page-lead {
+  margin: 0.75rem 0 0;
+  max-width: none;
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: var(--ef-text-muted);
+}
+
+/* About Us */
+.ef-about-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 2rem;
+  max-width: none;
+}
+
+.ef-about-stat {
+  padding: 1.15rem 1.25rem;
+  border-radius: var(--ef-radius-lg);
+  background: var(--ef-bg-surface);
+  border: 1px solid var(--ef-border);
+}
+
+.ef-about-stat strong {
+  display: block;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--ef-text);
+}
+
+.ef-about-stat span {
+  font-size: 0.82rem;
+  color: var(--ef-text-muted);
+}
+
+.ef-about-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+  gap: 2.25rem;
+  align-items: start;
+}
+
+.ef-about-panel {
+  padding: 1.65rem;
+  border-radius: var(--ef-radius-lg);
+  background: var(--ef-bg-surface);
+  border: 1px solid var(--ef-border);
+}
+
+.ef-about-panel h3 {
+  margin: 0 0 0.85rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.ef-clean-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  color: var(--ef-text-secondary);
+  line-height: 1.6;
+}
+
+.ef-3col-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.ef-editorial-card {
+  padding: 1.5rem;
+  border-radius: var(--ef-radius-lg);
+  background: var(--ef-bg-surface);
+  border: 1px solid var(--ef-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.ef-editorial-card h3 {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--ef-text);
+}
+
+.ef-editorial-card p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.62;
+  color: var(--ef-text-muted);
+}
+
+.ef-team-avatar {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--ef-radius-md);
+  background: var(--ef-accent-soft);
+  border: 1px solid var(--ef-accent-border);
+  color: var(--ef-accent-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.ef-team-role {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ef-accent-text);
+}
+
+.ef-team-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+}
+
+.ef-team-sublist {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.ef-team-subitem {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: var(--ef-radius-md);
+  background: var(--ef-bg-canvas);
+  border: 1px solid var(--ef-border);
+}
+
+.ef-team-subavatar {
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--ef-radius-sm);
+  background: var(--ef-accent-soft);
+  border: 1px solid var(--ef-accent-border);
+  color: var(--ef-accent-text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ef-team-subinfo {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.ef-team-subinfo strong {
+  font-size: 0.92rem;
+  color: var(--ef-text);
+}
+
+.ef-team-subinfo span {
+  font-size: 0.8rem;
+  color: var(--ef-text-muted);
+}
+
+.ef-team-sublinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+}
+
+/* Legal (Terms & Privacy) */
+.ef-legal-layout {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+  padding: 2.5rem 0 2rem;
+}
+
+.ef-legal-toc {
+  position: sticky;
+  top: calc(var(--ef-nav-h) + 1.5rem);
+  padding: 1.15rem;
+  border-radius: var(--ef-radius-lg);
+  background: var(--ef-bg-surface);
+  border: 1px solid var(--ef-border);
+}
+
+.ef-legal-toc h2 {
+  margin: 0 0 0.75rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ef-text-muted);
+}
+
+.ef-legal-toc nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+}
+
+.ef-legal-toc a {
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--ef-text-secondary);
+  text-decoration: none;
+  padding: 0.22rem 0.45rem;
+  border-radius: var(--ef-radius-xs);
+}
+
+.ef-legal-toc a:hover {
+  background: var(--ef-bg-subtle);
+  color: var(--ef-text);
+}
+
+.ef-legal-article {
+  background: var(--ef-bg-surface);
+  border: 1px solid var(--ef-border);
+  border-radius: var(--ef-radius-lg);
+  padding: 2.25rem 2.5rem;
+}
+
+.ef-legal-section {
+  padding-bottom: 1.65rem;
+  margin-bottom: 1.65rem;
+  border-bottom: 1px solid var(--ef-border);
+  scroll-margin-top: calc(var(--ef-nav-h) + 1.5rem);
+}
+
+.ef-legal-section:last-child {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: none;
+}
+
+.ef-legal-section h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ef-text);
+}
+
+.ef-legal-section ul {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  max-width: none;
+  color: var(--ef-text-secondary);
+  font-size: 0.94rem;
+  line-height: 1.68;
+}
+
+/* Auth (Login / Register / Reset Password) */
+.ef-auth-page {
+  padding: 3rem 0 2.5rem;
+}
+
+.ef-auth-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  border-radius: var(--ef-radius-xl);
+  overflow: hidden;
+  border: 1px solid var(--ef-border-strong);
+  background: var(--ef-bg-surface);
+  box-shadow: var(--ef-shadow-md);
+  max-width: 68rem;
+  margin: 0 auto;
+}
+
+.ef-auth-aside {
+  padding: 3rem;
+  background: var(--ef-bg-subtle);
+  border-right: 1px solid var(--ef-border);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.ef-auth-aside h1 {
+  margin: 0.85rem 0 0.85rem;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.16;
+  color: var(--ef-text);
+}
+
+.ef-auth-aside p {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.65;
+  color: var(--ef-text-muted);
+}
+
+.ef-auth-form-pane {
+  padding: 3rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.ef-auth-tabs {
+  display: inline-flex;
+  padding: 0.25rem;
+  border-radius: var(--ef-radius-md);
+  background: var(--ef-bg-subtle);
+  border: 1px solid var(--ef-border);
+  margin-bottom: 1.5rem;
+  align-self: flex-start;
+}
+
+.ef-auth-tab {
+  padding: 0.45rem 1.05rem;
+  border-radius: var(--ef-radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--ef-text-muted);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ef-auth-tab.is-active {
+  background: var(--ef-bg-surface);
+  color: var(--ef-text);
+  box-shadow: var(--ef-shadow-xs);
+}
+
+.ef-form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.ef-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+}
+
+.ef-field label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ef-text-secondary);
+}
+
+.ef-input {
+  width: 100%;
+  min-height: 2.65rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: var(--ef-radius-sm);
+  border: 1px solid var(--ef-border-strong);
+  background: var(--ef-bg-canvas);
+  color: var(--ef-text);
+  font-size: 0.92rem;
+}
+
+.ef-input:focus {
+  outline: 2px solid var(--ef-accent);
+  outline-offset: 1px;
+  border-color: var(--ef-accent);
+}
+
+.ef-alert {
+  padding: 0.72rem 0.9rem;
+  border-radius: var(--ef-radius-sm);
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.ef-alert-error {
+  background: var(--ef-danger-soft);
+  color: var(--ef-danger);
+  border: 1px solid color-mix(in srgb, var(--ef-danger) 30%, transparent);
+}
+
+.ef-alert-success {
+  background: var(--ef-success-soft);
+  color: var(--ef-success);
+  border: 1px solid color-mix(in srgb, var(--ef-success) 30%, transparent);
+}
+
+.ef-divider-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1rem 0;
+  font-size: 0.78rem;
+  color: var(--ef-text-muted);
+}
+
+.ef-divider-row::before,
+.ef-divider-row::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--ef-border);
+}
+
+.ef-center-card {
+  max-width: 34rem;
+  margin: 3.5rem auto;
+  padding: 2.5rem;
+  border-radius: var(--ef-radius-xl);
+  background: var(--ef-bg-surface);
+  border: 1px solid var(--ef-border-strong);
+  box-shadow: var(--ef-shadow-md);
+  text-align: center;
+}
+
+.ef-center-card h1 {
+  margin: 0.75rem 0 0.65rem;
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--ef-text);
+}
+
+.ef-center-card p {
+  margin: 0 0 1.5rem;
+  color: var(--ef-text-muted);
+  line-height: 1.6;
+}
+
+/* Settings */
+.ef-settings-layout {
+  display: grid;
+  grid-template-columns: 15.5rem minmax(0, 1fr);
+  gap: 2.25rem;
+  align-items: start;
+  padding: 2.25rem 0 2rem;
+}
+
+.ef-settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem;
+  border-radius: var(--ef-radius-lg);
+  background: var(--ef-bg-surface);
+  border: 1px solid var(--ef-border);
+  position: sticky;
+  top: calc(var(--ef-nav-h) + 1.5rem);
+}
+
+.ef-settings-nav-btn {
+  width: 100%;
+  text-align: left;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--ef-radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--ef-text-secondary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ef-settings-nav-btn:hover {
+  background: var(--ef-bg-subtle);
+  color: var(--ef-text);
+}
+
+.ef-settings-nav-btn.is-active {
+  background: var(--ef-accent-soft);
+  color: var(--ef-accent-text);
+}
+
+.ef-settings-card {
+  background: var(--ef-bg-surface);
+  border: 1px solid var(--ef-border);
+  border-radius: var(--ef-radius-lg);
+  padding: 1.85rem;
+}
+
+.ef-settings-card h2 {
+  margin: 0 0 0.3rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--ef-text);
+}
+
+.ef-settings-card > p {
+  margin: 0 0 1.35rem;
+  font-size: 0.9rem;
+  color: var(--ef-text-muted);
+}
+
+.ef-settings-grid-themes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.ef-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.ef-kv-box {
+  padding: 1rem;
+  border-radius: var(--ef-radius-md);
+  background: var(--ef-bg-subtle);
+  border: 1px solid var(--ef-border);
+}
+
+.ef-kv-box span {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ef-text-muted);
+  margin-bottom: 0.25rem;
+}
+
+.ef-kv-box strong {
+  font-size: 0.96rem;
+  color: var(--ef-text);
+  word-break: break-word;
+}
+
+/* Wrapper for live Wellness & Admin Editor components inside 3.0 Shell */
+.ef-embed-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--ef-border);
+  background: var(--ef-bg-surface);
+}
+
+.ef-embed-bar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.ef-embed-bar strong {
+  font-size: 0.92rem;
+  color: var(--ef-text);
+}
+
+.ef-embed-frame {
+  padding: 1.5rem 0 2rem;
+}

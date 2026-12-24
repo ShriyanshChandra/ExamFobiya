@@ -1,0 +1,706 @@
+/* RedesignHome — airy dot-grid hero, flat canvas sections, calm card grids */
+
+/* Global App.css defines body::before/::after tiled icons — keep hero & canvas cleanly opaque */
+.ef-redesign-root {
+  background-image: none;
+}
+
+/* Hero */
+.ef-hero {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--ef-border);
+  background: var(--ef-bg-canvas);
+  padding: clamp(2.75rem, 6vw, 5.25rem) 0 clamp(3rem, 6vw, 5rem);
+}
+
+.ef-hero-dots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(var(--ef-dot-color) 1.25px, transparent 1.25px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.35) 75%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.35) 75%, transparent 100%);
+}
+
+.ef-hero-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 4vw, 3.5rem);
+}
+
+.ef-hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 0;
+}
+
+.ef-hero-eyebrow {
+  margin-bottom: 1rem;
+}
+
+.ef-hero-title {
+  margin: 0 0 1rem;
+  font-family: var(--ef-font-display);
+  font-size: clamp(2.25rem, 4.6vw, 3.65rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  color: var(--ef-text);
+  max-width: none;
+}
+
+.ef-hero-subtitle {
+  margin: 0 0 1.65rem;
+  font-size: clamp(0.98rem, 1.3vw, 1.08rem);
+  line-height: 1.65;
+  color: var(--ef-text-muted);
+  max-width: none;
+}
+
+.ef-hero-search {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  max-width: none;
+  padding: 0.38rem 0.38rem 0.38rem 0.95rem;
+  border-radius: var(--ef-radius-md);
+  background: var(--ef-bg-surface);
+  border: 1px solid var(--ef-border-strong);
+  box-shadow: var(--ef-shadow-sm);
+  color: var(--ef-text-muted);
+  margin-bottom: 1.35rem;
+  transition: border-color var(--ef-t-fast) var(--ef-ease), box-shadow var(--ef-t-fast) var(--ef-ease);
+}
+
+.ef-hero-search:focus-within {
+  border-color: var(--ef-accent);
+  box-shadow: 0 0 0 3px var(--ef-accent-soft);
+}
+
+.ef-hero-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ef-text);
+  font-family: var(--ef-font-body);
+  font-size: 0.95rem;
+  padding: 0.45rem 0;
+}
+
+.ef-hero-search input::placeholder {
+  color: var(--ef-text-muted);
+}
+
+.ef-hero-search-btn {
+  min-height: 2.35rem;
+  padding: 0 1.05rem;
+  border-radius: var(--ef-radius-sm);
+  border: none;
+  background: var(--ef-accent);
+  color: var(--ef-on-accent);
+  font-family: var(--ef-font-body);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: filter var(--ef-t-fast) var(--ef-ease);
+}
+
+.ef-hero-search-btn:hover {
+  filter: brightness(1.08);
+}
+
+.ef-hero-ctas {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+/* Right-hand editorial visual composition — 4-card bundle centered inside the right half */
+.ef-hero-visual {
+  position: relative;
+  min-height: 23.5rem;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ef-hero-bundle {
+  position: relative;
+  width: 31rem;
+  max-width: 100%;
+  height: 23.5rem;
+  flex-shrink: 0;
+}
+
+.ef-hero-mock-book {
+  position: absolute;
+  width: 11.75rem;
+  height: 15.25rem;
+  border-radius: var(--ef-radius-md);
+  background: var(--ef-bg-surface);
+  border: 1px solid var(--ef-border-strong);
+  box-shadow: var(--ef-shadow-md);
+  padding: 1.1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: var(--ef-text);
+}
+
+.ef-mock-label {
+  font-family: var(--ef-font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.ef-mock-meta {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ef-text-muted);
+}
+
+.ef-mock-diagram {
+  height: 5.5rem;
+  border-radius: var(--ef-radius-sm);
+  border: 1px solid var(--ef-border);
+  background: var(--ef-bg-subtle);
+  position: relative;
+  overflow: hidden;
+}
+
+.ef-mock-poly {
+  background-image:
+    linear-gradient(135deg, transparent 48%, var(--ef-accent-border) 48%, var(--ef-accent-border) 52%, transparent 52%),
+    radial-gradient(circle at 30% 40%, var(--ef-accent) 4px, transparent 5px),
+    radial-gradient(circle at 70% 35%, var(--ef-accent) 4px, transparent 5px),
+    radial-gradient(circle at 52% 72%, var(--ef-accent) 4px, transparent 5px);
+}
+
+.ef-mock-network {
+  background-image:
+    radial-gradient(circle at 50% 50%, var(--ef-border-strong) 5px, transparent 6px),
+    radial-gradient(circle at 22% 30%, var(--ef-text-muted) 3.5px, transparent 4.5px),
+    radial-gradient(circle at 78% 30%, var(--ef-text-muted) 3.5px, transparent 4.5px),
+    radial-gradient(circle at 28% 76%, var(--ef-text-muted) 3.5px, transparent 4.5px),
+    radial-gradient(circle at 74% 76%, var(--ef-text-muted) 3.5px, transparent 4.5px);
+}
+
+.ef-mock-table {
+  background-image:
+    linear-gradient(to bottom, transparent 28%, var(--ef-border-strong) 28%, var(--ef-border-strong) 30%, transparent 30%, transparent 62%, var(--ef-border-strong) 62%, var(--ef-border-strong) 64%, transparent 64%),
+    linear-gradient(to right, transparent 34%, var(--ef-border-strong) 34%, var(--ef-border-strong) 36%, transparent 36%);
+}
+
+.ef-mock-back-left {
+  left: -0.25rem;
+  top: 1.75rem;
+  transform: rotate(-7deg);
+  opacity: 0.92;
+}
+
+.ef-mock-back-right {
+  right: 0.35rem;
+  top: 0.25rem;
+  transform: rotate(6deg);
+  opacity: 0.94;
+}
+
+.ef-mock-front {
+  left: 50%;
+  top: 2.35rem;
+  transform: translateX(-62%) rotate(-1.5deg);
+  z-index: 2;
+  box-shadow: var(--ef-shadow-lg);
+}
+
+.ef-hero-code-card {
+  position: absolute;
+  right: 0;
+  bottom: 0.25rem;
+  z-index: 3;
+  width: min(17.75rem, 96%);
+  padding: 0.85rem;
+  border-radius: var(--ef-radius-md);
+  background: var(--ef-bg-elevated);
+  border: 1px solid var(--ef-border-strong);
+  box-shadow: var(--ef-shadow-lg);
+}
+
+.ef-code-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.ef-code-card-lang {
+  font-family: var(--ef-font-mono);
+  font-size: 0.7rem;
+  color: var(--ef-text-muted);
+}
+
+.ef-code-card-pre {
+  margin: 0;
+  padding: 0.7rem 0.8rem;
+  border-radius: var(--ef-radius-sm);
+  background: var(--ef-bg-code);
+  color: var(--ef-text-code);
+  font-family: var(--ef-font-mono);
+  font-variant-ligatures: none;
+  font-size: 0.72rem;
+  line-height: 1.58;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+/* Live Stats Strip */
+.ef-stats-strip {
+  border-bottom: 1px solid var(--ef-border);
+  background: var(--ef-bg-surface);
+}
+
+.ef-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.ef-stat-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 1.25rem 1rem;
+  text-decoration: none;
+  color: var(--ef-text);
+  border-right: 1px solid var(--ef-border);
+  transition: background-color var(--ef-t-fast) var(--ef-ease);
+}
+
+.ef-stat-cell:last-child {
+  border-right: none;
+}
+
+.ef-stat-cell:hover {
+  background: var(--ef-bg-subtle);
+}
+
+.ef-stat-cell strong {
+  font-family: var(--ef-font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--ef-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.ef-stat-cell span {
+  font-size: 0.82rem;
+  color: var(--ef-text-muted);
+}
+
+/* Flat Canvas Sections */
+.ef-section {
+  padding: clamp(2.5rem, 5vw, 4rem) 0;
+  border-bottom: 1px solid var(--ef-border);
+}
+
+.ef-section-last {
+  border-bottom: none;
+  padding-bottom: 1.5rem;
+}
+
+.ef-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.65rem;
+}
+
+.ef-section-kicker {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--ef-text-muted);
+  margin-bottom: 0.35rem;
+}
+
+.ef-section-title {
+  margin: 0;
+  font-family: var(--ef-font-display);
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+  color: var(--ef-text);
+}
+
+.ef-section-controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.ef-arrow-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.ef-arrow-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 50%;
+  border: 1px solid var(--ef-border-strong);
+  background: var(--ef-bg-surface);
+  color: var(--ef-text-secondary);
+  cursor: pointer;
+  transition: background-color var(--ef-t-fast) var(--ef-ease), color var(--ef-t-fast) var(--ef-ease);
+}
+
+.ef-arrow-btn:hover {
+  background: var(--ef-bg-subtle);
+  color: var(--ef-text);
+}
+
+.ef-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ef-accent-text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ef-text-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Book Shelf: static 5-col grid when <=5, smooth snap-scroll rail showing 5 when >5 */
+.ef-shelf-track {
+  display: flex;
+  gap: 1.15rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 0.35rem;
+  scrollbar-width: none;
+}
+
+.ef-shelf-track::-webkit-scrollbar {
+  display: none;
+}
+
+.ef-shelf-item {
+  flex: 0 0 calc((100% - (1.15rem * 4)) / 5);
+  min-width: 13.5rem;
+  scroll-snap-align: start;
+}
+
+.ef-shelf-track.is-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  overflow: visible;
+  padding-bottom: 0;
+}
+
+.ef-shelf-track.is-grid .ef-shelf-item {
+  min-width: 0;
+  flex: initial;
+}
+
+/* Explore by Program Bento */
+.ef-programs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.ef-program-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.45rem;
+  border-radius: var(--ef-radius-lg);
+  background: var(--ef-bg-surface);
+  border: 1px solid var(--ef-border);
+  text-decoration: none;
+  color: var(--ef-text);
+  transition: border-color var(--ef-t-base) var(--ef-ease),
+    box-shadow var(--ef-t-base) var(--ef-ease),
+    transform var(--ef-t-base) var(--ef-ease);
+}
+
+.ef-program-card:hover {
+  border-color: var(--ef-accent-border);
+  box-shadow: var(--ef-shadow-md);
+  transform: translateY(-2px);
+}
+
+.ef-program-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.35rem;
+}
+
+.ef-program-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: var(--ef-radius-sm);
+  background: var(--ef-bg-subtle);
+  border: 1px solid var(--ef-border);
+  color: var(--ef-text);
+}
+
+.ef-program-card h3 {
+  margin: 0;
+  font-family: var(--ef-font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ef-text);
+}
+
+.ef-program-sub {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ef-accent-text);
+}
+
+.ef-program-card p {
+  margin: 0.15rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.58;
+  color: var(--ef-text-muted);
+  flex: 1 1 auto;
+}
+
+.ef-program-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ef-text);
+}
+
+/* Segmented Tabs for Spotlight */
+.ef-segmented-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: var(--ef-radius-md);
+  background: var(--ef-bg-subtle);
+  border: 1px solid var(--ef-border);
+  flex-wrap: wrap;
+}
+
+.ef-segmented-btn {
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--ef-radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--ef-text-muted);
+  font-family: var(--ef-font-body);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--ef-t-fast) var(--ef-ease), color var(--ef-t-fast) var(--ef-ease), box-shadow var(--ef-t-fast) var(--ef-ease);
+}
+
+.ef-segmented-btn:hover {
+  color: var(--ef-text);
+}
+
+.ef-segmented-btn.is-active {
+  background: var(--ef-bg-surface);
+  color: var(--ef-text);
+  box-shadow: var(--ef-shadow-xs);
+}
+
+/* Skeletons & Empty */
+.ef-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.ef-skeleton-card {
+  border-radius: var(--ef-radius-lg);
+  border: 1px solid var(--ef-border);
+  background: var(--ef-bg-surface);
+  overflow: hidden;
+}
+
+.ef-skeleton-cover {
+  aspect-ratio: 4 / 4.4;
+  background: var(--ef-bg-subtle);
+  animation: efPulse 1.5s ease-in-out infinite;
+}
+
+.ef-skeleton-lines {
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.ef-skeleton-line {
+  height: 0.85rem;
+  border-radius: 0.35rem;
+  background: var(--ef-bg-subtle);
+  animation: efPulse 1.5s ease-in-out infinite;
+}
+
+.ef-skeleton-short {
+  width: 45%;
+}
+
+.ef-skeleton-btn {
+  height: 2.1rem;
+  margin-top: 0.35rem;
+}
+
+@keyframes efPulse {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.ef-empty-banner {
+  padding: 2rem;
+  border-radius: var(--ef-radius-lg);
+  border: 1px dashed var(--ef-border-strong);
+  background: var(--ef-bg-surface);
+  text-align: center;
+  color: var(--ef-text-muted);
+}
+
+.ef-empty-banner p {
+  margin: 0 0 1rem;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .ef-hero-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ef-hero-visual {
+    max-width: 30rem;
+    min-height: 21rem;
+    margin: 0.5rem auto 0;
+  }
+
+  .ef-shelf-track.is-grid,
+  .ef-skeleton-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ef-shelf-item {
+    flex: 0 0 42%;
+    min-width: 13.5rem;
+  }
+
+  .ef-programs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ef-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ef-stat-cell:nth-child(2) {
+    border-right: none;
+  }
+
+  .ef-stat-cell:nth-child(1),
+  .ef-stat-cell:nth-child(2) {
+    border-bottom: 1px solid var(--ef-border);
+  }
+}
+
+@media (max-width: 640px) {
+  .ef-hero-visual {
+    display: none;
+  }
+
+  .ef-hero-search {
+    max-width: none;
+  }
+
+  .ef-hero-ctas {
+    width: 100%;
+  }
+
+  .ef-hero-ctas .ef-btn-primary,
+  .ef-hero-ctas .ef-btn-outline {
+    flex: 1 1 calc(50% - 0.35rem);
+  }
+
+  .ef-arrow-group {
+    display: none;
+  }
+
+  .ef-shelf-item {
+    flex: 0 0 74%;
+    min-width: 12.25rem;
+  }
+
+  .ef-shelf-track.is-grid,
+  .ef-skeleton-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .ef-programs-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ef-stat-cell {
+    padding: 0.95rem 0.75rem;
+  }
+}
+
+@media (max-width: 360px) {
+
+  .ef-shelf-track.is-grid,
+  .ef-skeleton-grid {
+    grid-template-columns: 1fr;
+  }
+}

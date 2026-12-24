@@ -1,0 +1,987 @@
+/* Shared PC editorial workspace styles for ExamFobiya 3.0
+   (Books, Questions, Programming Solutions, and Search). */
+
+.ef-ws-page {
+  padding: 2.25rem 0 2.5rem;
+}
+
+.ef-ws-layout {
+  display: grid;
+  grid-template-columns: 16.5rem minmax(0, 1fr);
+  gap: 2.25rem;
+  align-items: start;
+}
+
+.ef-ws-sidebar {
+  position: sticky;
+  top: calc(var(--ef-nav-h) + 1.5rem);
+}
+
+.ef-ws-sidebar-card {
+  background: var(--ef-bg-surface);
+  border: 1px solid var(--ef-border);
+  border-radius: var(--ef-radius-lg);
+  padding: 1.25rem;
+}
+
+.ef-ws-sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.85rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--ef-border);
+}
+
+.ef-ws-sidebar-head h2 {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--ef-text);
+}
+
+.ef-ws-filter-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.ef-ws-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ef-ws-filter-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ef-text-muted);
+}
+
+.ef-ws-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.ef-ws-chip {
+  min-height: 2rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: var(--ef-radius-sm);
+  border: 1px solid var(--ef-border);
+  background: var(--ef-bg-canvas);
+  color: var(--ef-text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--ef-t-fast) var(--ef-ease),
+              background-color var(--ef-t-fast) var(--ef-ease),
+              color var(--ef-t-fast) var(--ef-ease);
+}
+
+.ef-ws-chip:hover {
+  border-color: var(--ef-border-strong);
+  color: var(--ef-text);
+}
+
+.ef-ws-chip.is-active {
+  background: var(--ef-accent-soft);
+  border-color: var(--ef-accent);
+  color: var(--ef-accent-text);
+}
+
+.ef-ws-select {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--ef-radius-sm);
+  border: 1px solid var(--ef-border-strong);
+  background-color: var(--ef-bg-canvas);
+  color: var(--ef-text);
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.ef-ws-check-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--ef-text-secondary);
+  cursor: pointer;
+}
+
+.ef-ws-check-row input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--ef-accent);
+  cursor: pointer;
+}
+
+.ef-ws-reset-btn {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--ef-accent-text);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ef-ws-reset-btn:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ef-ws-main {
+  min-width: 0;
+}
+
+.ef-ws-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.ef-ws-kicker {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--ef-text-muted);
+  margin-bottom: 0.35rem;
+}
+
+.ef-ws-title {
+  margin: 0 0 0.35rem;
+  font-size: clamp(1.7rem, 2.6vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.14;
+  color: var(--ef-text);
+}
+
+.ef-ws-subtitle {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--ef-text-muted);
+}
+
+.ef-ws-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 1.5rem;
+}
+
+.ef-ws-search-box {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  padding: 0 0.85rem 0 0.95rem;
+  border-radius: var(--ef-radius-md);
+  background: var(--ef-bg-surface);
+  border: 1px solid var(--ef-border-strong);
+  color: var(--ef-text-muted);
+}
+
+.ef-ws-search-box:focus-within {
+  border-color: var(--ef-accent);
+  box-shadow: 0 0 0 3px var(--ef-accent-soft);
+}
+
+.ef-ws-search-box input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ef-text);
+  font-size: 0.94rem;
+}
+
+.ef-ws-search-box input::placeholder {
+  color: var(--ef-text-muted);
+}
+
+.ef-ws-sort-select {
+  width: 11.5rem;
+  min-height: 2.75rem;
+  background: var(--ef-bg-surface);
+}
+
+.ef-ws-clear-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--ef-text-muted);
+  cursor: pointer;
+}
+
+.ef-ws-clear-x:hover {
+  background: var(--ef-bg-subtle);
+  color: var(--ef-text);
+}
+
+/* Books responsive full-width grid */
+.ef-books-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+  gap: 1.35rem 1.15rem;
+}
+
+.ef-book-grid-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+  height: 100%;
+}
+
+.ef-book-grid-cell .ef-book-card {
+  flex: 1 1 auto;
+  height: auto;
+}
+
+.ef-book-admin-bar {
+  display: flex;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.ef-book-admin-bar .ef-btn {
+  flex: 1;
+  min-height: 2rem;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.78rem;
+}
+
+.ef-btn-danger-outline {
+  background: var(--ef-bg-surface);
+  color: var(--ef-danger);
+  border-color: color-mix(in srgb, var(--ef-danger) 35%, transparent);
+}
+
+.ef-btn-danger-outline:hover {
+  background: var(--ef-danger-soft);
+  border-color: var(--ef-danger);
+  color: var(--ef-danger);
+}
+
+/* Questions table */
+.ef-table-card {
+  background: var(--ef-bg-surface);
+  border: 1px solid var(--ef-border);
+  border-radius: var(--ef-radius-lg);
+  overflow: hidden;
+}
+
+.ef-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.ef-table thead th {
+  padding: 0.85rem 1.15rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ef-text-muted);
+  background: var(--ef-bg-subtle);
+  border-bottom: 1px solid var(--ef-border);
+}
+
+.ef-table tbody td {
+  padding: 0.95rem 1.15rem;
+  border-bottom: 1px solid var(--ef-border);
+  vertical-align: middle;
+  font-size: 0.92rem;
+  color: var(--ef-text-secondary);
+}
+
+.ef-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.ef-table tbody tr:hover td {
+  background: color-mix(in srgb, var(--ef-bg-subtle) 65%, transparent);
+}
+
+.ef-table-subject {
+  font-weight: 600;
+  color: var(--ef-text);
+  margin-bottom: 0.15rem;
+}
+
+.ef-table-sub {
+  font-size: 0.8rem;
+  color: var(--ef-text-muted);
+}
+
+.ef-table-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.45rem;
+}
+
+/* Programming Solutions IDE split layout */
+.ef-code-split {
+  display: grid;
+  grid-template-columns: 22rem minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.ef-code-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  max-height: 76vh;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.ef-code-list-item {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--ef-radius-md);
+  border: 1px solid var(--ef-border);
+  background: var(--ef-bg-surface);
+  color: var(--ef-text);
+  cursor: pointer;
+  transition: border-color var(--ef-t-fast) var(--ef-ease), background-color var(--ef-t-fast) var(--ef-ease);
+}
+
+.ef-code-list-item:hover {
+  border-color: var(--ef-border-strong);
+}
+
+.ef-code-list-item.is-active {
+  border-color: var(--ef-accent);
+  background: var(--ef-accent-soft);
+}
+
+.ef-code-list-row {
+  position: relative;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0;
+  cursor: default;
+}
+
+.ef-code-list-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+  padding: 0.9rem 0 0.9rem 1rem;
+  text-align: left;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.ef-list-share-btn {
+  flex: 0 0 auto;
+  margin: 0.7rem 0.65rem 0 0;
+  width: 1.95rem;
+  height: 1.95rem;
+  border-radius: var(--ef-radius-xs);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ef-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color var(--ef-t-fast) var(--ef-ease),
+              color var(--ef-t-fast) var(--ef-ease),
+              border-color var(--ef-t-fast) var(--ef-ease);
+}
+
+.ef-list-share-btn:hover {
+  background: var(--ef-bg-elevated);
+  border-color: var(--ef-border-strong);
+  color: var(--ef-text);
+}
+
+.ef-list-share-btn.is-copied,
+.ef-share-btn.is-copied {
+  background: var(--ef-success-soft);
+  border-color: var(--ef-success);
+  color: var(--ef-success);
+}
+
+.ef-code-list-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.ef-code-list-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.38;
+  color: var(--ef-text);
+}
+
+.ef-code-list-book {
+  font-size: 0.78rem;
+  color: var(--ef-text-muted);
+}
+
+.ef-code-detail-card {
+  background: var(--ef-bg-surface);
+  border: 1px solid var(--ef-border);
+  border-radius: var(--ef-radius-lg);
+  padding: 1.65rem;
+  position: sticky;
+  top: calc(var(--ef-nav-h) + 1.5rem);
+}
+
+.ef-code-detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.1rem;
+  margin-bottom: 1.15rem;
+  border-bottom: 1px solid var(--ef-border);
+}
+
+.ef-code-detail-head h2 {
+  margin: 0.45rem 0 0.25rem;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--ef-text);
+  line-height: 1.3;
+}
+
+.ef-code-description {
+  font-size: 0.95rem;
+  line-height: 1.68;
+  color: var(--ef-text-secondary);
+  margin-bottom: 1.15rem;
+  max-width: none;
+}
+
+.ef-code-block-shell {
+  border-radius: var(--ef-radius-md);
+  border: 1px solid var(--ef-border-strong);
+  overflow: hidden;
+  background: var(--ef-bg-code);
+  margin-bottom: 1.15rem;
+}
+
+.ef-code-block-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.95rem;
+  background: rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--ef-text-code);
+  font-family: var(--ef-font-mono);
+  font-size: 0.78rem;
+}
+
+.ef-code-copy-btn {
+  padding: 0.28rem 0.65rem;
+  border-radius: var(--ef-radius-xs);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ef-code-copy-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.ef-code-pre {
+  margin: 0;
+  padding: 1.15rem 1.25rem;
+  overflow-x: auto;
+  color: var(--ef-text-code);
+  font-family: var(--ef-font-mono);
+  font-variant-ligatures: none;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  white-space: pre;
+}
+
+.ef-io-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1.15rem;
+}
+
+.ef-io-box {
+  padding: 0.85rem 1rem;
+  border-radius: var(--ef-radius-md);
+  background: var(--ef-bg-subtle);
+  border: 1px solid var(--ef-border);
+}
+
+.ef-io-box span {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ef-text-muted);
+  margin-bottom: 0.35rem;
+}
+
+.ef-io-box pre {
+  margin: 0;
+  font-family: var(--ef-font-mono);
+  font-variant-ligatures: none;
+  font-size: 0.84rem;
+  color: var(--ef-text);
+  white-space: pre-wrap;
+}
+
+.ef-run-panel {
+  border-radius: var(--ef-radius-md);
+  border: 1px solid var(--ef-border);
+  background: var(--ef-bg-subtle);
+  overflow: hidden;
+}
+
+.ef-run-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  border: none;
+  background: transparent;
+  color: var(--ef-text);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ef-run-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0.9rem 1rem 1rem;
+  border-top: 1px solid var(--ef-border);
+  font-size: 0.88rem;
+  color: var(--ef-text-secondary);
+}
+
+.ef-run-option {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.ef-run-option + .ef-run-option {
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--ef-border);
+}
+
+.ef-run-option-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ef-text);
+}
+
+.ef-run-option-hint {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--ef-text-muted);
+}
+
+.ef-run-body ol {
+  margin: 0.35rem 0 0;
+  padding-left: 1.25rem;
+  line-height: 1.65;
+}
+
+/* Search Hub */
+.ef-search-hero {
+  padding-bottom: 1.5rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--ef-border);
+}
+
+.ef-search-bar-lg {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: none;
+  padding: 0.45rem 0.45rem 0.45rem 1.15rem;
+  border-radius: var(--ef-radius-md);
+  background: var(--ef-bg-surface);
+  border: 1px solid var(--ef-border-strong);
+  box-shadow: var(--ef-shadow-sm);
+  margin-top: 1rem;
+}
+
+.ef-search-bar-lg:focus-within {
+  border-color: var(--ef-accent);
+  box-shadow: 0 0 0 3px var(--ef-accent-soft);
+}
+
+.ef-search-bar-lg input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ef-text);
+  font-size: 1rem;
+}
+
+.ef-search-section {
+  margin-bottom: 2.25rem;
+}
+
+.ef-search-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.ef-search-section-head h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--ef-text);
+}
+
+.ef-search-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: var(--ef-radius-md);
+  background: var(--ef-bg-subtle);
+  border: 1px solid var(--ef-border);
+  margin-bottom: 1.75rem;
+}
+
+.ef-search-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 0.9rem;
+  border-radius: var(--ef-radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--ef-text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ef-search-tab.is-active {
+  background: var(--ef-bg-surface);
+  color: var(--ef-text);
+  box-shadow: var(--ef-shadow-xs);
+}
+
+.ef-search-count {
+  font-family: var(--ef-font-mono);
+  font-size: 0.72rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: var(--ef-radius-pill);
+  background: var(--ef-bg-subtle);
+  color: var(--ef-text-muted);
+}
+
+.ef-search-tab.is-active .ef-search-count {
+  background: var(--ef-accent-soft);
+  color: var(--ef-accent-text);
+}
+
+/* Inline Split-Pane Protected PDF Preview (no popup modal) */
+.ef-pdf-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--ef-radius-lg);
+  background: var(--ef-bg-surface);
+  border: 1px solid var(--ef-border);
+}
+
+.ef-pdf-search-input {
+  flex: 1 1 16rem;
+  min-height: 2.35rem;
+  background: var(--ef-bg-canvas);
+}
+
+.ef-pdf-filter-select {
+  width: 12.5rem;
+  min-height: 2.35rem;
+}
+
+.ef-pdf-year-select {
+  width: 7.5rem;
+  min-height: 2.35rem;
+}
+
+.ef-pdf-split {
+  display: grid;
+  grid-template-columns: 22rem minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.ef-pdf-list-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  max-height: calc(100vh - var(--ef-nav-h) - 2rem);
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.ef-pdf-preview-pane {
+  position: sticky;
+  top: calc(var(--ef-nav-h) + 1rem);
+  height: calc(100vh - var(--ef-nav-h) - 2rem);
+  min-height: 36rem;
+}
+
+.ef-inline-pdf-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--ef-bg-surface);
+  border: 1px solid var(--ef-border-strong);
+  border-radius: var(--ef-radius-lg);
+  overflow: hidden;
+  box-shadow: var(--ef-shadow-sm);
+}
+
+.ef-inline-pdf-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.2rem;
+  border-bottom: 1px solid var(--ef-border);
+  background: var(--ef-bg-surface);
+}
+
+.ef-inline-pdf-meta {
+  min-width: 0;
+}
+
+.ef-inline-pdf-meta h2 {
+  margin: 0.35rem 0 0.1rem;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--ef-text);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ef-inline-pdf-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.ef-inline-pdf-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  background: var(--ef-bg-subtle);
+}
+
+/* Transparent guard blocking Google Drive's top-right pop-out button for non-admins */
+.ef-inline-pdf-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 60px;
+  z-index: 10;
+  background: transparent;
+  pointer-events: auto;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ef-inline-pdf-frame {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+
+.ef-inline-pdf-empty {
+  height: 100%;
+  min-height: 20rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 2rem;
+  text-align: center;
+  color: var(--ef-text-muted);
+  background: var(--ef-bg-surface);
+  border: 1px solid var(--ef-border);
+  border-radius: var(--ef-radius-lg);
+}
+
+.ef-inline-pdf-empty strong {
+  color: var(--ef-text);
+  font-size: 1rem;
+}
+
+.ef-inline-pdf-empty p {
+  margin: 0;
+  max-width: 34ch;
+  font-size: 0.9rem;
+}
+
+/* Scoped PDF Viewer Modal styles (required by PdfViewerModal without legacy Questions.css) */
+.ef-redesign-root .pdf-viewer-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2100;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.ef-redesign-root .pdf-viewer-modal-content {
+  width: min(68rem, 94vw);
+  height: 88vh;
+  background: var(--ef-bg-elevated);
+  border: 1px solid var(--ef-border-strong);
+  border-radius: var(--ef-radius-xl);
+  box-shadow: var(--ef-shadow-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ef-redesign-root .pdf-viewer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1.35rem;
+  border-bottom: 1px solid var(--ef-border);
+  background: var(--ef-bg-surface);
+}
+
+.ef-redesign-root .pdf-viewer-header h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ef-text);
+}
+
+.ef-redesign-root .pdf-viewer-close-btn {
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: var(--ef-radius-sm);
+  border: 1px solid var(--ef-border);
+  background: var(--ef-bg-canvas);
+  color: var(--ef-text);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ef-redesign-root .pdf-viewer-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  background: var(--ef-bg-subtle);
+}
+
+.ef-redesign-root .pdf-iframe-popout-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
+  z-index: 10;
+  background: transparent;
+  pointer-events: auto;
+}
+
+.ef-redesign-root .pdf-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+
+.ef-load-more-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+
+.ef-inline-link {
+  color: var(--ef-accent-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.ef-notice-card {
+  background: var(--ef-bg-surface);
+  border: 1px solid var(--ef-border);
+  border-radius: var(--ef-radius-lg);
+  padding: 2rem;
+  text-align: center;
+  color: var(--ef-text-muted);
+}
+
+.ef-notice-card p {
+  margin: 0 0 1rem;
+}

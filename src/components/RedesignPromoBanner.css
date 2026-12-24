@@ -1,0 +1,146 @@
+/* Top-center 7-second notification banner promoting ExamFobiya 3.0 on live 2.0 pages */
+.ef-v3-promo-toast {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10050;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--navbar-bg, linear-gradient(135deg, #182848, #0f172a));
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34), 0 0 0 1px rgba(0, 0, 0, 0.08);
+  color: #ffffff;
+  font-family: inherit;
+  animation: efPromoDropIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes efPromoDropIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -18px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.ef-v3-promo-inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 10px 14px;
+}
+
+.ef-v3-promo-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: var(--accent-color, #ffd700);
+  color: var(--on-accent, #1e40af);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.ef-v3-promo-text {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+}
+
+.ef-v3-promo-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.ef-v3-promo-cta:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+  transform: translateY(-1px);
+}
+
+.ef-v3-promo-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 160ms ease;
+}
+
+.ef-v3-promo-close:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.ef-v3-promo-progress {
+  height: 3px;
+  width: 100%;
+  background: var(--accent-color, #ffd700);
+  transform-origin: left center;
+  animation: efPromoCountdown 7s linear forwards;
+}
+
+@keyframes efPromoCountdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (max-width: 576px) {
+  .ef-v3-promo-toast {
+    top: 12px;
+    max-width: calc(100vw - 16px);
+  }
+
+  .ef-v3-promo-inner {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    padding: 9px 10px;
+  }
+
+  .ef-v3-promo-text {
+    font-size: 0.84rem;
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ef-v3-promo-toast {
+    animation: none;
+  }
+  .ef-v3-promo-progress {
+    animation-duration: 7s;
+  }
+}

@@ -28,6 +28,22 @@ export const routeLoaders = {
   testing: () => import('../testing/TestingHub'),
   testingHome: () => import('../testing/TestHome'),
   testingSolvedPyqs: () => import('../testing/TestSolvedPyqs'),
+  testingRedesign: () => import('../testing/redesign/RedesignHome'),
+  testingRedesignSolvedPyqs: () => import('../testing/redesign/RedesignSolvedPyqs'),
+  testingRedesignBooks: () => import('../testing/redesign/RedesignBooks'),
+  testingRedesignQuestions: () => import('../testing/redesign/RedesignQuestions'),
+  testingRedesignProgrammingSolutions: () => import('../testing/redesign/RedesignProgrammingSolutions'),
+  testingRedesignSearch: () => import('../testing/redesign/RedesignSearch'),
+  testingRedesignAbout: () => import('../testing/redesign/RedesignAbout'),
+  testingRedesignLegal: () => import('../testing/redesign/RedesignLegal'),
+  testingRedesignWellness: () => import('../testing/redesign/RedesignWellness'),
+  testingRedesignAuth: () => import('../testing/redesign/RedesignAuth'),
+  testingRedesignResetPassword: () => import('../testing/redesign/RedesignResetPassword'),
+  testingRedesignSettings: () => import('../testing/redesign/RedesignSettings'),
+  testingRedesignBookmarks: () => import('../testing/redesign/RedesignBookmarks'),
+  testingRedesignAdmin: () => import('../testing/redesign/RedesignAdmin'),
+  testingRedesignUtility: () => import('../testing/redesign/RedesignUtilityPages'),
+  testingRedesignAdminEditors: () => import('../testing/redesign/RedesignAdminEditors'),
 };
 
 const prefetchedLoaders = new Set();
@@ -63,6 +79,42 @@ const resolveLoaderKey = (path) => {
   if (cleanPath === '/testing') return 'testing';
   if (cleanPath === '/testing/home') return 'testingHome';
   if (cleanPath === '/testing/solved-pyqs') return 'testingSolvedPyqs';
+  if (cleanPath === '/testing/redesign') return 'testingRedesign';
+  if (cleanPath === '/testing/redesign/solved-pyqs') return 'testingRedesignSolvedPyqs';
+  if (cleanPath === '/testing/redesign/books') return 'testingRedesignBooks';
+  if (cleanPath === '/testing/redesign/questions') return 'testingRedesignQuestions';
+  if (
+    cleanPath === '/testing/redesign/programming-solutions' ||
+    cleanPath.startsWith('/testing/redesign/programming-solutions/')
+  ) {
+    return 'testingRedesignProgrammingSolutions';
+  }
+  if (cleanPath === '/testing/redesign/search') return 'testingRedesignSearch';
+  if (cleanPath === '/testing/redesign/about') return 'testingRedesignAbout';
+  if (cleanPath === '/testing/redesign/terms' || cleanPath === '/testing/redesign/privacy') {
+    return 'testingRedesignLegal';
+  }
+  if (cleanPath === '/testing/redesign/wellness') return 'testingRedesignWellness';
+  if (cleanPath === '/testing/redesign/login' || cleanPath === '/testing/redesign/register') {
+    return 'testingRedesignAuth';
+  }
+  if (cleanPath === '/testing/redesign/reset-password') return 'testingRedesignResetPassword';
+  if (cleanPath === '/testing/redesign/settings') return 'testingRedesignSettings';
+  if (cleanPath === '/testing/redesign/bookmarks') return 'testingRedesignBookmarks';
+  if (cleanPath === '/testing/redesign/admin') return 'testingRedesignAdmin';
+  if (cleanPath === '/testing/redesign/welcome' || cleanPath === '/testing/redesign/maintenance') {
+    return 'testingRedesignUtility';
+  }
+  if (
+    cleanPath === '/testing/redesign/add-book' ||
+    cleanPath.startsWith('/testing/redesign/edit-book/') ||
+    cleanPath === '/testing/redesign/upload-questions' ||
+    cleanPath === '/testing/redesign/edit-question-pdf' ||
+    cleanPath === '/testing/redesign/add-programming-solution' ||
+    cleanPath.startsWith('/testing/redesign/edit-programming-solution/')
+  ) {
+    return 'testingRedesignAdminEditors';
+  }
   return null;
 };
 

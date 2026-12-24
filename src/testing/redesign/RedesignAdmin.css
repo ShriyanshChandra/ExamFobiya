@@ -1,0 +1,748 @@
+/* RedesignAdmin — Data-dense PC Command Center using ExamFobiya 3.0 tokens */
+
+.ef-admin-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--ef-border);
+}
+
+.ef-admin-hero-copy {
+  min-width: 0;
+}
+
+.ef-admin-kicker-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.35rem;
+}
+
+.ef-admin-kicker-row .ef-ws-kicker {
+  margin-bottom: 0;
+}
+
+.ef-admin-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.18rem 0.6rem;
+  border-radius: var(--ef-radius-pill);
+  background: var(--ef-success-soft);
+  color: var(--ef-success);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.ef-admin-live-pill.is-warn {
+  background: var(--ef-highlight-soft);
+  color: var(--ef-highlight-text);
+}
+
+.ef-admin-live-dot {
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.ef-admin-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+/* Inline feedback banner */
+.ef-admin-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--ef-radius-md);
+  border: 1px solid var(--ef-border);
+  margin-bottom: 1.25rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.ef-admin-banner.is-success {
+  background: var(--ef-success-soft);
+  border-color: color-mix(in srgb, var(--ef-success) 38%, transparent);
+  color: var(--ef-success);
+}
+
+.ef-admin-banner.is-error {
+  background: var(--ef-danger-soft);
+  border-color: color-mix(in srgb, var(--ef-danger) 38%, transparent);
+  color: var(--ef-danger);
+}
+
+.ef-admin-banner-close {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0.1rem 0.35rem;
+  border-radius: var(--ef-radius-xs);
+}
+
+/* 5-Card KPI Ribbon */
+.ef-admin-kpis {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.ef-admin-kpi {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.15rem 1.25rem;
+  border-radius: var(--ef-radius-lg);
+  background: var(--ef-bg-surface);
+  border: 1px solid var(--ef-border);
+  overflow: hidden;
+  transition: border-color var(--ef-t-fast) var(--ef-ease),
+              box-shadow var(--ef-t-fast) var(--ef-ease);
+}
+
+.ef-admin-kpi::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--ef-accent);
+  opacity: 0.72;
+}
+
+.ef-admin-kpi.is-indigo::before { background: #6366f1; }
+.ef-admin-kpi.is-blue::before { background: #2563eb; }
+.ef-admin-kpi.is-cyan::before { background: #0891b2; }
+.ef-admin-kpi.is-emerald::before { background: #059669; }
+.ef-admin-kpi.is-amber::before { background: #d97706; }
+
+.ef-admin-kpi:hover {
+  border-color: var(--ef-border-strong);
+  box-shadow: var(--ef-shadow-sm);
+}
+
+.ef-admin-kpi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ef-admin-kpi-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ef-text-muted);
+}
+
+.ef-admin-kpi-icon {
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--ef-radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ef-bg-subtle);
+  color: var(--ef-text-secondary);
+}
+
+.ef-admin-kpi-value {
+  font-family: var(--ef-font-display);
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--ef-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.ef-admin-kpi-meta {
+  font-size: 0.78rem;
+  color: var(--ef-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Mid Analytical Grid */
+.ef-admin-mid-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  align-items: stretch;
+}
+
+.ef-admin-side-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.ef-admin-panel {
+  background: var(--ef-bg-surface);
+  border: 1px solid var(--ef-border);
+  border-radius: var(--ef-radius-lg);
+  padding: 1.25rem 1.35rem;
+}
+
+.ef-admin-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.ef-admin-panel-head .ef-ws-kicker {
+  margin-bottom: 0.15rem;
+}
+
+.ef-admin-panel-head h2 {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--ef-text);
+}
+
+/* Segmented Distribution Bars */
+.ef-dist-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.ef-dist-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.ef-dist-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.84rem;
+}
+
+.ef-dist-label {
+  font-weight: 600;
+  color: var(--ef-text-secondary);
+}
+
+.ef-dist-total {
+  font-family: var(--ef-font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ef-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.ef-dist-track {
+  display: flex;
+  width: 100%;
+  height: 0.65rem;
+  border-radius: var(--ef-radius-pill);
+  overflow: hidden;
+  background: var(--ef-bg-subtle);
+  gap: 2px;
+}
+
+.ef-dist-seg {
+  height: 100%;
+  transition: opacity var(--ef-t-fast) var(--ef-ease);
+}
+
+.ef-dist-seg:hover {
+  opacity: 0.82;
+}
+
+.ef-dist-empty {
+  width: 100%;
+  height: 100%;
+  background: var(--ef-bg-subtle);
+  font-size: 0.65rem;
+  color: var(--ef-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ef-dist-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.9rem;
+  font-size: 0.75rem;
+  color: var(--ef-text-muted);
+}
+
+.ef-dist-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ef-dist-legend-item strong {
+  color: var(--ef-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ef-dist-dot {
+  width: 0.48rem;
+  height: 0.48rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Quick Actions Grid */
+.ef-admin-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.ef-admin-action-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 0.95rem;
+  border-radius: var(--ef-radius-md);
+  background: var(--ef-bg-canvas);
+  border: 1px solid var(--ef-border);
+  text-decoration: none;
+  color: var(--ef-text);
+  transition: border-color var(--ef-t-fast) var(--ef-ease),
+              background-color var(--ef-t-fast) var(--ef-ease),
+              transform var(--ef-t-fast) var(--ef-ease);
+}
+
+.ef-admin-action-card:hover {
+  border-color: var(--ef-accent-border);
+  background: var(--ef-accent-soft);
+  transform: translateY(-1px);
+}
+
+.ef-admin-action-icon {
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: var(--ef-radius-sm);
+  background: var(--ef-bg-surface);
+  border: 1px solid var(--ef-border);
+  color: var(--ef-accent-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ef-admin-action-card strong {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ef-text);
+}
+
+.ef-admin-action-card div > span {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--ef-text-muted);
+}
+
+/* Maintenance Control Card */
+.ef-admin-maint-panel {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.ef-admin-maint-panel.is-active {
+  border-color: color-mix(in srgb, var(--ef-highlight) 55%, transparent);
+  background: color-mix(in srgb, var(--ef-highlight-soft) 50%, var(--ef-bg-surface));
+}
+
+.ef-admin-maint-copy {
+  min-width: 0;
+}
+
+.ef-admin-maint-copy strong {
+  font-size: 0.92rem;
+  color: var(--ef-text);
+}
+
+.ef-admin-maint-copy p {
+  margin: 0.25rem 0 0;
+  font-size: 0.8rem;
+  color: var(--ef-text-muted);
+  line-height: 1.45;
+}
+
+/* Bottom Tabbed Console */
+.ef-admin-console-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.85rem;
+}
+
+.ef-admin-tabs {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: var(--ef-radius-md);
+  background: var(--ef-bg-subtle);
+  border: 1px solid var(--ef-border);
+}
+
+.ef-admin-tab {
+  padding: 0.48rem 0.95rem;
+  border-radius: var(--ef-radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--ef-text-muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--ef-t-fast) var(--ef-ease),
+              color var(--ef-t-fast) var(--ef-ease);
+}
+
+.ef-admin-tab:hover {
+  color: var(--ef-text);
+}
+
+.ef-admin-tab.is-active {
+  background: var(--ef-bg-surface);
+  color: var(--ef-text);
+  box-shadow: var(--ef-shadow-xs);
+}
+
+.ef-admin-table-card {
+  border-radius: var(--ef-radius-lg);
+}
+
+.ef-admin-table-visible {
+  overflow: visible;
+}
+
+.ef-admin-table-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  padding: 0.85rem 1.15rem;
+  border-bottom: 1px solid var(--ef-border);
+  background: var(--ef-bg-surface);
+}
+
+.ef-admin-search {
+  max-width: 24rem;
+  min-height: 2.35rem;
+  background: var(--ef-bg-canvas);
+}
+
+.ef-admin-sort-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.ef-admin-sort-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ef-text-muted);
+  margin-right: 0.15rem;
+}
+
+.ef-admin-sort-group .ef-ws-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.ef-admin-table thead th {
+  white-space: nowrap;
+}
+
+.ef-th-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.ef-th-sort-btn:hover,
+.ef-th-sort-btn.is-active {
+  color: var(--ef-text);
+}
+
+.ef-sort-caret {
+  opacity: 0.38;
+  transition: transform var(--ef-t-fast) var(--ef-ease), opacity var(--ef-t-fast) var(--ef-ease);
+}
+
+.ef-sort-caret.is-active {
+  opacity: 1;
+  color: var(--ef-accent-text);
+}
+
+.ef-sort-caret.is-desc {
+  transform: rotate(180deg);
+}
+
+.ef-admin-num-cell {
+  font-family: var(--ef-font-mono);
+  font-weight: 700;
+  color: var(--ef-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.ef-admin-date-cell {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85rem;
+  color: var(--ef-text-muted);
+}
+
+.ef-admin-code {
+  font-size: 0.79rem;
+  padding: 0.15rem 0.42rem;
+  border-radius: var(--ef-radius-xs);
+  background: var(--ef-bg-subtle);
+  border: 1px solid var(--ef-border);
+  color: var(--ef-text-secondary);
+}
+
+.ef-admin-empty-cell {
+  padding: 2rem 1.25rem !important;
+  text-align: center;
+  color: var(--ef-text-muted);
+}
+
+/* User cell avatar */
+.ef-admin-user-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.ef-admin-avatar {
+  width: 1.95rem;
+  height: 1.95rem;
+  border-radius: 50%;
+  background: var(--ef-bg-subtle);
+  border: 1px solid var(--ef-border-strong);
+  color: var(--ef-text-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ef-admin-avatar.is-admin {
+  background: var(--ef-highlight-soft);
+  border-color: color-mix(in srgb, var(--ef-highlight) 50%, transparent);
+  color: var(--ef-highlight-text);
+}
+
+/* Success pill helper */
+.ef-pill-success {
+  background: var(--ef-success-soft);
+  color: var(--ef-success);
+  border: 1px solid color-mix(in srgb, var(--ef-success) 32%, transparent);
+}
+
+/* Row Actions Dropdown */
+.ef-admin-action-menu-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.ef-admin-action-trigger {
+  min-height: 2rem;
+  padding: 0.3rem 0.68rem;
+  font-size: 0.8rem;
+}
+
+.ef-admin-action-menu {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  z-index: 40;
+  min-width: 13.5rem;
+  padding: 0.35rem;
+  border-radius: var(--ef-radius-md);
+  background: var(--ef-bg-elevated);
+  border: 1px solid var(--ef-border-strong);
+  box-shadow: var(--ef-shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  text-align: left;
+}
+
+.ef-admin-action-menu.is-dropup {
+  top: auto;
+  bottom: calc(100% + 0.35rem);
+}
+
+.ef-admin-menu-item {
+  width: 100%;
+  text-align: left;
+  padding: 0.5rem 0.7rem;
+  border-radius: var(--ef-radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--ef-text);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--ef-t-fast) var(--ef-ease);
+}
+
+.ef-admin-menu-item:hover:not(:disabled) {
+  background: var(--ef-bg-subtle);
+}
+
+.ef-admin-menu-item.is-danger {
+  color: var(--ef-danger);
+}
+
+.ef-admin-menu-item.is-danger:hover:not(:disabled) {
+  background: var(--ef-danger-soft);
+}
+
+.ef-admin-menu-item:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ef-admin-menu-sep {
+  height: 1px;
+  background: var(--ef-border);
+  margin: 0.2rem 0.35rem;
+}
+
+/* Error Detail Expansion */
+.ef-admin-error-detail-row td {
+  background: var(--ef-bg-subtle) !important;
+  padding: 0.85rem 1.15rem !important;
+}
+
+.ef-admin-error-url {
+  font-size: 0.8rem;
+  color: var(--ef-text-secondary);
+  margin-bottom: 0.5rem;
+  word-break: break-all;
+}
+
+.ef-admin-error-stack {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--ef-radius-sm);
+  background: var(--ef-bg-code);
+  color: var(--ef-text-code);
+  font-family: var(--ef-font-mono);
+  font-size: 0.76rem;
+  line-height: 1.55;
+  overflow-x: auto;
+  max-height: 14rem;
+}
+
+/* Pagination */
+.ef-admin-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 1.15rem;
+  border-top: 1px solid var(--ef-border);
+  background: var(--ef-bg-surface);
+  border-radius: 0 0 var(--ef-radius-lg) var(--ef-radius-lg);
+}
+
+.ef-admin-page-info {
+  font-size: 0.82rem;
+  color: var(--ef-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ef-admin-page-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.ef-admin-page-num {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ef-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1180px) {
+  .ef-admin-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ef-admin-mid-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .ef-admin-hero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ef-admin-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ef-admin-actions-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ef-admin-maint-panel {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

@@ -1,0 +1,222 @@
+/* RedesignBookCard — flat editorial book card with single CTA hierarchy */
+
+.ef-book-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--ef-bg-surface);
+  border: 1px solid var(--ef-border);
+  border-radius: var(--ef-radius-lg);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color var(--ef-t-base) var(--ef-ease),
+              box-shadow var(--ef-t-base) var(--ef-ease),
+              transform var(--ef-t-base) var(--ef-ease);
+  min-width: 0;
+  height: 100%;
+}
+
+.ef-book-card:hover {
+  border-color: var(--ef-border-strong);
+  box-shadow: var(--ef-shadow-md);
+  transform: translateY(-2px);
+}
+
+.ef-book-cover-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 5 / 8;
+  background: var(--ef-bg-subtle);
+  border-bottom: 1px solid var(--ef-border);
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.ef-book-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 0;
+  box-shadow: none;
+  display: block;
+  transition: transform 260ms var(--ef-ease);
+}
+
+.ef-book-card:hover .ef-book-cover-img {
+  transform: scale(1.03);
+}
+
+.ef-book-cover-fallback {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+.ef-book-cover-actions {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ef-book-cover-btn,
+.ef-book-bookmark-btn {
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: var(--ef-radius-sm);
+  border: 1px solid var(--ef-border-strong);
+  background: var(--ef-bg-elevated);
+  color: var(--ef-text-secondary);
+  box-shadow: var(--ef-shadow-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color var(--ef-t-fast) var(--ef-ease),
+              color var(--ef-t-fast) var(--ef-ease),
+              border-color var(--ef-t-fast) var(--ef-ease),
+              transform var(--ef-t-fast) var(--ef-ease);
+}
+
+.ef-book-cover-btn:hover,
+.ef-book-bookmark-btn:hover {
+  transform: scale(1.06);
+  color: var(--ef-text);
+  border-color: var(--ef-accent-border);
+}
+
+.ef-book-cover-btn.is-copied {
+  background: var(--ef-success-soft);
+  border-color: var(--ef-success);
+  color: var(--ef-success);
+}
+
+.ef-book-bookmark-btn.is-saved {
+  background: var(--ef-highlight-soft);
+  border-color: var(--ef-highlight);
+  color: var(--ef-highlight-text);
+}
+
+.ef-book-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1rem;
+  flex: 1 1 auto;
+}
+
+.ef-book-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  flex-wrap: nowrap;
+  min-height: 1.55rem;
+  min-width: 0;
+}
+
+.ef-book-meta-row .ef-pill {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 1;
+}
+
+.ef-book-code-chip {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--ef-radius-pill);
+  border: 1px solid var(--ef-border);
+  background: var(--ef-bg-subtle);
+  color: var(--ef-text-secondary);
+  font-family: var(--ef-font-body);
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--ef-t-fast) var(--ef-ease),
+              color var(--ef-t-fast) var(--ef-ease),
+              background-color var(--ef-t-fast) var(--ef-ease);
+}
+
+.ef-book-code-chip:hover {
+  border-color: var(--ef-accent-border);
+  background: var(--ef-accent-soft);
+  color: var(--ef-accent-text);
+}
+
+.ef-book-title {
+  margin: 0;
+  font-family: var(--ef-font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.38;
+  color: var(--ef-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: calc(1.38em * 2);
+}
+
+.ef-book-author {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--ef-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ef-book-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.55rem;
+}
+
+.ef-book-btn-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ef-book-btn-sec {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 480px) {
+  .ef-book-cover-frame {
+    aspect-ratio: 5 / 8;
+    padding: 0;
+  }
+
+  .ef-book-body {
+    padding: 0.75rem;
+    gap: 0.45rem;
+  }
+
+  .ef-book-title {
+    font-size: 0.9rem;
+  }
+
+  .ef-book-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ef-book-btn-main,
+  .ef-book-btn-sec {
+    width: 100%;
+    min-height: 2.5rem;
+  }
+}

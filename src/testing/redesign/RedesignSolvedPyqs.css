@@ -1,0 +1,642 @@
+/* RedesignSolvedPyqs — calm two-column reading workspace */
+
+.ef-pyq-page {
+  padding: clamp(1.75rem, 4vw, 2.75rem) 0 1.5rem;
+}
+
+.ef-pyq-layout {
+  display: grid;
+  grid-template-columns: 16.5rem minmax(0, 1fr);
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  align-items: start;
+}
+
+/* Left Sticky Filter Rail */
+.ef-pyq-sidebar {
+  position: sticky;
+  top: calc(var(--ef-nav-h) + 1.5rem);
+}
+
+.ef-pyq-sidebar-card {
+  background: var(--ef-bg-surface);
+  border: 1px solid var(--ef-border);
+  border-radius: var(--ef-radius-lg);
+  padding: 1.25rem;
+}
+
+.ef-pyq-sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.85rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--ef-border);
+}
+
+.ef-pyq-sidebar-head h2 {
+  margin: 0;
+  font-family: var(--ef-font-display);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--ef-text);
+}
+
+.ef-pyq-filters-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.ef-pyq-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ef-pyq-filter-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ef-text-muted);
+}
+
+.ef-pyq-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.ef-pyq-chip {
+  min-height: 2rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: var(--ef-radius-sm);
+  border: 1px solid var(--ef-border);
+  background: var(--ef-bg-canvas);
+  color: var(--ef-text-secondary);
+  font-family: var(--ef-font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--ef-t-fast) var(--ef-ease),
+              background-color var(--ef-t-fast) var(--ef-ease),
+              color var(--ef-t-fast) var(--ef-ease);
+}
+
+.ef-pyq-chip:hover {
+  border-color: var(--ef-border-strong);
+  color: var(--ef-text);
+}
+
+.ef-pyq-chip.is-active {
+  background: var(--ef-accent-soft);
+  border-color: var(--ef-accent);
+  color: var(--ef-accent-text);
+}
+
+.ef-pyq-select {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--ef-radius-sm);
+  border: 1px solid var(--ef-border-strong);
+  background-color: var(--ef-bg-canvas);
+  color: var(--ef-text);
+  font-family: var(--ef-font-body);
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.ef-pyq-bookmark-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: 100%;
+  min-height: 2.4rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--ef-radius-sm);
+  border: 1px solid var(--ef-border);
+  background: var(--ef-bg-canvas);
+  color: var(--ef-text-secondary);
+  font-family: var(--ef-font-body);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ef-pyq-bookmark-toggle.is-active {
+  border-color: var(--ef-highlight);
+  background: var(--ef-highlight-soft);
+  color: var(--ef-highlight-text);
+}
+
+.ef-pyq-reset-btn {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--ef-accent-text);
+  font-family: var(--ef-font-body);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ef-pyq-reset-btn:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Main Column */
+.ef-pyq-main {
+  min-width: 0;
+}
+
+.ef-pyq-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.35rem;
+}
+
+.ef-pyq-title {
+  margin: 0 0 0.35rem;
+  font-family: var(--ef-font-display);
+  font-size: clamp(1.65rem, 3vw, 2.15rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--ef-text);
+}
+
+.ef-pyq-subtitle {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--ef-text-muted);
+}
+
+/* Toolbar */
+.ef-pyq-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.35rem;
+  flex-wrap: wrap;
+}
+
+.ef-pyq-search-box {
+  flex: 1 1 16rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.65rem;
+  padding: 0 0.75rem 0 0.9rem;
+  border-radius: var(--ef-radius-md);
+  background: var(--ef-bg-surface);
+  border: 1px solid var(--ef-border-strong);
+  color: var(--ef-text-muted);
+}
+
+.ef-pyq-search-box:focus-within {
+  border-color: var(--ef-accent);
+  box-shadow: 0 0 0 3px var(--ef-accent-soft);
+}
+
+.ef-pyq-search-box input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ef-text);
+  font-family: var(--ef-font-body);
+  font-size: 0.92rem;
+}
+
+.ef-pyq-search-box input::placeholder {
+  color: var(--ef-text-muted);
+}
+
+.ef-pyq-search-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--ef-text-muted);
+  cursor: pointer;
+}
+
+.ef-pyq-search-clear:hover {
+  background: var(--ef-bg-subtle);
+  color: var(--ef-text);
+}
+
+.ef-pyq-mobile-filter-btn {
+  display: none;
+  min-height: 2.65rem;
+}
+
+.ef-pyq-mobile-drawer {
+  display: none;
+  margin-bottom: 1.25rem;
+  padding: 1.15rem;
+  border-radius: var(--ef-radius-lg);
+  background: var(--ef-bg-surface);
+  border: 1px solid var(--ef-border-strong);
+}
+
+/* Selected Subject Context Header */
+.ef-pyq-subject-banner {
+  margin-bottom: 1.25rem;
+  padding: 1.1rem 1.3rem;
+  border-radius: var(--ef-radius-lg);
+  background: var(--ef-bg-surface);
+  border: 1px solid var(--ef-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.ef-pyq-subject-banner-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.ef-pyq-subject-banner-title {
+  margin: 0;
+  font-family: var(--ef-font-display);
+  font-size: clamp(1.1rem, 2vw, 1.3rem);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ef-text);
+}
+
+.ef-pyq-question-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.35rem;
+}
+
+.ef-pyq-question-head .ef-pyq-block-label {
+  margin-bottom: 0;
+}
+
+.ef-pyq-question-years {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+/* Reading Cards */
+.ef-pyq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.ef-pyq-card {
+  background: var(--ef-bg-surface);
+  border: 1px solid var(--ef-border);
+  border-radius: var(--ef-radius-lg);
+  padding: clamp(1.15rem, 2.5vw, 1.65rem);
+  transition: border-color var(--ef-t-fast) var(--ef-ease);
+}
+
+.ef-pyq-card:hover {
+  border-color: var(--ef-border-strong);
+}
+
+.ef-pyq-card.is-shared-target {
+  border-color: var(--ef-accent);
+  box-shadow: 0 0 0 3px var(--ef-accent-soft);
+}
+
+.ef-pyq-card-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.95rem;
+}
+
+.ef-pyq-meta-subject {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ef-text-secondary);
+}
+
+.ef-pyq-block-label {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ef-accent-text);
+  margin-bottom: 0.35rem;
+}
+
+.ef-pyq-question-block {
+  margin-bottom: 1rem;
+}
+
+.ef-pyq-question-text {
+  font-family: var(--ef-font-display);
+  font-size: clamp(1rem, 1.5vw, 1.12rem);
+  font-weight: 700;
+  line-height: 1.52;
+  color: var(--ef-text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-width: none;
+}
+
+.ef-pyq-answer-block {
+  padding: 1rem 1.15rem;
+  border-radius: var(--ef-radius-md);
+  background: var(--ef-bg-subtle);
+  border: 1px solid var(--ef-border);
+}
+
+.ef-pyq-answer-text {
+  font-size: 0.96rem;
+  line-height: 1.72;
+  color: var(--ef-text-secondary);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-width: none;
+}
+
+.ef-pyq-answer-text code {
+  font-family: var(--ef-font-mono);
+  font-variant-ligatures: none;
+  font-size: 0.88em;
+  padding: 0.12rem 0.35rem;
+  border-radius: 0.25rem;
+  background: var(--ef-bg-surface);
+  border: 1px solid var(--ef-border);
+  color: var(--ef-text);
+}
+
+.ef-pyq-answer-text pre {
+  padding: 0.95rem 1.1rem;
+  border-radius: var(--ef-radius-sm);
+  background: var(--ef-bg-code);
+  color: var(--ef-text-code);
+  font-family: var(--ef-font-mono);
+  font-variant-ligatures: none;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  overflow-x: auto;
+}
+
+/* Inline images rendered by SolvedPyqContent */
+.ef-pyq-card .solved-pyq-inline-image-wrap {
+  display: block;
+  width: 100%;
+  margin: 0.75rem 0;
+  padding: 0.6rem;
+  border-radius: var(--ef-radius-sm);
+  background: #ffffff;
+  border: 1px solid var(--ef-border);
+  text-align: center;
+}
+
+.ef-pyq-card .solved-pyq-inline-image {
+  display: block;
+  max-width: 100%;
+  max-height: 24rem;
+  height: auto;
+  margin: 0 auto;
+  object-fit: contain;
+  border-radius: 0.25rem;
+}
+
+.ef-pyq-card-footer {
+  position: relative;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  margin-top: 0.9rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--ef-border);
+}
+
+.ef-pyq-admin-actions {
+  margin-right: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.ef-pyq-delete-btn {
+  background: var(--ef-bg-surface);
+  color: var(--ef-danger);
+  border: 1px solid color-mix(in srgb, var(--ef-danger) 35%, transparent);
+}
+
+.ef-pyq-delete-btn:hover {
+  background: var(--ef-danger-soft);
+  border-color: var(--ef-danger);
+}
+
+.ef-pyq-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  min-height: 2.15rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: var(--ef-radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ef-text-muted);
+  font-family: var(--ef-font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--ef-t-fast) var(--ef-ease), color var(--ef-t-fast) var(--ef-ease);
+}
+
+.ef-pyq-action-btn:hover {
+  background: var(--ef-bg-subtle);
+  color: var(--ef-text);
+}
+
+.ef-pyq-action-btn.is-saved {
+  color: var(--ef-highlight-text);
+  background: var(--ef-highlight-soft);
+}
+
+.ef-pyq-action-btn.is-copied {
+  color: var(--ef-success);
+  background: var(--ef-success-soft);
+}
+
+.ef-pyq-load-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+
+/* Skeletons */
+.ef-pyq-skeleton-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.ef-pyq-skeleton-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  border-radius: var(--ef-radius-lg);
+  border: 1px solid var(--ef-border);
+  background: var(--ef-bg-surface);
+}
+
+.ef-pyq-skeleton-box {
+  height: 5.5rem;
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+  .ef-pyq-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .ef-pyq-sidebar {
+    display: none;
+  }
+
+  .ef-pyq-mobile-filter-btn {
+    display: inline-flex;
+  }
+
+  .ef-pyq-mobile-drawer {
+    display: block;
+  }
+}
+
+@media (max-width: 560px) {
+  .ef-pyq-mobile-filter-btn {
+    width: 100%;
+  }
+
+  .ef-pyq-answer-block {
+    padding: 0.85rem;
+  }
+}
+
+/* Scoped protection layer styles required by SolvedPyqProtectedContainer
+   (since RedesignSolvedPyqs does not import legacy SolvedPyqs.css). */
+.ef-pyq-page .solved-pyq-protected-shell {
+  position: relative;
+  width: 100%;
+  border-radius: var(--ef-radius-lg);
+}
+
+.ef-pyq-page .solved-pyq-protected-area {
+  position: relative;
+  width: 100%;
+  border-radius: inherit;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.ef-pyq-page .solved-pyq-protected-area * {
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.ef-pyq-page .solved-pyq-content-mask {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  z-index: 10;
+  pointer-events: auto;
+  touch-action: pan-y;
+  cursor: default;
+  border-radius: inherit;
+}
+
+.ef-pyq-page .solved-pyq-protected-shell.is-obscured .solved-pyq-protected-area {
+  filter: blur(18px);
+  opacity: 0.06;
+  pointer-events: none;
+}
+
+.ef-pyq-page .solved-pyq-privacy-curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  border-radius: inherit;
+  border: 1px solid var(--ef-border-strong);
+  background: color-mix(in srgb, var(--ef-bg-surface) 96%, #000000);
+  backdrop-filter: blur(12px);
+  text-align: center;
+}
+
+.ef-pyq-page .solved-pyq-privacy-curtain-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  max-width: 28rem;
+  color: var(--ef-text);
+}
+
+.ef-pyq-page .solved-pyq-privacy-curtain-inner strong {
+  font-family: var(--ef-font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.ef-pyq-page .solved-pyq-privacy-curtain-inner span {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--ef-text-muted);
+}
+
+.ef-pyq-page .solved-pyq-tamper-notice {
+  margin-top: 0.25rem;
+  padding: 0.9rem 1.15rem;
+  border-radius: var(--ef-radius-md);
+  background: var(--ef-highlight-soft);
+  border: 1px solid color-mix(in srgb, var(--ef-highlight) 45%, transparent);
+  color: var(--ef-highlight-text);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+@media print {
+  .ef-pyq-no-print {
+    display: none !important;
+  }
+}

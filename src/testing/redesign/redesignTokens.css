@@ -1,0 +1,607 @@
+/* ==========================================================================
+   ExamFobiya Redesign — Semantic Token System (All 7 Themes)
+   Scoped strictly under .ef-redesign-root so live pages remain untouched.
+   To adopt site-wide: copy these custom properties into src/themes.css.
+   ========================================================================== */
+
+.ef-redesign-root {
+  /* Typography */
+  --ef-font-display: 'Plus Jakarta Sans', 'Inter', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif;
+  --ef-font-body: 'Inter', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif;
+  --ef-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Spacing & Radii */
+  --ef-nav-h: 4rem;
+  --ef-container-max: 100%;
+  --ef-container-wide: 100%;
+  --ef-radius-xs: 0.375rem;
+  --ef-radius-sm: 0.5rem;
+  --ef-radius-md: 0.75rem;
+  --ef-radius-lg: 1rem;
+  --ef-radius-xl: 1.25rem;
+  --ef-radius-pill: 9999px;
+
+  /* Motion */
+  --ef-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ef-t-fast: 150ms;
+  --ef-t-base: 220ms;
+
+  /* Default: Light (Editorial Academic) */
+  --ef-bg-canvas: #f8fafc;
+  --ef-bg-surface: #ffffff;
+  --ef-bg-subtle: #f1f5f9;
+  --ef-bg-elevated: #ffffff;
+  --ef-bg-glass: rgba(248, 250, 252, 0.86);
+  --ef-bg-code: #0f172a;
+  --ef-text-code: #e2e8f0;
+
+  --ef-border: #e2e8f0;
+  --ef-border-strong: #cbd5e1;
+
+  --ef-text: #0f172a;
+  --ef-text-secondary: #334155;
+  --ef-text-muted: #475569;
+  --ef-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+
+  --ef-primary: #0f172a;
+  --ef-primary-hover: #1e293b;
+  --ef-on-primary: #ffffff;
+
+  --ef-accent: #2563eb;
+  --ef-accent-soft: #eff6ff;
+  --ef-accent-border: #bfdbfe;
+  --ef-accent-text: #1d4ed8;
+  --ef-on-accent: #ffffff;
+
+  --ef-highlight: #f59e0b;
+  --ef-highlight-soft: #fef3c7;
+  --ef-highlight-text: #92400e;
+
+  --ef-logo-bg: #ffffff;
+  --ef-logo-fg: #000000;
+  --ef-logo-border: #000000;
+
+  --ef-success: #047857;
+  --ef-success-soft: #ecfdf5;
+  --ef-danger: #b91c1c;
+  --ef-danger-soft: #fef2f2;
+
+  --ef-dot-color: rgba(15, 23, 42, 0.08);
+  --ef-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --ef-shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.06);
+  --ef-shadow-md: 0 12px 30px rgba(15, 23, 42, 0.09);
+  --ef-shadow-lg: 0 24px 56px rgba(15, 23, 42, 0.14);
+
+  font-family: var(--ef-font-body);
+  --font-family: var(--ef-font-body);
+  color: var(--ef-text);
+  background-color: var(--ef-bg-canvas);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-align: left;
+  position: relative;
+  z-index: 1;
+}
+
+.ef-redesign-root *,
+.ef-redesign-root *::before,
+.ef-redesign-root *::after {
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+.ef-redesign-root :is(code, pre, kbd) {
+  font-family: var(--ef-font-mono);
+}
+
+.ef-redesign-root :is(h1, h2, h3) {
+  font-family: var(--ef-font-display);
+}
+
+.ef-redesign-root .ef-brand-wordmark {
+  font-family: 'Henny Penny', cursive;
+}
+
+/* ─── Dark (Unified Midnight Slate) ─── */
+[data-theme='dark'] .ef-redesign-root {
+  --ef-bg-canvas: #0b1120;
+  --ef-bg-surface: #111827;
+  --ef-bg-subtle: #182234;
+  --ef-bg-elevated: #161f31;
+  --ef-bg-glass: rgba(11, 17, 32, 0.84);
+  --ef-bg-code: #060a14;
+  --ef-text-code: #e2e8f0;
+
+  --ef-border: rgba(241, 245, 249, 0.1);
+  --ef-border-strong: rgba(241, 245, 249, 0.2);
+
+  --ef-text: #f1f5f9;
+  --ef-text-secondary: #cbd5e1;
+  --ef-text-muted: #94a3b8;
+  --ef-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+
+  --ef-primary: #e2e8f0;
+  --ef-primary-hover: #ffffff;
+  --ef-on-primary: #0b1120;
+
+  --ef-accent: #818cf8;
+  --ef-accent-soft: rgba(129, 140, 248, 0.14);
+  --ef-accent-border: rgba(129, 140, 248, 0.34);
+  --ef-accent-text: #a5b4fc;
+  --ef-on-accent: #0b1120;
+
+  --ef-highlight: #fbbf24;
+  --ef-highlight-soft: rgba(251, 191, 36, 0.14);
+  --ef-highlight-text: #fde68a;
+
+  --ef-logo-bg: #000000;
+  --ef-logo-fg: #ffffff;
+  --ef-logo-border: #ffffff;
+
+  --ef-success: #34d399;
+  --ef-success-soft: rgba(52, 211, 153, 0.14);
+  --ef-danger: #f87171;
+  --ef-danger-soft: rgba(248, 113, 113, 0.14);
+
+  --ef-dot-color: rgba(148, 163, 184, 0.14);
+  --ef-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --ef-shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --ef-shadow-md: 0 14px 32px rgba(0, 0, 0, 0.48);
+  --ef-shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+/* ─── Midnight (True AMOLED) ─── */
+[data-theme='midnight'] .ef-redesign-root {
+  --ef-bg-canvas: #000000;
+  --ef-bg-surface: #0a0a14;
+  --ef-bg-subtle: #111122;
+  --ef-bg-elevated: #0f0f1d;
+  --ef-bg-glass: rgba(0, 0, 0, 0.86);
+  --ef-bg-code: #05050b;
+  --ef-text-code: #e2e8f0;
+
+  --ef-border: rgba(226, 232, 240, 0.12);
+  --ef-border-strong: rgba(226, 232, 240, 0.24);
+
+  --ef-text: #f1f5f9;
+  --ef-text-secondary: #cbd5e1;
+  --ef-text-muted: #94a3b8;
+  --ef-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+
+  --ef-primary: #818cf8;
+  --ef-primary-hover: #a5b4fc;
+  --ef-on-primary: #06060d;
+
+  --ef-accent: #22d3ee;
+  --ef-accent-soft: rgba(34, 211, 238, 0.14);
+  --ef-accent-border: rgba(34, 211, 238, 0.32);
+  --ef-accent-text: #67e8f9;
+  --ef-on-accent: #05080d;
+
+  --ef-highlight: #fbbf24;
+  --ef-highlight-soft: rgba(251, 191, 36, 0.14);
+  --ef-highlight-text: #fde68a;
+
+  --ef-logo-bg: #000000;
+  --ef-logo-fg: #f1f5f9;
+  --ef-logo-border: #f1f5f9;
+
+  --ef-success: #34d399;
+  --ef-success-soft: rgba(52, 211, 153, 0.14);
+  --ef-danger: #f87171;
+  --ef-danger-soft: rgba(248, 113, 113, 0.14);
+
+  --ef-dot-color: rgba(129, 140, 248, 0.16);
+  --ef-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.55);
+  --ef-shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.6);
+  --ef-shadow-md: 0 16px 36px rgba(0, 0, 0, 0.72);
+  --ef-shadow-lg: 0 28px 64px rgba(0, 0, 0, 0.85);
+}
+
+/* ─── Vintage (Warm Editorial Paper) ─── */
+[data-theme='vintage'] .ef-redesign-root {
+  --ef-bg-canvas: #f6efe2;
+  --ef-bg-surface: #fcf8f0;
+  --ef-bg-subtle: #ede1cc;
+  --ef-bg-elevated: #fffcf5;
+  --ef-bg-glass: rgba(246, 239, 226, 0.88);
+  --ef-bg-code: #2c1e1a;
+  --ef-text-code: #f5ebd9;
+
+  --ef-border: rgba(62, 39, 35, 0.15);
+  --ef-border-strong: rgba(62, 39, 35, 0.28);
+
+  --ef-text: #2e1d19;
+  --ef-text-secondary: #4e342e;
+  --ef-text-muted: #6d4c41;
+  --ef-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236d4c41' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+
+  --ef-primary: #3e2723;
+  --ef-primary-hover: #2c1b18;
+  --ef-on-primary: #fcf8f0;
+
+  --ef-accent: #b45309;
+  --ef-accent-soft: rgba(180, 83, 9, 0.11);
+  --ef-accent-border: rgba(180, 83, 9, 0.28);
+  --ef-accent-text: #92400e;
+  --ef-on-accent: #ffffff;
+
+  --ef-highlight: #c2410c;
+  --ef-highlight-soft: rgba(194, 65, 12, 0.12);
+  --ef-highlight-text: #9a3412;
+
+  --ef-logo-bg: #fcf8f0;
+  --ef-logo-fg: #2e1d19;
+  --ef-logo-border: #2e1d19;
+
+  --ef-success: #166534;
+  --ef-success-soft: #ecfdf5;
+  --ef-danger: #991b1b;
+  --ef-danger-soft: #fef2f2;
+
+  --ef-dot-color: rgba(62, 39, 35, 0.1);
+  --ef-shadow-xs: 0 1px 2px rgba(62, 39, 35, 0.08);
+  --ef-shadow-sm: 0 4px 12px rgba(62, 39, 35, 0.09);
+  --ef-shadow-md: 0 12px 28px rgba(62, 39, 35, 0.12);
+  --ef-shadow-lg: 0 24px 52px rgba(62, 39, 35, 0.18);
+}
+
+/* ─── Ocean (Crisp Coastal Teal) ─── */
+[data-theme='ocean'] .ef-redesign-root {
+  --ef-bg-canvas: #f0f9ff;
+  --ef-bg-surface: #ffffff;
+  --ef-bg-subtle: #e0f2fe;
+  --ef-bg-elevated: #f8fdff;
+  --ef-bg-glass: rgba(240, 249, 255, 0.86);
+  --ef-bg-code: #0c2b3a;
+  --ef-text-code: #e0f7fa;
+
+  --ef-border: rgba(14, 116, 144, 0.16);
+  --ef-border-strong: rgba(14, 116, 144, 0.3);
+
+  --ef-text: #0f3542;
+  --ef-text-secondary: #155e75;
+  --ef-text-muted: #276e7a;
+  --ef-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23276e7a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+
+  --ef-primary: #164e63;
+  --ef-primary-hover: #0e3a4a;
+  --ef-on-primary: #f0fdfa;
+
+  --ef-accent: #0891b2;
+  --ef-accent-soft: rgba(8, 145, 178, 0.1);
+  --ef-accent-border: rgba(8, 145, 178, 0.28);
+  --ef-accent-text: #0e7490;
+  --ef-on-accent: #ffffff;
+
+  --ef-highlight: #d97706;
+  --ef-highlight-soft: rgba(217, 119, 6, 0.12);
+  --ef-highlight-text: #92400e;
+
+  --ef-logo-bg: #ffffff;
+  --ef-logo-fg: #0f3542;
+  --ef-logo-border: #0f3542;
+
+  --ef-success: #047857;
+  --ef-success-soft: #ecfdf5;
+  --ef-danger: #b91c1c;
+  --ef-danger-soft: #fef2f2;
+
+  --ef-dot-color: rgba(14, 116, 144, 0.11);
+  --ef-shadow-xs: 0 1px 2px rgba(22, 78, 99, 0.06);
+  --ef-shadow-sm: 0 4px 12px rgba(22, 78, 99, 0.07);
+  --ef-shadow-md: 0 12px 28px rgba(22, 78, 99, 0.1);
+  --ef-shadow-lg: 0 24px 54px rgba(22, 78, 99, 0.16);
+}
+
+/* ─── Nord (Arctic Minimal) ─── */
+[data-theme='nord'] .ef-redesign-root {
+  --ef-bg-canvas: #eceff4;
+  --ef-bg-surface: #f8fafc;
+  --ef-bg-subtle: #e5e9f0;
+  --ef-bg-elevated: #ffffff;
+  --ef-bg-glass: rgba(236, 239, 244, 0.88);
+  --ef-bg-code: #2e3440;
+  --ef-text-code: #eceff4;
+
+  --ef-border: rgba(46, 52, 64, 0.14);
+  --ef-border-strong: rgba(46, 52, 64, 0.26);
+
+  --ef-text: #2e3440;
+  --ef-text-secondary: #3b4252;
+  --ef-text-muted: #4c566a;
+  --ef-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234c566a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+
+  --ef-primary: #2e3440;
+  --ef-primary-hover: #3b4252;
+  --ef-on-primary: #eceff4;
+
+  --ef-accent: #5e81ac;
+  --ef-accent-soft: rgba(94, 129, 172, 0.12);
+  --ef-accent-border: rgba(94, 129, 172, 0.3);
+  --ef-accent-text: #43648e;
+  --ef-on-accent: #ffffff;
+
+  --ef-highlight: #d08770;
+  --ef-highlight-soft: rgba(208, 135, 112, 0.16);
+  --ef-highlight-text: #8c4a32;
+
+  --ef-logo-bg: #eceff4;
+  --ef-logo-fg: #2e3440;
+  --ef-logo-border: #2e3440;
+
+  --ef-success: #2f6f4e;
+  --ef-success-soft: rgba(163, 190, 140, 0.24);
+  --ef-danger: #9e3a42;
+  --ef-danger-soft: rgba(191, 97, 106, 0.16);
+
+  --ef-dot-color: rgba(46, 52, 64, 0.1);
+  --ef-shadow-xs: 0 1px 2px rgba(46, 52, 64, 0.06);
+  --ef-shadow-sm: 0 4px 12px rgba(46, 52, 64, 0.07);
+  --ef-shadow-md: 0 12px 28px rgba(46, 52, 64, 0.1);
+  --ef-shadow-lg: 0 24px 52px rgba(46, 52, 64, 0.15);
+}
+
+/* ─── Sunset (Refined Dusk Plum) ─── */
+[data-theme='sunset'] .ef-redesign-root {
+  --ef-bg-canvas: #2d1b36;
+  --ef-bg-surface: #392344;
+  --ef-bg-subtle: #442b52;
+  --ef-bg-elevated: #492f58;
+  --ef-bg-glass: rgba(45, 27, 54, 0.86);
+  --ef-bg-code: #1c1023;
+  --ef-text-code: #fbe9e7;
+
+  --ef-border: rgba(251, 233, 231, 0.14);
+  --ef-border-strong: rgba(251, 233, 231, 0.26);
+
+  --ef-text: #fff5f3;
+  --ef-text-secondary: #f2dce6;
+  --ef-text-muted: #d8b8cc;
+  --ef-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23d8b8cc' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+
+  --ef-primary: #ff9a7b;
+  --ef-primary-hover: #ffb199;
+  --ef-on-primary: #2d1b36;
+
+  --ef-accent: #feb47b;
+  --ef-accent-soft: rgba(254, 180, 123, 0.14);
+  --ef-accent-border: rgba(254, 180, 123, 0.34);
+  --ef-accent-text: #ffd0aa;
+  --ef-on-accent: #2d1b36;
+
+  --ef-highlight: #fcd34d;
+  --ef-highlight-soft: rgba(252, 211, 77, 0.15);
+  --ef-highlight-text: #fde68a;
+
+  --ef-logo-bg: #2d1b36;
+  --ef-logo-fg: #fff5f3;
+  --ef-logo-border: #fff5f3;
+
+  --ef-success: #6ee7b7;
+  --ef-success-soft: rgba(110, 231, 183, 0.15);
+  --ef-danger: #fca5a5;
+  --ef-danger-soft: rgba(252, 165, 165, 0.15);
+
+  --ef-dot-color: rgba(254, 180, 123, 0.14);
+  --ef-shadow-xs: 0 1px 2px rgba(15, 6, 20, 0.45);
+  --ef-shadow-sm: 0 4px 12px rgba(15, 6, 20, 0.45);
+  --ef-shadow-md: 0 14px 32px rgba(15, 6, 20, 0.55);
+  --ef-shadow-lg: 0 24px 60px rgba(15, 6, 20, 0.7);
+}
+
+/* Shared layout helpers */
+.ef-container {
+  width: 100%;
+  max-width: var(--ef-container-max);
+  margin: 0 auto;
+  padding-inline: clamp(1rem, 2.2vw, 2rem);
+}
+
+.ef-container-wide {
+  width: 100%;
+  max-width: var(--ef-container-wide);
+  margin: 0 auto;
+  padding-inline: clamp(1rem, 2.2vw, 2rem);
+}
+
+.ef-main {
+  flex: 1 0 auto;
+  width: 100%;
+}
+
+/* Visible accessible focus rings inside redesigned shell */
+.ef-redesign-root :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--ef-accent);
+  outline-offset: 2px;
+}
+
+/* Unified custom inset chevron for all <select> dropdowns across ExamFobiya 3.0 */
+.ef-redesign-root select {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: var(--ef-select-chevron);
+  background-repeat: no-repeat;
+  background-position: right 0.8rem center;
+  background-size: 0.95rem 0.95rem;
+  padding-right: 2.4rem;
+  text-overflow: ellipsis;
+}
+
+.ef-redesign-root select.ef-editor-order-select {
+  background-position: right 0.45rem center;
+  background-size: 0.8rem 0.8rem;
+  padding-right: 1.65rem;
+}
+
+/* Shared buttons */
+.ef-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0.6rem 1.25rem;
+  border-radius: var(--ef-radius-md);
+  font-family: var(--ef-font-body);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color var(--ef-t-fast) var(--ef-ease),
+              border-color var(--ef-t-fast) var(--ef-ease),
+              color var(--ef-t-fast) var(--ef-ease),
+              transform var(--ef-t-fast) var(--ef-ease),
+              box-shadow var(--ef-t-fast) var(--ef-ease);
+  white-space: nowrap;
+}
+
+.ef-btn:active {
+  transform: translateY(1px);
+}
+
+.ef-btn-primary {
+  background: var(--ef-primary);
+  color: var(--ef-on-primary);
+  box-shadow: var(--ef-shadow-xs);
+}
+
+.ef-btn-primary:hover {
+  background: var(--ef-primary-hover);
+  color: var(--ef-on-primary);
+  box-shadow: var(--ef-shadow-sm);
+}
+
+.ef-btn-outline {
+  background: var(--ef-bg-surface);
+  color: var(--ef-text);
+  border-color: var(--ef-border-strong);
+}
+
+.ef-btn-outline:hover {
+  background: var(--ef-bg-subtle);
+  border-color: var(--ef-text-muted);
+  color: var(--ef-text);
+}
+
+.ef-btn-ghost {
+  background: transparent;
+  color: var(--ef-text-secondary);
+}
+
+.ef-btn-ghost:hover {
+  background: var(--ef-bg-subtle);
+  color: var(--ef-text);
+}
+
+.ef-btn-sm {
+  min-height: 2.25rem;
+  padding: 0.42rem 0.85rem;
+  font-size: 0.82rem;
+  border-radius: var(--ef-radius-sm);
+}
+
+.ef-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.6rem;
+  border-radius: var(--ef-radius-pill);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.ef-pill-accent {
+  background: var(--ef-accent-soft);
+  color: var(--ef-accent-text);
+  border: 1px solid var(--ef-accent-border);
+}
+
+.ef-pill-neutral {
+  background: var(--ef-bg-subtle);
+  color: var(--ef-text-secondary);
+  border: 1px solid var(--ef-border);
+}
+
+.ef-pill-highlight {
+  background: var(--ef-highlight-soft);
+  color: var(--ef-highlight-text);
+  border: 1px solid color-mix(in srgb, var(--ef-highlight) 32%, transparent);
+}
+
+/* Compact "Link copied" confirmation badge for icon-only share buttons */
+.ef-redesign-root .ef-share-icon-only {
+  position: relative;
+}
+
+.ef-redesign-root .ef-share-copied-pill {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 0.45rem);
+  transform: translateY(-50%);
+  padding: 0.2rem 0.52rem;
+  border-radius: var(--ef-radius-xs);
+  background: var(--ef-primary);
+  color: var(--ef-on-primary);
+  font-family: var(--ef-font-body);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  box-shadow: var(--ef-shadow-sm);
+  pointer-events: none;
+  z-index: 20;
+}
+
+/* Shared-link focused single-result view */
+.ef-redesign-root .ef-shared-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 1.05rem;
+  margin-bottom: 1.25rem;
+  border-radius: var(--ef-radius-md);
+  background: var(--ef-accent-soft);
+  border: 1px solid var(--ef-accent-border);
+  color: var(--ef-accent-text);
+}
+
+.ef-redesign-root .ef-shared-banner-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.ef-redesign-root .ef-shared-single-book {
+  max-width: 24rem;
+}
+
+.ef-redesign-root .ef-shared-pdf-viewer {
+  height: calc(100vh - var(--ef-nav-h) - 10rem);
+  min-height: 36rem;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .ef-redesign-root *,
+  .ef-redesign-root *::before,
+  .ef-redesign-root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

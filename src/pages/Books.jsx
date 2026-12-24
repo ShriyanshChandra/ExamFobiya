@@ -28,7 +28,7 @@ function Books() {
 
   useSEO({
     title: 'Browse BCA, DCA & PGDCA Textbooks & Guides',
-    description: 'Browse and discover BCA, DCA, and PGDCA textbooks. Filter by course, semester, and search by title or author.',
+    description: 'Browse and discover BCA, DCA, and PGDCA textbooks. Filter by course, semester, and search by title or category.',
     path: '/books'
   });
 
@@ -43,7 +43,6 @@ function Books() {
       const matchesSearch =
         !normalizedSearch ||
         book.title?.toLowerCase().includes(normalizedSearch) ||
-        book.author?.toLowerCase().includes(normalizedSearch) ||
         book.category?.toLowerCase().includes(normalizedSearch);
 
       const hasSol = Boolean(
@@ -164,7 +163,7 @@ function Books() {
                 id="books-search-input"
                 name="search"
                 type="search"
-                placeholder="Search by title, author, or category"
+                placeholder="Search by title or category"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />

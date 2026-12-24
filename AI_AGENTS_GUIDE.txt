@@ -167,7 +167,8 @@ ExamFobiya/
 │   │   ├── TestHome.css                         : Scoped style overrides (.testing-home-container) for the copied Home page
 │   │   ├── TestSolvedPyqCard.jsx                : Unified Question + Answer block without question numbering for Testing Lab Solved PYQs
 │   │   ├── TestSolvedPyqs.jsx                   : Testing Lab Solved PYQs prototype (/testing/solved-pyqs) with Course->Uni->Subject drill-down & capture deterrents
-│   │   └── TestSolvedPyqs.css                   : Theme-compatible styles for Testing Lab Solved PYQs full-width Q&As, open filters, <=36rem stacked subject-row pills, & protection layers
+│   │   ├── TestSolvedPyqs.css                   : Theme-compatible styles for Testing Lab Solved PYQs full-width Q&As, open filters, <=36rem stacked subject-row pills, & protection layers
+│   │   └── redesign/                            : ExamFobiya 3.0 desktop-first Testing Lab suite (/testing/redesign/*) covering Home, Books, Questions (with popup-free protected inline split-pane PDF preview via RedesignInlinePdfViewer.jsx), Programming Solutions, Solved PYQs, Search, About, Wellness, Terms, Privacy, Login/Register, Reset Password, Settings, Admin Command Center, Bookmarks (RedesignBookmarks.jsx + useRedesignBookmarks.js covering Books, Questions, Code Solutions, and Solved PYQs via localStorage), Welcome, Maintenance, and read-only redesigned admin form editors (RedesignAddBookEditor.jsx, RedesignQuestionPdfEditors.jsx, RedesignSolutionEditor.jsx, RedesignPreviewNoticeModal.jsx, RedesignEditors.css — saving/deleting disabled with links back to Examfobiya 2.0), all sharing semantic 7-theme tokens, theme-adaptive square EF SVG logo + Henny Penny wordmark, single frosted Navbar, theme-adaptive Footer, and BackToTop
 │   ├── utils/
 │   │   ├── api.js                               : Dynamic backend URL resolver (DEV: 127.0.0.1:5000, PROD: VITE_API_URL) and warmBackend helper
 │   │   ├── contentProtection.js                 : Non-admin mask/watermark integrity verifier, MutationObserver tamper guard, copy blocker & screen-capture deterrent
@@ -365,6 +366,28 @@ B. Complete Route Matrix:
    /edit-programming-solution/:b/:s | AddProgrammingSolution  | Auth       | 'admin'       | TopBar, Navbar, Footer, BackToTop
    /testing                         | TestingHub              | Auth       | Real Admin    | TopBar, Navbar, Footer, BackToTop
    /testing/home                    | TestHome                | Auth       | Real Admin    | TopBar, Navbar, Footer, BackToTop
+   /testing/redesign                | RedesignHome            | Auth       | Real Admin    | RedesignShell (isolated preview chrome)
+   /testing/redesign/books          | RedesignBooks           | Auth       | Real Admin    | RedesignShell (isolated preview chrome)
+   /testing/redesign/questions      | RedesignQuestions       | Auth       | Real Admin    | RedesignShell (isolated preview chrome)
+   /testing/redesign/programming-solutions | RedesignProgrammingSolutions | Auth | Real Admin | RedesignShell (isolated preview chrome)
+   /testing/redesign/solved-pyqs    | RedesignSolvedPyqs      | Auth       | Real Admin    | RedesignShell (isolated preview chrome)
+   /testing/redesign/search         | RedesignSearch          | Auth       | Real Admin    | RedesignShell (isolated preview chrome)
+   /testing/redesign/about          | RedesignAbout           | Auth       | Real Admin    | RedesignShell (isolated preview chrome)
+   /testing/redesign/wellness       | RedesignWellness        | Auth       | Real Admin    | RedesignShell (isolated preview chrome)
+   /testing/redesign/terms          | RedesignLegal(terms)    | Auth       | Real Admin    | RedesignShell (isolated preview chrome)
+   /testing/redesign/privacy        | RedesignLegal(privacy)  | Auth       | Real Admin    | RedesignShell (isolated preview chrome)
+   /testing/redesign/login          | RedesignAuth(login)     | Auth       | Real Admin    | RedesignShell (isolated preview chrome)
+   /testing/redesign/register       | RedesignAuth(register)  | Auth       | Real Admin    | RedesignShell (isolated preview chrome)
+   /testing/redesign/reset-password | RedesignResetPassword   | Auth       | Real Admin    | RedesignShell (isolated preview chrome)
+   /testing/redesign/settings       | RedesignSettings        | Auth       | Real Admin    | RedesignShell (isolated preview chrome)
+   /testing/redesign/bookmarks      | RedesignBookmarks       | Auth       | Real Admin    | RedesignShell (isolated preview chrome)
+   /testing/redesign/admin          | RedesignAdmin           | Auth       | Real Admin    | RedesignShell (isolated preview chrome)
+   /testing/redesign/welcome        | RedesignWelcome         | Auth       | Real Admin    | RedesignShell (isolated preview chrome)
+   /testing/redesign/maintenance    | RedesignMaintenance     | Auth       | Real Admin    | RedesignShell (isolated preview chrome)
+   /testing/redesign/add-book       | RedesignAddBook         | Auth       | Real Admin    | RedesignShell (isolated preview chrome)
+   /testing/redesign/upload-questions | RedesignUploadQuestions | Auth     | Real Admin    | RedesignShell (isolated preview chrome)
+   /testing/redesign/edit-question-pdf | RedesignEditQuestionPdf | Auth    | Real Admin    | RedesignShell (isolated preview chrome)
+   /testing/redesign/add-programming-solution | RedesignAddProgrammingSolution | Auth | Real Admin | RedesignShell (isolated preview chrome)
    *                                | Redirect to /           | Public     | None          | N/A
 
 C. Maintenance Guard Flow:
@@ -704,6 +727,7 @@ C. Maintenance Guard Flow:
     - TestingHub (/testing): Displays active UI preview mode with RoleViewToggle (`panel` variant) and links to active prototype pages registered in `src/testing/testingPages.js`.
     - TestHome (/testing/home): Editable copy of Home.jsx reusing NewArrivals, BestSeller, SpotlightSection, and Home.css with `.testing-home-container` scope in TestHome.css and `noindex: true, nofollow: true` SEO directive.
     - TestSolvedPyqs (/testing/solved-pyqs): Redesigned Solved PYQs prototype matching the full-width 95% / max-width: 100rem shell, displaying PGDCA & DCA only (BCA omitted for now), search bar without Filter toggle button, always-open inline filter row directly below (`Course`, `University`, archived-year `Subject`, and padded `Clear Filters` at the end of the row), University -> Subject accordion drill-down (`Atal Bihari Vajpayee University` with 6 syllabus subjects per course; `CV Raman University` with 9 syllabus subjects per course) with right-pointing `>` arrows rotating downwards `v` when active, active subject Q&As rendered as continuous unified TestSolvedPyqCard blocks (no question numbering) with `Show More` pagination and `Other Subjects` list below, non-admin capture deterrents (`SolvedPyqProtectionLayers`, `useProtectedCopyBlock`, `useScreenCaptureDeterrent`, `@media print` hide, `Permissions-Policy: display-capture=()`), and Admin Add/Edit modal with University + custom subject support & DevLys 010 converter.
+    - Editorial Redesign Preview (/testing/redesign, /testing/redesign/solved-pyqs under src/testing/redesign/): Fully isolated copy-paste-ready UI redesign leaving live routes untouched (`App.jsx` `AppShell` hides legacy `TopBar`, `Navbar`, `Footer`, `BackToTop`, and `PWAInstallBanner` only when `pathname` is `/testing/redesign` or starts with `/testing/redesign/`). Features semantic 7-theme CSS tokens scoped under `.ef-redesign-root` (`redesignTokens.css`), dynamically mounted `Plus Jakarta Sans` + `Inter` + `JetBrains Mono` Google Fonts (`useRedesignFonts.js`), theme-adaptive inline `EF` emblem SVG (`RedesignBrandLogo.jsx` using `--ef-logo-bg`, `--ef-logo-fg`, `--ef-logo-border` across all 7 themes) paired with the self-hosted `Henny Penny` `ExamFobiya` wordmark inside a single 64px frosted sticky navbar with 2-column theme picker and `Ctrl K` search trigger + theme-adaptive footer + reused `BackToTop` button + top-left inline preview controls strip (`RedesignShell.jsx`), dot-grid split hero with live search and static/snap-scroll shelves (`RedesignHome.jsx`), flat book card with single CTA hierarchy (`RedesignBookCard.jsx`), searchable split-pane syllabus modal (`RedesignSyllabusModal.jsx`), and two-column Solved PYQs workspace with sticky filter rail, mobile filter drawer, full-width search bar (no year-sort dropdown), top subject context banner (hoisting Course/University/Subject above the list when a subject is selected), strict enabled-course + assigned-university filtering (`isSolvedPyqCourseEnabled` + `normalizeUniversityName`, `subscribePdfs: false`), localStorage bookmarks, and full non-admin capture deterrents (`RedesignSolvedPyqs.jsx`).
     - Indexing Exclusion: Disallowed in `public/robots.txt` (`/testing`, `/testing/`), excluded from `public/sitemap.xml` and `scripts/generate-seo-pages.js`, served with `X-Robots-Tag: noindex, nofollow` headers in `firebase.json` and `vercel.json`, and automatically enforced with `noindex, nofollow` across all `/testing` and `/testing/*` paths by `useSEO.js` (`isTestingRoutePath`) and `App.jsx` (`MainContent`).
 
 ================================================================================
@@ -1356,4 +1380,30 @@ Phase 9: Verification & Validation
    Never animate width/height, left/top, or background-position on persistent chrome; use GPU-composited translate3d and scale transforms (.navbar-flow-bg::before).
    Never mutate root CSS variables on raw scroll ticks without dirty-checking against the current value.
    Keep lazy route prefetching centralized in src/utils/routes.js and keep plain underscore prose tokens out of DescriptionWithMath math detection so KaTeX does not load spuriously.
+================================================================================
+
+
+================================================================================
+EXAMFOBIYA 3.0 ADDITIONS (SHARE LINKS, 2.0 PROMO BANNER, ADMIN COMMAND CENTER)
+================================================================================
+- src/testing/redesign/redesignShare.jsx: reusable ShareIcon, CheckIcon,
+  copyTextToClipboard, useShareLink, RedesignShareButton, and unique URL builders
+  for Books (?book=), Question PDFs (?pdf=), Programming Solutions (?book=&solution=),
+  and Solved PYQs (?item=). Opening any share link isolates that single item with
+  RedesignSharedBanner ("View All ..." resets the query param) and shows "Link copied"
+  confirmation on both labeled and icon-only share buttons.
+- src/components/RedesignPromoBanner.jsx & .css: top-center 7s dismissible promo
+  notification shown only on original ExamFobiya 2.0 routes (not /testing/* or
+  /testing/redesign/*), saying "Try new Examfobiya 3.0" with CTA to /testing/redesign.
+  Dismissal persisted in sessionStorage ("ef_v3_promo_dismissed").
+  Note: /testing/redesign routes remain guarded by ProtectedRoute requireRealAdmin.
+- src/testing/redesign/RedesignAdmin.jsx & .css: redesigned data-dense Command Center
+  with 5 KPI cards, Content Mix segmented distribution bars (with Firestore fallback),
+  Quick Actions, CSV exports, Maintenance confirmation toggle, and 8-row tabbed bottom
+  console (Overview, Users, Testing Lab, Client Errors, API Status). Users tab supports
+  search, sorting by Name / Role / Joined Date, and live Actions dropdown (Promote/Demote,
+  Send Reset Password Email, Delete Account) via UserService + ConfirmationModal.
+- src/testing/redesign/RedesignThemeIcon.jsx: dedicated SVG icon per theme (light sun,
+  dark moon, midnight moon+star, vintage feather, ocean waves, nord snowflake, sunset),
+  wired to RedesignShell navbar theme button and theme picker popover tiles.
 ================================================================================
