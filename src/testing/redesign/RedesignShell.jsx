@@ -17,9 +17,9 @@ const THEME_OPTIONS = [
   { id: 'light', label: 'Light', swatches: ['#f8fafc', '#0f172a', '#2563eb', '#f59e0b'] },
   { id: 'dark', label: 'Dark', swatches: ['#0b1120', '#111827', '#818cf8', '#fbbf24'] },
   { id: 'midnight', label: 'Midnight', swatches: ['#000000', '#0a0a14', '#818cf8', '#22d3ee'] },
-  { id: 'vintage', label: 'Vintage', swatches: ['#f6efe2', '#3e2723', '#b45309', '#ede1cc'] },
-  { id: 'ocean', label: 'Ocean', swatches: ['#f0f9ff', '#164e63', '#0891b2', '#e0f2fe'] },
-  { id: 'nord', label: 'Nord', swatches: ['#eceff4', '#2e3440', '#5e81ac', '#d08770'] },
+  { id: 'vintage', label: 'Vintage', swatches: ['#efe2ca', '#7c2d12', '#b45309', '#f9f0e0'] },
+  { id: 'ocean', label: 'Ocean', swatches: ['#dcf0f7', '#0e7490', '#0f766e', '#f1f9fc'] },
+  { id: 'nord', label: 'Nord', swatches: ['#cfd8e6', '#455880', '#43648e', '#e4eaf2'] },
   { id: 'sunset', label: 'Sunset', swatches: ['#2d1b36', '#392344', '#ff9a7b', '#feb47b'] },
 ];
 
@@ -55,8 +55,14 @@ const RedesignShell = ({ children, onSearchTrigger }) => {
   const [themeOpen, setThemeOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [labBarExpanded, setLabBarExpanded] = useState(true);
+  const [showTopStrip, setShowTopStrip] = useState(true);
+  const [stripHeight, setStripHeight] = useState(44);
   const [bookmarksSeen, setBookmarksSeen] = useState(() => hasSeenBookmarks(user?.uid));
   const [usernameSeen, setUsernameSeen] = useState(() => hasSeenUsername(user?.uid));
+
+  const stripRef = useRef(null);
+  const lastScrollYRef = useRef(0);
+  const showTopStripRef = useRef(true);
 
   useEffect(() => {
     const syncSeen = () => {
@@ -82,7 +88,86 @@ const RedesignShell = ({ children, onSearchTrigger }) => {
   useEffect(() => {
     setMenuOpen(false);
     setAccountOpen(false);
+    setShowTopStrip(true);
+    showTopStripRef.current = true;
+    lastScrollYRef.current = 0;
   }, [location.pathname]);
+
+  useEffect(() => {
+    const el = stripRef.current;
+    if (!el) return undefined;
+
+    const measure = () => {
+      const next = Math.ceil(el.getBoundingClientRect().height);
+      if (next > 0) {
+        setStripHeight((prev) => (prev === next ? prev : next));
+      }
+    };
+
+    measure();
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(measure);
+      observer.observe(el);
+      return () => observer.disconnect();
+    }
+
+    let rafId = null;
+    const onResize = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        measure();
+      });
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => {
+      window.removeEventListener('resize', onResize);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, [labBarExpanded]);
+
+  useEffect(() => {
+    let rafId = null;
+    lastScrollYRef.current = typeof window !== 'undefined' ? window.scrollY : 0;
+
+    const updateOnScroll = () => {
+      rafId = null;
+      const y = window.scrollY;
+      const delta = y - lastScrollYRef.current;
+
+      if (y <= 40) {
+        if (!showTopStripRef.current) {
+          showTopStripRef.current = true;
+          setShowTopStrip(true);
+        }
+        lastScrollYRef.current = y;
+        return;
+      }
+
+      if (delta > 6 && showTopStripRef.current) {
+        showTopStripRef.current = false;
+        setShowTopStrip(false);
+        lastScrollYRef.current = y;
+      } else if (delta < -6 && !showTopStripRef.current) {
+        showTopStripRef.current = true;
+        setShowTopStrip(true);
+        lastScrollYRef.current = y;
+      } else if (Math.abs(delta) > 6) {
+        lastScrollYRef.current = y;
+      }
+    };
+
+    const handleScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(updateOnScroll);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -163,10 +248,16 @@ const RedesignShell = ({ children, onSearchTrigger }) => {
   const privacyPrefetch = createRoutePrefetchHandlers(REDESIGN_ROUTES.privacy);
   const originalRoutePath = getOriginalRoutePath(location.pathname);
 
+  const isStripRevealed = showTopStrip || menuOpen || themeOpen || accountOpen;
+
   return (
     <div className="ef-redesign-root">
-      {/* Unobtrusive top-left Testing Lab bar (remove when copying into production) */}
-      <div className="ef-lab-strip" aria-label="Testing Lab preview controls">
+      <div
+        className={`ef-top-chrome${isStripRevealed ? '' : ' is-strip-hidden'}`}
+        style={{ '--ef-strip-h': `${stripHeight}px` }}
+      >
+        {/* Unobtrusive top bar + dev notice (slides back in whenever scrolling up) */}
+        <div ref={stripRef} className="ef-lab-strip" aria-label="Testing Lab preview controls">
         <div className="ef-container-wide ef-lab-strip-inner">
           <div className={`ef-lab-dock${labBarExpanded ? '' : ' is-collapsed'}`}>
             {labBarExpanded ? (
@@ -242,6 +333,15 @@ const RedesignShell = ({ children, onSearchTrigger }) => {
                 Preview Controls
               </button>
             )}
+          </div>
+
+          <div className="ef-dev-notice" role="status" aria-label="ExamFobiya 3.0 development status">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            <span>This update is under development and is currently supported on PC browsers only.</span>
           </div>
         </div>
       </div>
@@ -479,6 +579,7 @@ const RedesignShell = ({ children, onSearchTrigger }) => {
           </div>
         )}
       </header>
+      </div>
 
       <main className="ef-main">{children}</main>
 
@@ -534,7 +635,7 @@ const RedesignShell = ({ children, onSearchTrigger }) => {
 
         <div className="ef-container ef-footer-bottom">
           <span>&copy; {new Date().getFullYear()} ExamFobiya. All rights reserved.</span>
-          <span className="ef-footer-preview-tag">ExamFobiya 3.0 Preview — Testing Lab</span>
+          <span className="ef-footer-preview-tag">ExamFobiya 3.0 · Under Development (PC Browsers Only)</span>
         </div>
       </footer>
 

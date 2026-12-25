@@ -6,6 +6,7 @@ import { createRoutePrefetchHandlers } from '../../utils/routes';
 import useSEO from '../../utils/useSEO';
 import RedesignShell from './RedesignShell';
 import RedesignBookCard from './RedesignBookCard';
+import RedesignHeroPattern from './RedesignHeroPattern';
 import { REDESIGN_ROUTES } from './redesignRoutes';
 import './RedesignHome.css';
 
@@ -346,7 +347,7 @@ const RedesignHome = () => {
     <RedesignShell onSearchTrigger={handleSearchTrigger}>
       {/* Hero Section */}
       <section className="ef-hero">
-        <div className="ef-hero-dots" aria-hidden="true" />
+        <RedesignHeroPattern />
         <div className="ef-container ef-hero-grid">
           <div className="ef-hero-copy">
             <span className="ef-pill ef-pill-accent ef-hero-eyebrow">BCA · DCA · PGDCA</span>

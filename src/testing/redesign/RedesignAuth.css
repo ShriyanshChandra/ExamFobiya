@@ -7,18 +7,7 @@
   min-height: calc(100vh - var(--ef-nav-h) - 6rem);
   display: flex;
   align-items: center;
-  background: var(--ef-bg-canvas);
-}
-
-.ef-auth-stage::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: radial-gradient(var(--ef-dot-color) 1.25px, transparent 1.25px);
-  background-size: 24px 24px;
-  mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.9) 25%, transparent 82%);
-  -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.9) 25%, transparent 82%);
+  background: transparent;
 }
 
 .ef-auth-card {

@@ -1276,8 +1276,11 @@ Accent Badge & Action Button Color Rules:
    - Renders custom installation banner with prompt() execution.
 
 3. Dynamic SEO & Metadata (src/utils/useSEO.js):
-   - Injects document title, meta descriptions, canonical URLs, robots directives (noindex for /admin, /reset-password, /wellness, and automatic `noindex, nofollow` for all `/testing` and `/testing/*` routes).
-   - Manages OpenGraph tags and search indexation keywords including variations ("Examphobia", "Exam Phobia").
+   - Injects document title (unified `- ExamFobiya` suffix, or `brandFirst: true` on Home to match index.html), meta descriptions, canonical URLs, robots directives (noindex for /admin, /reset-password, /privacy, /wellness, and automatic `noindex, nofollow` for all `/testing` and `/testing/*` routes).
+   - Manages OpenGraph tags, WebSite/Organization JSON-LD (trailing-slash canonical URL, 512x512 PNG ImageObject logo, Instagram & YouTube sameAs, clean WebSite alternateName), and meta keywords (retaining "Examphobia", "Exam Phobia" variations).
+   - scripts/generate-seo-pages.js emits synchronized route titles/descriptions (`- ExamFobiya`), supports `noindex: true` (emits `noindex, follow` in `/privacy/index.html`), and skips `/wellness` and `/testing*`.
+   - Primary catalog pages (/books, /questions, /programming-solutions) render permanent indexable intro copy under their `<h1>`, while empty/error/instruction states remain `data-nosnippet="true"`; BookContext exposes `error` so failed loads never show empty-filter copy.
+   - TopBar and Navbar insert text whitespace between adjacent interactive labels (`Register`/`Login` and `Solved PYQs`/`NEW`) to prevent concatenated snippets.
 
 ================================================================================
 18. DETERMINISTIC STEP-BY-STEP PROJECT CONSTRUCTION BLUEPRINT
@@ -1415,4 +1418,18 @@ EXAMFOBIYA 3.0 ADDITIONS (SHARE LINKS, 2.0 PROMO BANNER, ADMIN COMMAND CENTER)
 - src/testing/redesign/RedesignAuth.jsx & .css: redesigned split-screen Sign In /
   Create Account pages with brand logo, show/hide password toggle, confirm-password
   validation, Google OAuth button icon/spinner, and fixed 4-arg register() call.
+- Static isometric Study & Code watermark locked in redesignTokens.css (.ef-redesign-root::before,
+  240x140 half-drop offset SVG mask, theme-adaptive across all 7 themes), and light theme
+  tokens (vintage #efe2ca/#f9f0e0, ocean #dcf0f7/#f1f9fc, nord #cfd8e6/#e4eaf2)
+  tuned for distinct canvas/surface/glass/primary/accent separation while retaining WCAG AA contrast (THEME_OPTIONS swatches synced in RedesignShell.jsx).
+- RedesignHeroPattern.jsx & RedesignHome.css .ef-hero use a clean opaque canvas (no radial
+  glows) with a seamlessly drifting isometric Study & Code SVG pattern (480x280 period over
+  72s via ef-hero-drift) where all icons shuffle instantaneously together every 1.6s without
+  transitions (paused when hidden or reduced-motion), plus layered theme-tuned bottom-left (Cartesian -x/-y, CSS -x/+y) elevation
+  shadows on hero headline, subtitle, card labels, pill, search bar, CTAs, and 4-card bundle.
+- RedesignHome.css .ef-stats-strip uses a calm accent-tinted band (16% --ef-accent mixed
+  over --ef-bg-canvas) with --ef-accent-border dividers, --ef-accent-text values, and
+  --ef-text-secondary labels across all 7 themes (AA-verified, hides watermark cleanly).
+- Sticky .ef-top-chrome (top dev/PC-only notice strip + navbar) reveals on scroll-up in
+  RedesignShell.jsx/.css; App.css uses overflow-x: clip on html/body so sticky chrome works.
 ================================================================================

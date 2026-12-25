@@ -17,7 +17,7 @@
 
 .questions-content h1 {
   font-size: 2.5rem;
-  margin-bottom: 1.75rem;
+  margin-bottom: 0.75rem;
   color: var(--text-color);
 }
 
@@ -558,12 +558,10 @@
   left: -100%;
   width: 60%;
   height: 100%;
-  background: linear-gradient(
-    120deg,
-    transparent,
-    rgba(255, 255, 255, 0.35),
-    transparent
-  );
+  background: linear-gradient(120deg,
+      transparent,
+      rgba(255, 255, 255, 0.35),
+      transparent);
   transform: skewX(-20deg);
   transition: left 0.75s ease;
   pointer-events: none;
@@ -1061,16 +1059,20 @@
   .pdf-iframe-popout-mask {
     height: 60px;
   }
+
   .pdf-viewer-modal-overlay {
     padding: 1rem;
   }
+
   .pdf-viewer-modal-content {
     height: 95vh;
     height: 95dvh;
   }
+
   .pdf-viewer-header {
     padding: 0.625rem 1.25rem;
   }
+
   .pdf-viewer-close-btn {
     width: 2.35rem;
     height: 2.35rem;
@@ -1082,9 +1084,11 @@
   .pdf-viewer-modal-overlay {
     padding: 0.5rem;
   }
+
   .pdf-viewer-header {
     padding: 0.55rem 0.9rem;
   }
+
   .pdf-viewer-header h3 {
     font-size: 1.05rem;
   }

@@ -23,7 +23,7 @@ const routes = [
   {
     path: '/books',
     title: 'Browse BCA, DCA & PGDCA Textbooks & Guides',
-    description: 'Browse and discover BCA, DCA, and PGDCA textbooks. Filter by course, semester, and search by title or author.',
+    description: 'Browse and discover BCA, DCA, and PGDCA textbooks. Filter by course, semester, and search by title or category.',
     keywords: 'BCA books, DCA books, PGDCA books, computer science textbooks, university study materials, semester books, BCA syllabus books',
     bodyContent: `
       <main class="seo-shell-container" style="max-width:1200px;margin:0 auto;padding:2rem 1.5rem;font-family:Quicksand,-apple-system,sans-serif;color:#182848;">
@@ -70,15 +70,15 @@ const routes = [
   },
   {
     path: '/solved-pyqs',
-    title: "Solved PYQ's for BCA, DCA & PGDCA",
-    description: "Browse text-based solved previous year questions (Solved PYQ's) and answers for BCA, DCA, and PGDCA courses organized by year, subject, and course.",
-    keywords: "solved PYQs, solved previous year questions, BCA solved questions, DCA solved questions, PGDCA solved questions, university exam answers",
+    title: 'Solved PYQs for PGDCA & DCA',
+    description: 'Browse and study solved previous year questions (Solved PYQs) for PGDCA and DCA organized by university and subject.',
+    keywords: 'solved PYQs, solved previous year questions, PGDCA solved questions, DCA solved questions, university exam answers',
     bodyContent: `
       <main class="seo-shell-container" style="max-width:1200px;margin:0 auto;padding:2rem 1.5rem;font-family:Nunito,Quicksand,-apple-system,sans-serif;color:#182848;">
         <header style="margin-bottom:2rem;">
           <span style="font-size:0.875rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#2575fc;">Solved Question Bank</span>
-          <h1 style="font-size:2.25rem;font-weight:800;margin:0.5rem 0 1rem;color:#0f172a;">Solved PYQ&#39;s for BCA, DCA &amp; PGDCA</h1>
-          <p style="font-size:1.125rem;line-height:1.7;color:#475569;max-width:800px;">Review text-based solved previous year questions and structured exam answers for BCA, DCA, and PGDCA subjects filtered by course, year, and subject.</p>
+          <h1 style="font-size:2.25rem;font-weight:800;margin:0.5rem 0 1rem;color:#0f172a;">Solved PYQs for PGDCA &amp; DCA</h1>
+          <p style="font-size:1.125rem;line-height:1.7;color:#475569;max-width:800px;">Review text-based solved previous year questions and structured exam answers for PGDCA and DCA subjects filtered by course, university, and subject.</p>
         </header>
       </main>
     `
@@ -108,8 +108,8 @@ const routes = [
   },
   {
     path: '/about',
-    title: 'About Us',
-    description: 'Learn about ExamFobiya — our mission to empower computer science students with free textbooks, question papers, and programming solutions.',
+    title: 'About Us - Student Exam Prep Resource Platform',
+    description: 'Learn about ExamFobiya — a student resource platform for BCA, DCA, and PGDCA exam preparation materials and study guides.',
     keywords: 'about ExamFobiya, computer science education, free textbooks, student resources, university exam preparation',
     bodyContent: `
       <main class="seo-shell-container" style="max-width:1200px;margin:0 auto;padding:2rem 1.5rem;font-family:Quicksand,-apple-system,sans-serif;color:#182848;">
@@ -123,8 +123,8 @@ const routes = [
   },
   {
     path: '/login',
-    title: 'Login',
-    description: 'Sign in to your ExamFobiya account to save notes, download university question papers, and access programming solutions.',
+    title: 'Log In to Access Your Study Materials',
+    description: 'Sign in to your ExamFobiya account to save books, questions, and access personalized features.',
     keywords: 'ExamFobiya login, sign in, student account, study portal access',
     bodyContent: `
       <main class="seo-shell-container" style="max-width:1200px;margin:0 auto;padding:2rem 1.5rem;font-family:Quicksand,-apple-system,sans-serif;color:#182848;">
@@ -137,9 +137,10 @@ const routes = [
   },
   {
     path: '/privacy',
-    title: 'Privacy Policy',
-    description: 'Privacy Policy for ExamFobiya — learn how we protect your personal information and maintain user privacy.',
+    title: 'Privacy Policy - How We Protect Your Data',
+    description: 'Read how ExamFobiya collects, uses, and protects your personal information.',
     keywords: 'ExamFobiya privacy policy, data protection, student privacy',
+    noindex: true,
     bodyContent: `
       <main class="seo-shell-container" style="max-width:1200px;margin:0 auto;padding:2rem 1.5rem;font-family:Quicksand,-apple-system,sans-serif;color:#182848;">
         <header style="margin-bottom:2rem;">
@@ -163,13 +164,26 @@ for (const route of routes) {
     console.log(`[SEO Generator] Skipping excluded route: ${route.path}`);
     continue;
   }
-  const fullTitle = `${route.title} | ${SITE_NAME}`;
+  const fullTitle = `${route.title} - ${SITE_NAME}`;
   const canonicalUrl = `${SITE_URL}${route.path}`;
 
   let routeHtml = baseHtml;
 
   // Replace <title>
   routeHtml = routeHtml.replace(/<title>.*?<\/title>/i, `<title>${fullTitle}</title>`);
+
+  // Inject robots noindex directive for routes marked noindex (e.g. /privacy)
+  if (route.noindex) {
+    const robotsTag = '<meta name="robots" content="noindex, follow" />';
+    if (/<meta\s+name=["']robots["']\s+content=["'][^"']*["']\s*\/?>/i.test(routeHtml)) {
+      routeHtml = routeHtml.replace(
+        /<meta\s+name=["']robots["']\s+content=["'][^"']*["']\s*\/?>/i,
+        robotsTag
+      );
+    } else {
+      routeHtml = routeHtml.replace(/<\/head>/i, `    ${robotsTag}\n  </head>`);
+    }
+  }
 
   // Replace <meta name="description" ...>
   routeHtml = routeHtml.replace(

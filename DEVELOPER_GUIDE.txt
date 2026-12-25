@@ -1224,8 +1224,11 @@ Theme Contrast & Accessibility Mandates:
    - Renders custom installation banner with prompt() execution.
 
 3. Dynamic SEO & Metadata (src/utils/useSEO.js):
-   - Injects document title, meta descriptions, canonical URLs, robots directives (noindex for /admin, /reset-password, /wellness, and automatic `noindex, nofollow` for all `/testing` and `/testing/*` routes).
-   - Manages OpenGraph tags and search indexation keywords including variations ("Examphobia", "Exam Phobia").
+   - Injects document title (unified `- ExamFobiya` suffix, or `brandFirst: true` on Home to match index.html), meta descriptions, canonical URLs, robots directives (noindex for /admin, /reset-password, /privacy, /wellness, and automatic `noindex, nofollow` for all `/testing` and `/testing/*` routes).
+   - Manages OpenGraph tags, WebSite/Organization JSON-LD (trailing-slash canonical URL, 512x512 PNG ImageObject logo, Instagram & YouTube sameAs, clean WebSite alternateName), and meta keywords (retaining "Examphobia", "Exam Phobia" variations).
+   - scripts/generate-seo-pages.js emits synchronized route titles/descriptions (`- ExamFobiya`), supports `noindex: true` (emits `noindex, follow` in `/privacy/index.html`), and skips `/wellness` and `/testing*`.
+   - Primary catalog pages (/books, /questions, /programming-solutions) render permanent indexable intro copy under their `<h1>`, while empty/error/instruction states remain `data-nosnippet="true"`; BookContext exposes `error` so failed loads never show empty-filter copy.
+   - TopBar and Navbar insert text whitespace between adjacent interactive labels (`Register`/`Login` and `Solved PYQs`/`NEW`) to prevent concatenated snippets.
 
 ================================================================================
 23. DEVELOPMENT SETUP, COMMANDS & DEPLOYMENT PROTOCOLS
@@ -1367,4 +1370,30 @@ Theme Contrast & Accessibility Mandates:
      Create Account experience with brand logo, academic showcase panel, show/hide
      password toggle, confirm-password & 6-char validation, Google SVG button with
      spinner, active session card, and fixed 4-arg register(email, password, 'user', displayName).
+
+7. ExamFobiya 3.0 Shell Chrome & Static Background:
+   - src/testing/redesign/redesignTokens.css: permanent static isometric (half-drop
+     offset, 240x140 SVG mask) Study & Code watermark across all 7 themes, plus
+     distinct tinted canvas/surface/glass/primary/accent tokens for the light themes
+     (light neutral white/blue, vintage warm parchment/mahogany #efe2ca/#f9f0e0,
+     ocean airy coastal aqua/teal #dcf0f7/#f1f9fc, nord arctic frost slate-blue)
+     verified for WCAG AA contrast.
+   - src/testing/redesign/RedesignShell.jsx & .css: sticky .ef-top-chrome grouping
+     the top strip (dev / PC-only notice) and frosted navbar, with scroll-up reveal
+     via passive RAF-throttled scroll listener and ResizeObserver height tracking;
+     THEME_OPTIONS swatches synced to the updated light theme tokens.
+   - src/testing/redesign/RedesignHeroPattern.jsx & RedesignHome.css: hero (.ef-hero)
+     uses a clean opaque canvas backdrop (no ambient radial glows) and a drifting
+     isometric Study & Code SVG icon grid (same 6 icons via <defs>/<use>, 480x280
+     seamless tile period translating -480px,-280px over 72s) where all icons
+     simultaneously shuffle instantaneously every 1.6s with no transition (paused
+     when tab hidden or under prefers-reduced-motion); hero title, subtitle, card
+     labels, pill, search bar/button, CTAs, and 4-card bundle use layered
+     theme-tuned bottom-left (Cartesian -x/-y, CSS -x/+y) elevation shadows.
+     Live stats strip (.ef-stats-strip) uses a soft opaque accent
+     tint (color-mix(in srgb, var(--ef-accent) 16%, var(--ef-bg-canvas))) with
+     --ef-accent-border dividers, --ef-accent-text numbers, and --ef-text-secondary
+     labels to clearly separate the hero without overpowering the page across all 7 themes.
+   - src/App.css: changed html/body overflow-x from hidden to clip so position: sticky
+     works cleanly across 3.0 headers and sidebars.
 ================================================================================

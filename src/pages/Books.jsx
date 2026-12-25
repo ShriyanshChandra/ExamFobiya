@@ -10,7 +10,7 @@ import "./Books.css";
 const RemoveBookModal = React.lazy(() => import("../components/RemoveBookModal"));
 
 function Books() {
-  const { books, removeBook, updateBook, loading } = useBooks();
+  const { books, removeBook, updateBook, loading, error } = useBooks();
   const { user } = useAuth();
   const location = useLocation();
 
@@ -120,6 +120,9 @@ function Books() {
           <div className="books-hero-copy">
             <span className="books-eyebrow">Library</span>
             <h1>Browse BCA, DCA & PGDCA Books</h1>
+            <p className="books-subtitle">
+              Explore curated textbooks, syllabus guides, and semester study materials for BCA, DCA, and PGDCA courses.
+            </p>
           </div>
 
           {canAddBook && (
@@ -225,6 +228,13 @@ function Books() {
                 onRemove={handleRemoveClick}
               />
             ))}
+          </div>
+        ) : error && books.length === 0 ? (
+          <div className="books-empty-state" data-nosnippet="true">
+            <p className="books-empty-title">Unable to load books right now.</p>
+            <p>
+              Please check your connection or refresh the page to browse the full library.
+            </p>
           </div>
         ) : (
           <div className="books-empty-state" data-nosnippet="true">

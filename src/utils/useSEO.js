@@ -47,19 +47,22 @@ export const setRobotsMetaTag = (content) => {
  * Open Graph tags, Twitter Card tags, and keyword tags.
  *
  * @param {Object} options
- * @param {string} options.title   - Page-specific title (appended with " | ExamFobiya")
+ * @param {string} options.title   - Page-specific title (combined with "ExamFobiya")
  * @param {string} options.description - Page meta description
  * @param {string} options.path    - Route path, e.g. "/books"
  * @param {string} [options.image] - OG/Twitter image URL (defaults to logo)
  * @param {string} [options.keywords] - Additional page-specific keywords
+ * @param {boolean} [options.brandFirst=false] - Place site name before title (used on homepage)
  * @param {boolean} [options.noindex=false] - Whether to exclude page from search engine index (sets 'noindex, follow')
  * @param {boolean} [options.nofollow=false] - Whether to disallow search engines from following links
  * @param {string} [options.robots] - Explicit robots directive string override
  */
-const useSEO = ({ title, description, path = '/', image, type = 'website', noindex = false, nofollow = false, robots, keywords }) => {
+const useSEO = ({ title, description, path = '/', image, type = 'website', brandFirst = false, noindex = false, nofollow = false, robots, keywords }) => {
   useEffect(() => {
     // --- Document title ---
-    const fullTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
+    const fullTitle = title
+      ? (brandFirst ? `${SITE_NAME} - ${title}` : `${title} - ${SITE_NAME}`)
+      : SITE_NAME;
     document.title = fullTitle;
 
     // --- Helper to create or update a <link> tag ---
@@ -123,7 +126,7 @@ const useSEO = ({ title, description, path = '/', image, type = 'website', noind
       const activePath = typeof window !== 'undefined' ? window.location.pathname : '';
       setRobotsMetaTag(isTestingRoutePath(activePath) ? 'noindex, nofollow' : 'index, follow');
     };
-  }, [title, description, path, image, type, noindex, nofollow, robots, keywords]);
+  }, [title, description, path, image, type, brandFirst, noindex, nofollow, robots, keywords]);
 };
 
 export default useSEO;

@@ -8,6 +8,7 @@ const BookContext = createContext();
 export const BookProvider = ({ children }) => {
     const [books, setBooks] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
 
     // Fetch Books from Firestore
     useEffect(() => {
@@ -17,9 +18,11 @@ export const BookProvider = ({ children }) => {
                 ...doc.data()
             }));
             setBooks(booksData);
+            setError(null);
             setLoading(false);
-        }, (error) => {
-            console.error("Error fetching books:", error);
+        }, (err) => {
+            console.error("Error fetching books:", err);
+            setError(err);
             setLoading(false);
         });
 
@@ -111,15 +114,15 @@ export const BookProvider = ({ children }) => {
 
     const getBooksBySection = useCallback((sectionName) => {
         if (!sectionName) return books;
-        
+
         const altName1 = sectionName.replace('Books', 'Spotlight');
         const altName2 = sectionName.replace('Spotlight', 'Books');
 
         const filtered = books.filter(book => {
             if (!book.sections) return false;
-            return book.sections.includes(sectionName) || 
-                   book.sections.includes(altName1) || 
-                   book.sections.includes(altName2);
+            return book.sections.includes(sectionName) ||
+                book.sections.includes(altName1) ||
+                book.sections.includes(altName2);
         });
 
         const getOrder = (book) => {
@@ -149,8 +152,9 @@ export const BookProvider = ({ children }) => {
         deleteProgrammingSolution,
         getBooksBySection,
         getBooksByCategory,
-        loading
-    }), [books, addBook, removeBook, updateBook, addProgrammingSolution, updateProgrammingSolution, deleteProgrammingSolution, getBooksBySection, getBooksByCategory, loading]);
+        loading,
+        error
+    }), [books, addBook, removeBook, updateBook, addProgrammingSolution, updateProgrammingSolution, deleteProgrammingSolution, getBooksBySection, getBooksByCategory, loading, error]);
 
     return (
         <BookContext.Provider value={value}>

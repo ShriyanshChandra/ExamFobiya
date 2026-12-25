@@ -190,6 +190,9 @@ const Questions = () => {
     <div className="questions-container">
       <div className="questions-content container">
         <h1>BCA, DCA & PGDCA Previous Year Questions</h1>
+        <p className="subtitle">
+          Browse previous year university question papers for BCA, DCA, and PGDCA courses organized by course, subject, and year.
+        </p>
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px", flexWrap: "wrap", gap: "15px" }}>
           <div className="course-tabs-section" style={{ margin: 0 }}>

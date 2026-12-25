@@ -5,6 +5,7 @@ Allow: /$
 Allow: /books
 Allow: /questions
 Allow: /programming-solutions
+Allow: /solved-pyqs
 Allow: /about
 Allow: /login
 Allow: /privacy

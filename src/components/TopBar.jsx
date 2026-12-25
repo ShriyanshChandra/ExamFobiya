@@ -241,7 +241,7 @@ const TopBar = () => {
           </div>
         ) : (
           <>
-            <Link to="/register" className="topbar-btn topbar-btn-register" {...registerPrefetch}>Register</Link>
+            <Link to="/register" className="topbar-btn topbar-btn-register" {...registerPrefetch}>Register</Link>{' '}
             <Link
               to="/login"
               state={{ resetCover: Date.now() }}

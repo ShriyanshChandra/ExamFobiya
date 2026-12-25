@@ -853,7 +853,7 @@ const Login = ({ initialMode = 'cover' }) => {
                         <ChapterContent
                             eyebrow={view === 'register' ? 'Chapter · New readers' : 'Chapter · Readers'}
                             title={view === 'register' ? 'Register' : 'User'}
-                            sub={view === 'register' ? 'Join the reading room and start your shelf.' : 'Browse, borrow and collect the study materials you love.'}
+                            sub={view === 'register' ? 'Join the reading room and start your shelf.' : 'Browse, save and access BCA, DCA, and PGDCA study materials.'}
                             points={view === 'register' ? registerPoints : userPoints}
                             showActions={false}
                         />
@@ -891,7 +891,7 @@ const Login = ({ initialMode = 'cover' }) => {
                             <ChapterContent
                                 eyebrow="Chapter · Readers"
                                 title="User"
-                                sub="Browse, borrow and collect the study materials you love."
+                                sub="Browse, save and access BCA, DCA, and PGDCA study materials."
                                 points={userPoints}
                                 onLogin={() => openUser('login')}
                                 onRegister={() => openUser('register')}

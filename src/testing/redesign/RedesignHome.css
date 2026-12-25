@@ -1,27 +1,84 @@
-/* RedesignHome — airy dot-grid hero, flat canvas sections, calm card grids */
+/* RedesignHome — seamless static canvas pattern, calm card grids */
 
-/* Global App.css defines body::before/::after tiled icons — keep hero & canvas cleanly opaque */
-.ef-redesign-root {
-  background-image: none;
+/* Hero — opaque theme canvas with drifting + instant full-grid shuffling icons */
+@keyframes ef-hero-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-480px, -280px, 0);
+  }
 }
 
-/* Hero */
 .ef-hero {
   position: relative;
   overflow: hidden;
   border-bottom: 1px solid var(--ef-border);
   background: var(--ef-bg-canvas);
   padding: clamp(2.75rem, 6vw, 5.25rem) 0 clamp(3rem, 6vw, 5rem);
+  /* Cartesian -x, -y (bottom-left) maps to CSS (-offset-x, +offset-y) */
+  --ef-hero-text-shadow: -2px 2px 6px rgba(15, 23, 42, 0.22), -8px 8px 20px rgba(15, 23, 42, 0.16);
+  --ef-hero-sub-shadow: -1px 1px 3px rgba(15, 23, 42, 0.18), -4px 4px 12px rgba(15, 23, 42, 0.13);
+  --ef-hero-ctl-shadow: -3px 3px 10px rgba(15, 23, 42, 0.16), -8px 8px 20px rgba(15, 23, 42, 0.14);
+  --ef-hero-ctl-shadow-hover: -5px 5px 14px rgba(15, 23, 42, 0.2), -12px 12px 26px rgba(15, 23, 42, 0.2);
+  --ef-hero-card-shadow: -8px 8px 18px rgba(15, 23, 42, 0.2), -20px 20px 44px rgba(15, 23, 42, 0.26);
+  --ef-hero-card-shadow-strong: -12px 12px 24px rgba(15, 23, 42, 0.25), -28px 28px 60px rgba(15, 23, 42, 0.34);
+}
+
+[data-theme='dark'] .ef-hero,
+[data-theme='midnight'] .ef-hero,
+[data-theme='sunset'] .ef-hero {
+  --ef-hero-text-shadow: -2px 2px 6px rgba(0, 0, 0, 0.7), -10px 10px 24px rgba(0, 0, 0, 0.58);
+  --ef-hero-sub-shadow: -1px 1px 4px rgba(0, 0, 0, 0.62), -6px 6px 14px rgba(0, 0, 0, 0.46);
+  --ef-hero-ctl-shadow: -3px 3px 10px rgba(0, 0, 0, 0.54), -8px 8px 22px rgba(0, 0, 0, 0.54);
+  --ef-hero-ctl-shadow-hover: -5px 5px 14px rgba(0, 0, 0, 0.62), -12px 12px 28px rgba(0, 0, 0, 0.64);
+  --ef-hero-card-shadow: -10px 10px 22px rgba(0, 0, 0, 0.62), -24px 24px 52px rgba(0, 0, 0, 0.72);
+  --ef-hero-card-shadow-strong: -14px 14px 28px rgba(0, 0, 0, 0.72), -32px 32px 68px rgba(0, 0, 0, 0.84);
+}
+
+[data-theme='vintage'] .ef-hero {
+  --ef-hero-text-shadow: -2px 2px 6px rgba(74, 42, 25, 0.27), -8px 8px 20px rgba(74, 42, 25, 0.2);
+  --ef-hero-sub-shadow: -1px 1px 3px rgba(74, 42, 25, 0.22), -4px 4px 12px rgba(74, 42, 25, 0.16);
+  --ef-hero-ctl-shadow: -3px 3px 10px rgba(74, 42, 25, 0.19), -8px 8px 20px rgba(74, 42, 25, 0.17);
+  --ef-hero-ctl-shadow-hover: -5px 5px 14px rgba(74, 42, 25, 0.24), -12px 12px 26px rgba(74, 42, 25, 0.24);
+  --ef-hero-card-shadow: -8px 8px 18px rgba(74, 42, 25, 0.24), -20px 20px 44px rgba(74, 42, 25, 0.3);
+  --ef-hero-card-shadow-strong: -12px 12px 24px rgba(74, 42, 25, 0.3), -28px 28px 60px rgba(74, 42, 25, 0.38);
+}
+
+[data-theme='ocean'] .ef-hero {
+  --ef-hero-text-shadow: -2px 2px 6px rgba(8, 47, 73, 0.26), -8px 8px 20px rgba(8, 47, 73, 0.19);
+  --ef-hero-sub-shadow: -1px 1px 3px rgba(8, 47, 73, 0.2), -4px 4px 12px rgba(8, 47, 73, 0.15);
+  --ef-hero-ctl-shadow: -3px 3px 10px rgba(8, 47, 73, 0.18), -8px 8px 20px rgba(8, 47, 73, 0.16);
+  --ef-hero-ctl-shadow-hover: -5px 5px 14px rgba(8, 47, 73, 0.22), -12px 12px 26px rgba(8, 47, 73, 0.22);
+  --ef-hero-card-shadow: -8px 8px 18px rgba(8, 47, 73, 0.22), -20px 20px 44px rgba(8, 47, 73, 0.28);
+  --ef-hero-card-shadow-strong: -12px 12px 24px rgba(8, 47, 73, 0.27), -28px 28px 60px rgba(8, 47, 73, 0.36);
+}
+
+[data-theme='nord'] .ef-hero {
+  --ef-hero-text-shadow: -2px 2px 6px rgba(36, 41, 51, 0.25), -8px 8px 20px rgba(36, 41, 51, 0.19);
+  --ef-hero-sub-shadow: -1px 1px 3px rgba(36, 41, 51, 0.2), -4px 4px 12px rgba(36, 41, 51, 0.15);
+  --ef-hero-ctl-shadow: -3px 3px 10px rgba(36, 41, 51, 0.18), -8px 8px 20px rgba(36, 41, 51, 0.16);
+  --ef-hero-ctl-shadow-hover: -5px 5px 14px rgba(36, 41, 51, 0.22), -12px 12px 26px rgba(36, 41, 51, 0.22);
+  --ef-hero-card-shadow: -8px 8px 18px rgba(36, 41, 51, 0.22), -20px 20px 44px rgba(36, 41, 51, 0.28);
+  --ef-hero-card-shadow-strong: -12px 12px 24px rgba(36, 41, 51, 0.27), -28px 28px 60px rgba(36, 41, 51, 0.36);
 }
 
 .ef-hero-dots {
+  display: block;
   position: absolute;
-  inset: 0;
+  inset: 0 -480px -280px 0;
+  z-index: 0;
   pointer-events: none;
-  background-image: radial-gradient(var(--ef-dot-color) 1.25px, transparent 1.25px);
-  background-size: 22px 22px;
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.35) 75%, transparent 100%);
-  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.35) 75%, transparent 100%);
+  color: var(--ef-text);
+  opacity: 0.085;
+  will-change: transform;
+  animation: ef-hero-drift 72s linear infinite;
+}
+
+.ef-hero-pattern-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .ef-hero-grid {
@@ -43,6 +100,7 @@
 
 .ef-hero-eyebrow {
   margin-bottom: 1rem;
+  box-shadow: var(--ef-hero-ctl-shadow);
 }
 
 .ef-hero-title {
@@ -54,6 +112,7 @@
   letter-spacing: -0.035em;
   color: var(--ef-text);
   max-width: none;
+  text-shadow: var(--ef-hero-text-shadow);
 }
 
 .ef-hero-subtitle {
@@ -62,6 +121,7 @@
   line-height: 1.65;
   color: var(--ef-text-muted);
   max-width: none;
+  text-shadow: var(--ef-hero-sub-shadow);
 }
 
 .ef-hero-search {
@@ -74,7 +134,7 @@
   border-radius: var(--ef-radius-md);
   background: var(--ef-bg-surface);
   border: 1px solid var(--ef-border-strong);
-  box-shadow: var(--ef-shadow-sm);
+  box-shadow: var(--ef-hero-ctl-shadow-hover);
   color: var(--ef-text-muted);
   margin-bottom: 1.35rem;
   transition: border-color var(--ef-t-fast) var(--ef-ease), box-shadow var(--ef-t-fast) var(--ef-ease);
@@ -82,7 +142,7 @@
 
 .ef-hero-search:focus-within {
   border-color: var(--ef-accent);
-  box-shadow: 0 0 0 3px var(--ef-accent-soft);
+  box-shadow: 0 0 0 3px var(--ef-accent-soft), var(--ef-hero-ctl-shadow-hover);
 }
 
 .ef-hero-search input {
@@ -113,11 +173,16 @@
   font-weight: 600;
   cursor: pointer;
   flex-shrink: 0;
-  transition: filter var(--ef-t-fast) var(--ef-ease);
+  box-shadow: -4px 4px 12px color-mix(in srgb, var(--ef-accent) 46%, transparent);
+  transition: filter var(--ef-t-fast) var(--ef-ease),
+    transform var(--ef-t-fast) var(--ef-ease),
+    box-shadow var(--ef-t-fast) var(--ef-ease);
 }
 
 .ef-hero-search-btn:hover {
   filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow: -6px 6px 16px color-mix(in srgb, var(--ef-accent) 56%, transparent);
 }
 
 .ef-hero-ctas {
@@ -125,6 +190,15 @@
   align-items: center;
   gap: 0.65rem;
   flex-wrap: wrap;
+}
+
+.ef-hero-ctas .ef-btn {
+  box-shadow: var(--ef-hero-ctl-shadow);
+}
+
+.ef-hero-ctas .ef-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ef-hero-ctl-shadow-hover);
 }
 
 /* Right-hand editorial visual composition — 4-card bundle centered inside the right half */
@@ -152,7 +226,7 @@
   border-radius: var(--ef-radius-md);
   background: var(--ef-bg-surface);
   border: 1px solid var(--ef-border-strong);
-  box-shadow: var(--ef-shadow-md);
+  box-shadow: var(--ef-hero-card-shadow);
   padding: 1.1rem 1rem;
   display: flex;
   flex-direction: column;
@@ -166,6 +240,7 @@
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.02em;
+  text-shadow: var(--ef-hero-sub-shadow);
 }
 
 .ef-mock-meta {
@@ -211,7 +286,7 @@
   top: 2.35rem;
   transform: translateX(-62%) rotate(-1.5deg);
   z-index: 2;
-  box-shadow: var(--ef-shadow-lg);
+  box-shadow: var(--ef-hero-card-shadow-strong);
 }
 
 .ef-hero-code-card {
@@ -224,7 +299,7 @@
   border-radius: var(--ef-radius-md);
   background: var(--ef-bg-elevated);
   border: 1px solid var(--ef-border-strong);
-  box-shadow: var(--ef-shadow-lg);
+  box-shadow: var(--ef-hero-card-shadow-strong);
 }
 
 .ef-code-card-head {
@@ -255,10 +330,10 @@
   white-space: pre;
 }
 
-/* Live Stats Strip */
+/* Live Stats Strip — calm accent-tinted band separating the hero across all 7 themes */
 .ef-stats-strip {
-  border-bottom: 1px solid var(--ef-border);
-  background: var(--ef-bg-surface);
+  border-bottom: 1px solid var(--ef-accent-border);
+  background: color-mix(in srgb, var(--ef-accent) 16%, var(--ef-bg-canvas));
 }
 
 .ef-stats-grid {
@@ -273,7 +348,7 @@
   padding: 1.25rem 1rem;
   text-decoration: none;
   color: var(--ef-text);
-  border-right: 1px solid var(--ef-border);
+  border-right: 1px solid var(--ef-accent-border);
   transition: background-color var(--ef-t-fast) var(--ef-ease);
 }
 
@@ -282,7 +357,12 @@
 }
 
 .ef-stat-cell:hover {
-  background: var(--ef-bg-subtle);
+  background: color-mix(in srgb, var(--ef-accent) 24%, var(--ef-bg-canvas));
+}
+
+.ef-stat-cell:focus-visible {
+  outline: 2px solid var(--ef-accent);
+  outline-offset: -2px;
 }
 
 .ef-stat-cell strong {
@@ -290,13 +370,13 @@
   font-size: 1.35rem;
   font-weight: 800;
   letter-spacing: -0.025em;
-  color: var(--ef-text);
+  color: var(--ef-accent-text);
   font-variant-numeric: tabular-nums;
 }
 
 .ef-stat-cell span {
   font-size: 0.82rem;
-  color: var(--ef-text-muted);
+  color: var(--ef-text-secondary);
 }
 
 /* Flat Canvas Sections */

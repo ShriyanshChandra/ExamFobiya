@@ -20,7 +20,8 @@ const Home = () => {
   useSEO({
     title: 'BCA, DCA & PGDCA Books & Study Materials',
     description: 'ExamFobiya — Your ultimate destination for BCA, DCA, and PGDCA books, previous year questions, and programming solutions.',
-    path: '/'
+    path: '/',
+    brandFirst: true
   });
 
   const fallingBooksData = useMemo(() => {
@@ -30,7 +31,7 @@ const Home = () => {
       const baseSegment = (i / (totalBooks - 1)) * 94;
       const jitter = (Math.random() * 4 - 2);
       const left = Math.max(2, Math.min(96, baseSegment + jitter));
-      
+
       const size = 22 + Math.random() * 38;
       const duration = 10 + Math.random() * 12;
       const delay = -Math.random() * 18;
@@ -105,15 +106,15 @@ const Home = () => {
                 strokeLinejoin="round"
               >
                 {/* Left cover */}
-                <path d="M50 85 L10 70 L10 20 L50 35 Z" fill="currentColor" fillOpacity="0.2"/>
+                <path d="M50 85 L10 70 L10 20 L50 35 Z" fill="currentColor" fillOpacity="0.2" />
                 {/* Right cover */}
-                <path d="M50 85 L90 70 L90 20 L50 35 Z" fill="currentColor" fillOpacity="0.1"/>
+                <path d="M50 85 L90 70 L90 20 L50 35 Z" fill="currentColor" fillOpacity="0.1" />
                 {/* Left pages */}
-                <path d="M50 80 L14 66 L14 18 L50 32 Z" fill="currentColor" fillOpacity="0.4"/>
-                <path d="M50 75 L18 62 L18 16 L50 29 Z" fill="currentColor" fillOpacity="0.6"/>
+                <path d="M50 80 L14 66 L14 18 L50 32 Z" fill="currentColor" fillOpacity="0.4" />
+                <path d="M50 75 L18 62 L18 16 L50 29 Z" fill="currentColor" fillOpacity="0.6" />
                 {/* Right pages */}
-                <path d="M50 80 L86 66 L86 18 L50 32 Z" fill="currentColor" fillOpacity="0.3"/>
-                <path d="M50 75 L82 62 L82 16 L50 29 Z" fill="currentColor" fillOpacity="0.5"/>
+                <path d="M50 80 L86 66 L86 18 L50 32 Z" fill="currentColor" fillOpacity="0.3" />
+                <path d="M50 75 L82 62 L82 16 L50 29 Z" fill="currentColor" fillOpacity="0.5" />
                 {/* Spine */}
                 <line x1="50" y1="29" x2="50" y2="85" />
               </svg>

@@ -263,7 +263,7 @@ const ProgrammingSolutions = () => {
     const filtered = applySearchAndFilters(searchQuery, filters, selectedLanguage);
     setSearchResults(filtered);
     setSearched(true);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedLanguage, flatRows]);
 
   // Handle auto-search when redirected from a BookCard
@@ -298,7 +298,7 @@ const ProgrammingSolutions = () => {
       // Clear the state so refreshing the page doesn't run it again
       window.history.replaceState({}, document.title);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.state, flatRows]);
 
   const handleSearch = () => {
@@ -494,8 +494,8 @@ const ProgrammingSolutions = () => {
                     copyStatus === detailCopyKey
                       ? "Copied!"
                       : copyStatus === `failed-${detailCopyKey}`
-                      ? "Copy failed"
-                      : "Copy code"
+                        ? "Copy failed"
+                        : "Copy code"
                   }
                 >
                   {renderCopyIcon()}
@@ -535,7 +535,10 @@ const ProgrammingSolutions = () => {
   return (
     <div className="questions-container">
       <div className="questions-content container">
-        <h2>Programming Solutions</h2>
+        <h1>Programming Solutions</h1>
+        <p className="subtitle">
+          Explore verified programming solutions, lab assignments, and source codes for BCA, DCA, and PGDCA in C, C++, Java, Python, and C#.
+        </p>
 
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px", flexWrap: "wrap", gap: "15px" }}>
@@ -643,10 +646,10 @@ const ProgrammingSolutions = () => {
               {searchQuery?.trim()
                 ? `No programming solutions found for "${searchQuery.trim()}".`
                 : selectedLanguage
-                ? `No programming solutions found for "${selectedLanguage}".`
-                : filters.language
-                ? `No programming solutions found for "${filters.language}".`
-                : "No programming solutions found matching your criteria."}
+                  ? `No programming solutions found for "${selectedLanguage}".`
+                  : filters.language
+                    ? `No programming solutions found for "${filters.language}".`
+                    : "No programming solutions found matching your criteria."}
             </p>
           ) : (
             <div className="pdf-results-list">
@@ -767,7 +770,7 @@ const ProgrammingSolutions = () => {
 
         {!searched && flatRows.length === 0 && (
           <p className="instruction-placeholder" data-nosnippet="true">
-            Explore verified programming solutions, lab assignments, and source codes for BCA, DCA, and PGDCA in C, C++, Java, Python, and C#. Select a language or subject above to get started.
+            Select a language or subject above to get started.
           </p>
         )}
       </div>
