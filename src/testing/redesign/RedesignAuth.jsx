@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '../../firebase';
 import { useAuth } from '../../context/AuthContext';
 import useSEO from '../../utils/useSEO';
 import RedesignShell from './RedesignShell';
@@ -7,6 +9,26 @@ import RedesignBrandLogo from './RedesignBrandLogo';
 import { REDESIGN_ROUTES } from './redesignRoutes';
 import './RedesignPages.css';
 import './RedesignAuth.css';
+
+const AUTH_ERROR_MAP = {
+  'auth/invalid-credential': 'Incorrect email or password. Please try again.',
+  'auth/wrong-password': 'Incorrect email or password. Please try again.',
+  'auth/user-not-found': 'No account was found for this email address.',
+  'auth/invalid-email': 'Please enter a valid email address.',
+  'auth/email-already-in-use': 'An account already exists with this email. Try signing in instead.',
+  'auth/weak-password': 'Password must be at least 6 characters long.',
+  'auth/too-many-requests': 'Too many attempts. Please wait a moment and try again.',
+  'auth/network-request-failed': 'Network error. Check your connection and try again.',
+};
+
+const formatAuthError = (err, fallback) => {
+  if (err?.code && AUTH_ERROR_MAP[err.code]) {
+    return AUTH_ERROR_MAP[err.code];
+  }
+  const raw = err?.message;
+  if (!raw || typeof raw !== 'string') return fallback;
+  return raw.replace(/^Firebase:\s*/i, '').trim() || fallback;
+};
 
 const GoogleMark = () => (
   <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">
@@ -93,7 +115,7 @@ const FEATURES = [
 const RedesignAuth = ({ initialMode = 'login' }) => {
   const isRegister = initialMode === 'register';
   const navigate = useNavigate();
-  const { user, login, register, loginWithGoogle, logout } = useAuth();
+  const { user, isActualAdmin, login, register, loginWithGoogle, logout } = useAuth();
 
   const [email, setEmail] = useState('');
   const [username, setUsername] = useState('');
@@ -102,11 +124,17 @@ const RedesignAuth = ({ initialMode = 'login' }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [googleSubmitting, setGoogleSubmitting] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const [previewForm, setPreviewForm] = useState(false);
   const [error, setError] = useState('');
+  const [previewNotice, setPreviewNotice] = useState('');
 
   useEffect(() => {
     setError('');
+    setPreviewNotice('');
+    setPassword('');
     setConfirmPassword('');
+    setShowPassword(false);
   }, [isRegister]);
 
   useSEO({
@@ -117,14 +145,38 @@ const RedesignAuth = ({ initialMode = 'login' }) => {
     nofollow: true,
   });
 
+  const navigateByRole = async (uid) => {
+    try {
+      const userDoc = await getDoc(doc(db, 'users', uid));
+      if (userDoc.exists() && userDoc.data()?.role === 'admin') {
+        navigate(REDESIGN_ROUTES.admin);
+        return;
+      }
+    } catch {
+      // Fall back to welcome screen if role lookup fails
+    }
+    navigate(REDESIGN_ROUTES.welcome);
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError('');
+    setPreviewNotice('');
+
+    if (showAdminPreviewToggle && previewForm) {
+      setPreviewNotice('Preview mode: form submission is disabled while your active admin session is open.');
+      return;
+    }
 
     const cleanEmail = email.trim();
+    if (!cleanEmail) {
+      setError('Please enter your email address.');
+      return;
+    }
+
     if (isRegister) {
       if (password.length < 6) {
-        setError('Password must be at least 6 characters.');
+        setError('Password must be at least 6 characters long.');
         return;
       }
       if (password !== confirmPassword) {
@@ -138,12 +190,13 @@ const RedesignAuth = ({ initialMode = 'login' }) => {
       if (isRegister) {
         const displayName = username.trim() || cleanEmail.split('@')[0] || 'Student';
         await register(cleanEmail, password, 'user', displayName);
+        navigate(REDESIGN_ROUTES.welcome);
       } else {
-        await login(cleanEmail, password);
+        const cred = await login(cleanEmail, password);
+        await navigateByRole(cred.user.uid);
       }
-      navigate(REDESIGN_ROUTES.welcome);
     } catch (err) {
-      setError(err?.message || 'Authentication failed. Please check your credentials.');
+      setError(formatAuthError(err, 'Authentication failed. Please check your credentials.'));
     } finally {
       setSubmitting(false);
     }
@@ -151,20 +204,41 @@ const RedesignAuth = ({ initialMode = 'login' }) => {
 
   const handleGoogle = async () => {
     setError('');
+    setPreviewNotice('');
+
+    if (showAdminPreviewToggle && previewForm) {
+      setPreviewNotice('Preview mode: Google sign-in is disabled while your active admin session is open.');
+      return;
+    }
+
     setGoogleSubmitting(true);
     try {
-      await loginWithGoogle();
-      navigate(REDESIGN_ROUTES.welcome);
+      const cred = await loginWithGoogle();
+      await navigateByRole(cred.user.uid);
     } catch (err) {
-      setError(err?.message || 'Google sign-in failed.');
+      setError(formatAuthError(err, 'Google sign-in failed.'));
     } finally {
       setGoogleSubmitting(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    setError('');
+    setSigningOut(true);
+    try {
+      await logout();
+    } catch (err) {
+      setError(formatAuthError(err, 'Could not sign out right now. Please try again.'));
+    } finally {
+      setSigningOut(false);
     }
   };
 
   const sessionName = user?.username || user?.displayName || user?.email || 'Account';
   const sessionInitial = String(sessionName).trim().charAt(0).toUpperCase() || 'A';
   const busy = submitting || googleSubmitting;
+  const showAdminPreviewToggle = Boolean(user && isActualAdmin);
+  const showActiveSession = Boolean(user && !(isActualAdmin && previewForm));
 
   return (
     <RedesignShell>
@@ -195,7 +269,7 @@ const RedesignAuth = ({ initialMode = 'login' }) => {
                   {FEATURES.map((item) => (
                     <div key={item.title} className="ef-auth-feature">
                       <span className="ef-auth-feature-icon">{item.icon}</span>
-                      <div>
+                      <div className="ef-auth-feature-copy">
                         <strong>{item.title}</strong>
                         <span>{item.desc}</span>
                       </div>
@@ -208,13 +282,45 @@ const RedesignAuth = ({ initialMode = 'login' }) => {
                 <span className="ef-pill ef-pill-neutral">BCA</span>
                 <span className="ef-pill ef-pill-neutral">DCA</span>
                 <span className="ef-pill ef-pill-neutral">PGDCA</span>
-                <span className="ef-pill ef-pill-highlight">7 Reading Themes</span>
+                <span className="ef-pill ef-pill-highlight">8 Reading Themes</span>
               </div>
             </aside>
 
-            {/* Right Auth Form */}
+            {/* Right Active Session or Auth Form */}
             <div className="ef-auth-pane">
-              {user ? (
+              {showAdminPreviewToggle && (
+                <div className="ef-auth-admin-preview">
+                  <span className="ef-auth-admin-preview-label">Admin Preview</span>
+                  <div className="ef-auth-admin-toggle" role="group" aria-label="Preview login or logged-out view">
+                    <button
+                      type="button"
+                      aria-pressed={!previewForm}
+                      className={`ef-auth-admin-toggle-btn${!previewForm ? ' is-active' : ''}`}
+                      onClick={() => {
+                        setError('');
+                        setPreviewNotice('');
+                        setPreviewForm(false);
+                      }}
+                    >
+                      Logged-in View
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={previewForm}
+                      className={`ef-auth-admin-toggle-btn${previewForm ? ' is-active' : ''}`}
+                      onClick={() => {
+                        setError('');
+                        setPreviewNotice('');
+                        setPreviewForm(true);
+                      }}
+                    >
+                      Logged-out View
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {showActiveSession ? (
                 <div className="ef-auth-session-card">
                   <span className="ef-pill ef-pill-highlight" style={{ alignSelf: 'flex-start' }}>
                     Active Session
@@ -224,37 +330,53 @@ const RedesignAuth = ({ initialMode = 'login' }) => {
                     <p>Continue studying or manage your account preferences below.</p>
                   </div>
 
+                  {error && (
+                    <div className="ef-alert ef-alert-error" role="alert">
+                      {error}
+                    </div>
+                  )}
+
                   <div className="ef-auth-session-profile">
-                    <span className="ef-auth-session-avatar">{sessionInitial}</span>
-                    <div>
+                    <span className="ef-auth-session-avatar" aria-hidden="true">
+                      {sessionInitial}
+                    </span>
+                    <div className="ef-auth-session-info">
                       <strong>{sessionName}</strong>
-                      <span>
-                        {user.email} · {user.role === 'admin' ? 'Administrator' : 'Member'}
+                      <span className="ef-auth-session-email">{user.email}</span>
+                      <span className="ef-pill ef-pill-neutral ef-auth-session-role">
+                        {user.role === 'admin' ? 'Administrator' : 'Member'}
                       </span>
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap' }}>
-                    <Link to={REDESIGN_ROUTES.home} className="ef-btn ef-btn-primary">
+                  <div className="ef-auth-session-actions">
+                    <Link to={REDESIGN_ROUTES.home} className="ef-btn ef-btn-primary ef-btn-sm">
                       Open 3.0 Home
                     </Link>
-                    <Link to={REDESIGN_ROUTES.bookmarks} className="ef-btn ef-btn-outline">
+                    <Link to={REDESIGN_ROUTES.bookmarks} className="ef-btn ef-btn-outline ef-btn-sm">
                       Bookmarks
                     </Link>
-                    <Link to={REDESIGN_ROUTES.settings} className="ef-btn ef-btn-outline">
+                    <Link to={REDESIGN_ROUTES.settings} className="ef-btn ef-btn-outline ef-btn-sm">
                       Settings
                     </Link>
                     <button
                       type="button"
-                      className="ef-btn ef-btn-danger-outline"
-                      onClick={() => logout()}
+                      className="ef-btn ef-btn-danger-outline ef-btn-sm"
+                      onClick={handleSignOut}
+                      disabled={signingOut}
                     >
-                      Sign Out
+                      {signingOut ? 'Signing Out...' : 'Sign Out'}
                     </button>
                   </div>
                 </div>
               ) : (
                 <>
+                  {showAdminPreviewToggle && previewForm && (
+                    <div className="ef-auth-preview-bar" role="status">
+                      <span>Previewing logged-out view while signed in</span>
+                    </div>
+                  )}
+
                   <div className="ef-auth-pane-head">
                     <h2>{isRegister ? 'Create an account' : 'Sign in to continue'}</h2>
                     <p>
@@ -264,28 +386,30 @@ const RedesignAuth = ({ initialMode = 'login' }) => {
                     </p>
                   </div>
 
-                  <div className="ef-auth-switch" role="tablist" aria-label="Authentication mode">
+                  <nav className="ef-auth-switch" aria-label="Authentication mode">
                     <Link
                       to={REDESIGN_ROUTES.login}
-                      role="tab"
-                      aria-selected={!isRegister}
+                      aria-current={!isRegister ? 'page' : undefined}
                       className={`ef-auth-switch-btn${!isRegister ? ' is-active' : ''}`}
-                      onClick={() => setError('')}
                     >
                       Sign In
                     </Link>
                     <Link
                       to={REDESIGN_ROUTES.register}
-                      role="tab"
-                      aria-selected={isRegister}
+                      aria-current={isRegister ? 'page' : undefined}
                       className={`ef-auth-switch-btn${isRegister ? ' is-active' : ''}`}
-                      onClick={() => setError('')}
                     >
                       Create Account
                     </Link>
-                  </div>
+                  </nav>
 
                   <form className="ef-form-stack" onSubmit={handleSubmit}>
+                    {previewNotice && (
+                      <div className="ef-alert ef-alert-success" role="status">
+                        {previewNotice}
+                      </div>
+                    )}
+
                     {error && (
                       <div className="ef-alert ef-alert-error" role="alert">
                         {error}
@@ -300,10 +424,10 @@ const RedesignAuth = ({ initialMode = 'login' }) => {
                           name="username"
                           className="ef-input"
                           type="text"
-                          autoComplete="name"
+                          autoComplete="username"
                           value={username}
                           onChange={(e) => setUsername(e.target.value)}
-                          placeholder="e.g. ananya_bca"
+                          placeholder="e.g. John Doe"
                         />
                       </div>
                     )}
@@ -319,7 +443,7 @@ const RedesignAuth = ({ initialMode = 'login' }) => {
                         autoComplete="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="you@example.com"
+                        placeholder="johndoe@example.com"
                       />
                     </div>
 
@@ -343,6 +467,7 @@ const RedesignAuth = ({ initialMode = 'login' }) => {
                           className="ef-input"
                           type={showPassword ? 'text' : 'password'}
                           required
+                          minLength={isRegister ? 6 : undefined}
                           autoComplete={isRegister ? 'new-password' : 'current-password'}
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
@@ -368,6 +493,7 @@ const RedesignAuth = ({ initialMode = 'login' }) => {
                           className="ef-input"
                           type={showPassword ? 'text' : 'password'}
                           required
+                          minLength={6}
                           autoComplete="new-password"
                           value={confirmPassword}
                           onChange={(e) => setConfirmPassword(e.target.value)}

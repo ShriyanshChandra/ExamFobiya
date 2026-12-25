@@ -159,6 +159,18 @@
     --book-spine-shadow: #ff7e5f;
 }
 
+[data-theme='espresso'] .login-book {
+    --book-ink: #231912;
+    --book-paper: #ffffff;
+    --book-blue: #b87a46;
+    --book-navy: #594132;
+    --book-gold: #d48954;
+    --book-cover-base: #6b4f3d;
+    --book-cover-thread: #e8b478;
+    --book-cover-spine: #e8b478;
+    --book-spine-shadow: #e8b478;
+}
+
 /* ── Covers & Backgrounds ── */
 .lb-cloth-cover {
     position: absolute;

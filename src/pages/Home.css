@@ -65,6 +65,19 @@
   animation-delay: -10s;
 }
 
+[data-theme='espresso'] .orb-3 {
+  background: radial-gradient(circle, rgba(232, 180, 120, 0.24) 0%, transparent 70%);
+}
+
+[data-theme='espresso'] .hero-buttons .primary-btn,
+[data-theme='espresso'] .hero-buttons .accent-hero-btn,
+[data-theme='espresso'] .hero-buttons .secondary-btn {
+  background: linear-gradient(135deg, #6b4f3d, #45362b, #825e46, #6b4f3d);
+  background-size: 300% 300%;
+  color: #faf2ea !important;
+  border-color: rgba(232, 180, 120, 0.35);
+}
+
 .orb-4 {
   width: 800px;
   height: 600px;
@@ -552,6 +565,17 @@
   background: #5c3a63;
   border: 1px solid rgba(251, 233, 231, 0.15);
   box-shadow: 0 20px 45px -10px rgba(20, 8, 22, 0.35);
+}
+
+[data-theme='espresso'] .intro-card,
+[data-theme='espresso'] .course-browse-strip,
+[data-theme='espresso'] .new-arrivals,
+[data-theme='espresso'] .best-sellers,
+[data-theme='espresso'] .book-category-section,
+[data-theme='espresso'] .explore-section {
+  background: #382b22;
+  border: 1px solid rgba(250, 242, 234, 0.15);
+  box-shadow: 0 20px 45px -10px rgba(14, 9, 5, 0.35);
 }
 
 

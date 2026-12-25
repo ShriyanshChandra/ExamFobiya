@@ -114,6 +114,13 @@ body.dark-mode .container {
   box-shadow: 0 20px 45px -10px rgba(20, 8, 22, 0.35) !important;
 }
 
+/* Espresso Theme */
+[data-theme='espresso'] .container {
+  background: #382b22 !important;
+  border: 1px solid rgba(250, 242, 234, 0.16) !important;
+  box-shadow: 0 20px 45px -10px rgba(14, 9, 5, 0.44) !important;
+}
+
 
 /* Keep labels readable when controls use the accent background. */
 .login-btn,

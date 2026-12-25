@@ -35,7 +35,7 @@
   transform: translateY(-1px);
 }
 
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .test-solved-pyq-back-link:hover {
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .test-solved-pyq-back-link:hover {
   border-color: var(--accent-color);
 }
 
@@ -126,7 +126,7 @@
   color: var(--primary-color);
 }
 
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .test-solved-pyq-clear-filters-btn:hover {
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .test-solved-pyq-clear-filters-btn:hover {
   background: color-mix(in srgb, var(--accent-color) 14%, var(--card-bg));
   border-color: var(--accent-color);
   color: var(--accent-color);
@@ -212,8 +212,8 @@
   background: color-mix(in srgb, var(--primary-color) 5%, var(--card-bg));
 }
 
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .test-solved-pyq-accordion-row:hover,
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .test-solved-pyq-subject-row:hover {
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .test-solved-pyq-accordion-row:hover,
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .test-solved-pyq-subject-row:hover {
   border-color: var(--accent-color);
   background: color-mix(in srgb, var(--accent-color) 8%, var(--card-bg));
 }
@@ -225,8 +225,8 @@
   box-shadow: 0 2px 10px color-mix(in srgb, var(--primary-color) 10%, transparent);
 }
 
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .test-solved-pyq-accordion-row.is-open,
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .test-solved-pyq-subject-row.is-open {
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .test-solved-pyq-accordion-row.is-open,
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .test-solved-pyq-subject-row.is-open {
   border-color: var(--accent-color);
   background: color-mix(in srgb, var(--accent-color) 11%, var(--card-bg));
   box-shadow: 0 2px 12px color-mix(in srgb, var(--accent-color) 12%, transparent);
@@ -287,7 +287,7 @@
   color: var(--primary-color);
 }
 
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .test-solved-pyq-chevron.is-open {
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .test-solved-pyq-chevron.is-open {
   color: var(--accent-color);
 }
 

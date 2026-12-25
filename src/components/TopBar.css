@@ -28,6 +28,10 @@
   --topbar-svg-color: #d8b3c9;
 }
 
+[data-theme='espresso'] {
+  --topbar-svg-color: #d4bfac;
+}
+
 .topbar {
   position: fixed;
   top: 0;

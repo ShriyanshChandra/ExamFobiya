@@ -79,7 +79,7 @@ export const TESTING_PAGES = [
     route: '/testing/redesign/programming-solutions',
     createdAt: '2026-12-23',
     lastModified: '2026-12-23',
-    description: 'Two-pane desktop code workspace with language pills, copyable JetBrains Mono blocks, sample I/O, and run guides.',
+    description: 'Two-pane desktop code workspace with language pills, copyable monospace blocks, sample I/O, and run guides.',
   },
   {
     id: 'editorial-solved-pyqs-redesign',

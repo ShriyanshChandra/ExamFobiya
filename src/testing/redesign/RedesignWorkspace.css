@@ -270,18 +270,6 @@
   font-size: 0.78rem;
 }
 
-.ef-btn-danger-outline {
-  background: var(--ef-bg-surface);
-  color: var(--ef-danger);
-  border-color: color-mix(in srgb, var(--ef-danger) 35%, transparent);
-}
-
-.ef-btn-danger-outline:hover {
-  background: var(--ef-danger-soft);
-  border-color: var(--ef-danger);
-  color: var(--ef-danger);
-}
-
 /* Questions table */
 .ef-table-card {
   background: var(--ef-bg-surface);

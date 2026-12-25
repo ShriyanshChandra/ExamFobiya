@@ -149,12 +149,17 @@
 [data-theme='sunset'] .solid-modal h2,
 [data-theme='sunset'] .solid-modal .checkbox-option,
 [data-theme='sunset'] .solid-modal .cancel-btn,
-[data-theme='sunset'] .confirmation-message {
+[data-theme='sunset'] .confirmation-message,
+[data-theme='espresso'] .solid-modal h2,
+[data-theme='espresso'] .solid-modal .checkbox-option,
+[data-theme='espresso'] .solid-modal .cancel-btn,
+[data-theme='espresso'] .confirmation-message {
     color: var(--text-color);
 }
 
 [data-theme='dark'] .solid-modal .cancel-btn,
 [data-theme='midnight'] .solid-modal .cancel-btn,
-[data-theme='sunset'] .solid-modal .cancel-btn {
+[data-theme='sunset'] .solid-modal .cancel-btn,
+[data-theme='espresso'] .solid-modal .cancel-btn {
     border-color: var(--surface-border);
 }

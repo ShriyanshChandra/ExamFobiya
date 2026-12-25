@@ -13,7 +13,6 @@
 .ef-hero {
   position: relative;
   overflow: hidden;
-  border-bottom: 1px solid var(--ef-border);
   background: var(--ef-bg-canvas);
   padding: clamp(2.75rem, 6vw, 5.25rem) 0 clamp(3rem, 6vw, 5rem);
   /* Cartesian -x, -y (bottom-left) maps to CSS (-offset-x, +offset-y) */
@@ -27,7 +26,8 @@
 
 [data-theme='dark'] .ef-hero,
 [data-theme='midnight'] .ef-hero,
-[data-theme='sunset'] .ef-hero {
+[data-theme='sunset'] .ef-hero,
+[data-theme='espresso'] .ef-hero {
   --ef-hero-text-shadow: -2px 2px 6px rgba(0, 0, 0, 0.7), -10px 10px 24px rgba(0, 0, 0, 0.58);
   --ef-hero-sub-shadow: -1px 1px 4px rgba(0, 0, 0, 0.62), -6px 6px 14px rgba(0, 0, 0, 0.46);
   --ef-hero-ctl-shadow: -3px 3px 10px rgba(0, 0, 0, 0.54), -8px 8px 22px rgba(0, 0, 0, 0.54);
@@ -332,6 +332,7 @@
 
 /* Live Stats Strip — calm accent-tinted band separating the hero across all 7 themes */
 .ef-stats-strip {
+  border-top: 1px solid var(--ef-accent-border);
   border-bottom: 1px solid var(--ef-accent-border);
   background: color-mix(in srgb, var(--ef-accent) 16%, var(--ef-bg-canvas));
 }
@@ -379,15 +380,31 @@
   color: var(--ef-text-secondary);
 }
 
-/* Flat Canvas Sections */
+/* Editorial Canvas Sections with inset hairline dividers & numbered anchors */
 .ef-section {
-  padding: clamp(2.5rem, 5vw, 4rem) 0;
-  border-bottom: 1px solid var(--ef-border);
+  position: relative;
+  padding: clamp(2.75rem, 5vw, 4.25rem) 0;
+}
+
+.ef-section:not(.ef-section-last)::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: clamp(1rem, 2.2vw, 2rem);
+  right: clamp(1rem, 2.2vw, 2rem);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--ef-accent-border) 0%,
+    var(--ef-border-strong) 22%,
+    var(--ef-border) 72%,
+    transparent 100%
+  );
+  pointer-events: none;
 }
 
 .ef-section-last {
-  border-bottom: none;
-  padding-bottom: 1.5rem;
+  padding-bottom: clamp(2.5rem, 4.5vw, 3.5rem);
 }
 
 .ef-section-head {
@@ -400,13 +417,35 @@
 }
 
 .ef-section-kicker {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
   font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.09em;
-  color: var(--ef-text-muted);
-  margin-bottom: 0.35rem;
+  letter-spacing: 0.1em;
+  color: var(--ef-accent-text);
+  margin-bottom: 0.4rem;
+}
+
+.ef-section-index {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--ef-font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ef-accent-text);
+}
+
+.ef-section-index::after {
+  content: '';
+  width: 1.25rem;
+  height: 1.5px;
+  border-radius: 2px;
+  background: var(--ef-accent);
+  opacity: 0.75;
 }
 
 .ef-section-title {

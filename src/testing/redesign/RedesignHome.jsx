@@ -58,7 +58,7 @@ const PROGRAMS = [
   },
 ];
 
-const BookShelfRow = ({ id, kicker, title, books, loading, viewAllTo, viewAllState, viewAllLabel }) => {
+const BookShelfRow = ({ id, index, kicker, title, books, loading, viewAllTo, viewAllState, viewAllLabel }) => {
   const railRef = useRef(null);
 
   const scrollRail = (dir) => {
@@ -73,7 +73,10 @@ const BookShelfRow = ({ id, kicker, title, books, loading, viewAllTo, viewAllSta
       <div className="ef-container">
         <div className="ef-section-head">
           <div>
-            <span className="ef-section-kicker">{kicker}</span>
+            <span className="ef-section-kicker">
+              {index && <span className="ef-section-index">{index}</span>}
+              <span>{kicker}</span>
+            </span>
             <h2 id={`${id}-heading`} className="ef-section-title">{title}</h2>
           </div>
 
@@ -456,6 +459,7 @@ const RedesignHome = () => {
       {/* Shelves on clean canvas (no box-in-a-box nesting) */}
       <BookShelfRow
         id="new-arrivals"
+        index="01"
         kicker="Fresh for this semester"
         title="New Arrivals"
         books={newArrivals}
@@ -466,6 +470,7 @@ const RedesignHome = () => {
 
       <BookShelfRow
         id="best-sellers"
+        index="02"
         kicker="Most referenced"
         title="Best Sellers"
         books={bestSellers}
@@ -479,7 +484,10 @@ const RedesignHome = () => {
         <div className="ef-container">
           <div className="ef-section-head">
             <div>
-              <span className="ef-section-kicker">Browse by course</span>
+              <span className="ef-section-kicker">
+                <span className="ef-section-index">03</span>
+                <span>Browse by course</span>
+              </span>
               <h2 id="programs-heading" className="ef-section-title">Explore by Program</h2>
             </div>
             <Link to={REDESIGN_ROUTES.books} className="ef-text-link" {...booksPrefetch}>
@@ -529,7 +537,10 @@ const RedesignHome = () => {
         <div className="ef-container">
           <div className="ef-section-head ef-spotlight-head">
             <div>
-              <span className="ef-section-kicker">Course spotlight</span>
+              <span className="ef-section-kicker">
+                <span className="ef-section-index">04</span>
+                <span>Course spotlight</span>
+              </span>
               <h2 id="spotlight-heading" className="ef-section-title">Spotlight Releases</h2>
             </div>
 

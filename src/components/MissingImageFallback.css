@@ -19,7 +19,7 @@
   -webkit-user-drag: none;
 }
 
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .ef-missing-image {
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .ef-missing-image {
   background: color-mix(in srgb, var(--text-color) 5%, var(--card-bg));
   color: color-mix(in srgb, var(--text-color) 22%, transparent);
 }

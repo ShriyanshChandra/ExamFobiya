@@ -357,6 +357,15 @@ const Navbar = ({ setSearchQuery }) => {
                   </div>
                   <div className="theme-card-label">Sunset</div>
                 </button>
+                <button type="button" className={`account-dropdown-item theme-option-card ${theme === 'espresso' ? 'active' : ''}`} onClick={() => { setTheme('espresso'); setShowThemeMenu(false); }}>
+                  <div className="theme-card-colors">
+                    <div style={{ background: '#e8b478' }}></div>
+                    <div style={{ background: '#45362b' }}></div>
+                    <div style={{ background: '#f6c95e' }}></div>
+                    <div style={{ background: '#2b211a' }}></div>
+                  </div>
+                  <div className="theme-card-label">Espresso</div>
+                </button>
               </div>
             )}
           </div>

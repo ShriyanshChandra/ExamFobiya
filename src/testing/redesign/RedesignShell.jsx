@@ -21,6 +21,7 @@ const THEME_OPTIONS = [
   { id: 'ocean', label: 'Ocean', swatches: ['#dcf0f7', '#0e7490', '#0f766e', '#f1f9fc'] },
   { id: 'nord', label: 'Nord', swatches: ['#cfd8e6', '#455880', '#43648e', '#e4eaf2'] },
   { id: 'sunset', label: 'Sunset', swatches: ['#2d1b36', '#392344', '#ff9a7b', '#feb47b'] },
+  { id: 'espresso', label: 'Espresso', swatches: ['#2b211a', '#382b22', '#e8b478', '#f6c95e'] },
 ];
 
 const NAV_LINKS = [

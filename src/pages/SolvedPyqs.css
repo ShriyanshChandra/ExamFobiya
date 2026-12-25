@@ -54,11 +54,11 @@
   color: #991b1b;
 }
 
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .solved-pyq-feedback.success {
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .solved-pyq-feedback.success {
   color: #6ee7b7;
 }
 
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .solved-pyq-feedback.error {
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .solved-pyq-feedback.error {
   color: #fca5a5;
 }
 
@@ -83,7 +83,8 @@
 
 [data-theme='dark'] .solved-pyq-year-pill,
 [data-theme='midnight'] .solved-pyq-year-pill,
-[data-theme='sunset'] .solved-pyq-year-pill {
+[data-theme='sunset'] .solved-pyq-year-pill,
+[data-theme='espresso'] .solved-pyq-year-pill {
   background: color-mix(in srgb, var(--accent-color) 15%, transparent);
   color: var(--accent-color);
   border-color: color-mix(in srgb, var(--accent-color) 32%, transparent);
@@ -102,7 +103,8 @@
 
 [data-theme='dark'] .solved-pyq-section-label,
 [data-theme='midnight'] .solved-pyq-section-label,
-[data-theme='sunset'] .solved-pyq-section-label {
+[data-theme='sunset'] .solved-pyq-section-label,
+[data-theme='espresso'] .solved-pyq-section-label {
   color: var(--accent-color);
 }
 
@@ -335,6 +337,12 @@
   box-shadow: 0 4px 18px rgba(255, 126, 95, 0.35);
 }
 
+[data-theme='espresso'] .solved-pyq-login-btn {
+  background: linear-gradient(135deg, #e8b478, #f5cda0);
+  color: #2b211a;
+  box-shadow: 0 4px 18px rgba(232, 180, 120, 0.35);
+}
+
 /* Add / Edit Modal */
 .solved-pyq-modal-overlay {
   padding: 1rem;
@@ -389,7 +397,7 @@
   font-weight: 700;
 }
 
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .solved-pyq-form-error {
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .solved-pyq-form-error {
   color: #fca5a5;
 }
 
@@ -513,7 +521,7 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-color) 18%, transparent);
 }
 
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .solved-pyq-textarea-box:focus-within {
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .solved-pyq-textarea-box:focus-within {
   border-color: var(--accent-color);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-color) 18%, transparent);
 }
@@ -577,13 +585,13 @@
   background: var(--card-bg);
 }
 
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .solved-pyq-convert-btn {
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .solved-pyq-convert-btn {
   border-color: color-mix(in srgb, var(--accent-color) 42%, var(--surface-border));
   background: color-mix(in srgb, var(--accent-color) 14%, var(--card-bg));
 }
 
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .solved-pyq-convert-btn:hover,
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .solved-pyq-convert-secondary-btn:hover {
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .solved-pyq-convert-btn:hover,
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .solved-pyq-convert-secondary-btn:hover {
   border-color: var(--accent-color);
   background: color-mix(in srgb, var(--accent-color) 22%, var(--card-bg));
 }
@@ -600,7 +608,7 @@
   color: var(--primary-color);
 }
 
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .solved-pyq-selection-notice {
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .solved-pyq-selection-notice {
   color: var(--accent-color);
 }
 
@@ -625,7 +633,10 @@
 [data-theme='midnight'] .solved-pyq-field textarea:focus,
 [data-theme='sunset'] .solved-pyq-field input:not([type='checkbox']):focus,
 [data-theme='sunset'] .solved-pyq-field select:focus,
-[data-theme='sunset'] .solved-pyq-field textarea:focus {
+[data-theme='sunset'] .solved-pyq-field textarea:focus,
+[data-theme='espresso'] .solved-pyq-field input:not([type='checkbox']):focus,
+[data-theme='espresso'] .solved-pyq-field select:focus,
+[data-theme='espresso'] .solved-pyq-field textarea:focus {
   border-color: var(--accent-color);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-color) 18%, transparent);
 }
@@ -668,7 +679,7 @@
   color: var(--primary-color);
 }
 
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .solved-pyq-years-selected-summary {
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .solved-pyq-years-selected-summary {
   color: var(--accent-color);
 }
 
@@ -721,16 +732,16 @@
   outline-offset: 1px;
 }
 
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .solved-pyq-year-checkbox-item:hover,
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .solved-pyq-year-checkbox-item.checked {
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .solved-pyq-year-checkbox-item:hover,
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .solved-pyq-year-checkbox-item.checked {
   border-color: var(--accent-color);
 }
 
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .solved-pyq-year-checkbox-item.checked {
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .solved-pyq-year-checkbox-item.checked {
   background: color-mix(in srgb, var(--accent-color) 18%, var(--card-bg));
 }
 
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .solved-pyq-year-checkbox-item:focus-within {
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .solved-pyq-year-checkbox-item:focus-within {
   outline-color: var(--accent-color);
 }
 
@@ -744,7 +755,7 @@
   accent-color: var(--primary-color);
 }
 
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .solved-pyq-year-checkbox-item input[type='checkbox'] {
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .solved-pyq-year-checkbox-item input[type='checkbox'] {
   accent-color: var(--accent-color);
 }
 
@@ -934,7 +945,7 @@
   color: var(--primary-color);
 }
 
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .solved-pyq-clear-filters-btn:hover {
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .solved-pyq-clear-filters-btn:hover {
   background: color-mix(in srgb, var(--accent-color) 14%, var(--card-bg));
   border-color: var(--accent-color);
   color: var(--accent-color);
@@ -1020,8 +1031,8 @@
   background: color-mix(in srgb, var(--primary-color) 5%, var(--card-bg));
 }
 
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .solved-pyq-accordion-row:hover,
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .solved-pyq-subject-row:hover {
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .solved-pyq-accordion-row:hover,
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .solved-pyq-subject-row:hover {
   border-color: var(--accent-color);
   background: color-mix(in srgb, var(--accent-color) 8%, var(--card-bg));
 }
@@ -1033,8 +1044,8 @@
   box-shadow: 0 2px 10px color-mix(in srgb, var(--primary-color) 10%, transparent);
 }
 
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .solved-pyq-accordion-row.is-open,
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .solved-pyq-subject-row.is-open {
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .solved-pyq-accordion-row.is-open,
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .solved-pyq-subject-row.is-open {
   border-color: var(--accent-color);
   background: color-mix(in srgb, var(--accent-color) 11%, var(--card-bg));
   box-shadow: 0 2px 12px color-mix(in srgb, var(--accent-color) 12%, transparent);
@@ -1095,7 +1106,7 @@
   color: var(--primary-color);
 }
 
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .solved-pyq-chevron.is-open {
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .solved-pyq-chevron.is-open {
   color: var(--accent-color);
 }
 

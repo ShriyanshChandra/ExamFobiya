@@ -5,10 +5,10 @@
    ========================================================================== */
 
 .ef-redesign-root {
-  /* Typography */
-  --ef-font-display: 'Plus Jakarta Sans', 'Inter', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif;
-  --ef-font-body: 'Inter', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif;
-  --ef-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  /* Typography — aligned with ExamFobiya 2.0 (Quicksand + Noto Sans Devanagari) */
+  --ef-font-display: 'Quicksand', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif;
+  --ef-font-body: 'Quicksand', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif;
+  --ef-font-mono: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
 
   /* Spacing & Radii */
   --ef-nav-h: 4rem;
@@ -418,6 +418,54 @@
   --ef-shadow-lg: 0 24px 60px rgba(15, 6, 20, 0.7);
 }
 
+/* ─── Espresso (Warm Mocha & Cream) ─── */
+[data-theme='espresso'] .ef-redesign-root {
+  --ef-bg-canvas: #2b211a;
+  --ef-bg-surface: #382b22;
+  --ef-bg-subtle: #45362b;
+  --ef-bg-elevated: #4a3a2e;
+  --ef-bg-glass: rgba(43, 33, 26, 0.86);
+  --ef-bg-code: #1d1611;
+  --ef-text-code: #faf2ea;
+
+  --ef-border: rgba(250, 242, 234, 0.14);
+  --ef-border-strong: rgba(250, 242, 234, 0.26);
+
+  --ef-text: #faf2ea;
+  --ef-text-secondary: #eadbcc;
+  --ef-text-muted: #d4bfac;
+  --ef-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23d4bfac' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+
+  --ef-primary: #e8b478;
+  --ef-primary-hover: #f0c28c;
+  --ef-on-primary: #231912;
+
+  --ef-accent: #e6a468;
+  --ef-accent-soft: rgba(230, 164, 104, 0.16);
+  --ef-accent-border: rgba(230, 164, 104, 0.36);
+  --ef-accent-text: #f5cda0;
+  --ef-on-accent: #231912;
+
+  --ef-highlight: #f6c95e;
+  --ef-highlight-soft: rgba(246, 201, 94, 0.16);
+  --ef-highlight-text: #fae098;
+
+  --ef-logo-bg: #2b211a;
+  --ef-logo-fg: #faf2ea;
+  --ef-logo-border: #faf2ea;
+
+  --ef-success: #86efac;
+  --ef-success-soft: rgba(134, 239, 172, 0.15);
+  --ef-danger: #fecaca;
+  --ef-danger-soft: rgba(254, 202, 202, 0.16);
+
+  --ef-dot-color: rgba(232, 180, 120, 0.15);
+  --ef-shadow-xs: 0 1px 2px rgba(14, 9, 5, 0.38);
+  --ef-shadow-sm: 0 4px 12px rgba(14, 9, 5, 0.42);
+  --ef-shadow-md: 0 14px 32px rgba(14, 9, 5, 0.52);
+  --ef-shadow-lg: 0 24px 60px rgba(14, 9, 5, 0.65);
+}
+
 /* Shared layout helpers */
 .ef-container {
   width: 100%;
@@ -525,6 +573,23 @@
 .ef-btn-ghost:hover {
   background: var(--ef-bg-subtle);
   color: var(--ef-text);
+}
+
+.ef-btn-danger-outline {
+  background: var(--ef-bg-surface);
+  color: var(--ef-danger);
+  border-color: color-mix(in srgb, var(--ef-danger) 38%, transparent);
+}
+
+.ef-btn-danger-outline:hover:not(:disabled) {
+  background: var(--ef-danger-soft);
+  border-color: var(--ef-danger);
+  color: var(--ef-danger);
+}
+
+.ef-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .ef-btn-sm {

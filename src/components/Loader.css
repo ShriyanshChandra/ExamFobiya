@@ -144,6 +144,11 @@
   border-color: rgba(251, 233, 231, 0.18);
 }
 
+[data-theme='espresso'] .loader-card {
+  background: linear-gradient(180deg, rgba(56, 43, 34, 0.94), rgba(43, 33, 26, 0.92));
+  border-color: rgba(250, 242, 234, 0.18);
+}
+
 [data-theme='dark'] .loader-title,
 [data-theme='midnight'] .loader-title {
   color: #f8fafc;

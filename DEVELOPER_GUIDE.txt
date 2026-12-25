@@ -674,7 +674,7 @@ B. Complete Route Matrix:
     - TestingHub (/testing): Displays active UI preview mode with RoleViewToggle (`panel` variant) and links to active prototype pages registered in `src/testing/testingPages.js`.
     - TestHome (/testing/home): Editable copy of Home.jsx reusing NewArrivals, BestSeller, SpotlightSection, and Home.css with `.testing-home-container` scope in TestHome.css and `noindex: true, nofollow: true` SEO directive.
     - TestSolvedPyqs (/testing/solved-pyqs): Redesigned Solved PYQs prototype matching the full-width 95% / max-width: 100rem shell, displaying PGDCA & DCA only (BCA omitted for now), search bar without Filter toggle button, always-open inline filter row directly below (`Course`, `University`, archived-year `Subject`, and padded `Clear Filters` at the end of the row), University -> Subject accordion drill-down (`Atal Bihari Vajpayee University` with 6 syllabus subjects per course; `CV Raman University` with 9 syllabus subjects per course) with right-pointing `>` arrows rotating downwards `v` when active, active subject Q&As rendered as continuous unified TestSolvedPyqCard blocks (no question numbering) with `Show More` pagination and `Other Subjects` list below, non-admin capture deterrents (`SolvedPyqProtectionLayers`, `useProtectedCopyBlock`, `useScreenCaptureDeterrent`, `@media print` hide, `Permissions-Policy: display-capture=()`), and Admin Add/Edit modal with University + custom subject support & DevLys 010 converter.
-    - Editorial Redesign Preview (/testing/redesign, /testing/redesign/solved-pyqs under src/testing/redesign/): Fully isolated copy-paste-ready UI redesign leaving live routes untouched (`App.jsx` `AppShell` hides legacy `TopBar`, `Navbar`, `Footer`, `BackToTop`, and `PWAInstallBanner` only when `pathname` is `/testing/redesign` or starts with `/testing/redesign/`). Features semantic 7-theme CSS tokens scoped under `.ef-redesign-root` (`redesignTokens.css`), dynamically mounted `Plus Jakarta Sans` + `Inter` + `JetBrains Mono` Google Fonts (`useRedesignFonts.js`), theme-adaptive inline `EF` emblem SVG (`RedesignBrandLogo.jsx` using `--ef-logo-bg`, `--ef-logo-fg`, `--ef-logo-border` across all 7 themes) paired with the self-hosted `Henny Penny` `ExamFobiya` wordmark inside a single 64px frosted sticky navbar with 2-column theme picker and `Ctrl K` search trigger + theme-adaptive footer + reused `BackToTop` button + top-left inline preview controls strip (`RedesignShell.jsx`), dot-grid split hero with live search and static/snap-scroll shelves (`RedesignHome.jsx`), flat book card with single CTA hierarchy (`RedesignBookCard.jsx`), searchable split-pane syllabus modal (`RedesignSyllabusModal.jsx`), and two-column Solved PYQs workspace with sticky filter rail, mobile filter drawer, full-width search bar (no year-sort dropdown), top subject context banner (hoisting Course/University/Subject above the list when a subject is selected), strict enabled-course + assigned-university filtering (`isSolvedPyqCourseEnabled` + `normalizeUniversityName`, `subscribePdfs: false`), localStorage bookmarks, and full non-admin capture deterrents (`RedesignSolvedPyqs.jsx`).
+    - Editorial Redesign Preview (/testing/redesign, /testing/redesign/solved-pyqs under src/testing/redesign/): Fully isolated copy-paste-ready UI redesign leaving live routes untouched (`App.jsx` `AppShell` hides legacy `TopBar`, `Navbar`, `Footer`, `BackToTop`, and `PWAInstallBanner` only when `pathname` is `/testing/redesign` or starts with `/testing/redesign/`). Features semantic 7-theme CSS tokens scoped under `.ef-redesign-root` (`redesignTokens.css`), reusing ExamFobiya 2.0's `Quicksand` + `Noto Sans Devanagari` font stack and `source-code-pro`/monospace stack (`redesignTokens.css`, `useRedesignFonts.js` removes any stale injected font link without fetching extra Google Fonts), theme-adaptive inline `EF` emblem SVG (`RedesignBrandLogo.jsx` using `--ef-logo-bg`, `--ef-logo-fg`, `--ef-logo-border` across all 7 themes) paired with the self-hosted `Henny Penny` `ExamFobiya` wordmark inside a single 64px frosted sticky navbar with 2-column theme picker and `Ctrl K` search trigger + theme-adaptive footer + reused `BackToTop` button + top-left inline preview controls strip (`RedesignShell.jsx`), dot-grid split hero with live search and inset gradient hairline dividers with numbered monospace section kickers around static/snap-scroll shelves (`RedesignHome.jsx`, `.ef-section-index` in `RedesignHome.css`), flat book card with single CTA hierarchy (`RedesignBookCard.jsx`), searchable split-pane syllabus modal (`RedesignSyllabusModal.jsx`), and two-column Solved PYQs workspace with sticky filter rail, mobile filter drawer, full-width search bar (no year-sort dropdown), top subject context banner (hoisting Course/University/Subject above the list when a subject is selected), strict enabled-course + assigned-university filtering (`isSolvedPyqCourseEnabled` + `normalizeUniversityName`, `subscribePdfs: false`), localStorage bookmarks, and full non-admin capture deterrents (`RedesignSolvedPyqs.jsx`).
     - Indexing Exclusion: Disallowed in `public/robots.txt` (`/testing`, `/testing/`), excluded from `public/sitemap.xml` and `scripts/generate-seo-pages.js`, served with `X-Robots-Tag: noindex, nofollow` headers in `firebase.json` and `vercel.json`, and automatically enforced with `noindex, nofollow` across all `/testing` and `/testing/*` paths by `useSEO.js` (`isTestingRoutePath`) and `App.jsx` (`MainContent`).
 
 ================================================================================
@@ -1366,10 +1366,18 @@ Theme Contrast & Accessibility Mandates:
      wrapper with a full-width 3.0 editorial reading guide reusing all 6 existing
      wellness images and WellnessIcons, adding a sticky chapter jump strip and an
      interactive 4-4-4-4 guided breathing pace toggle.
-   - src/testing/redesign/RedesignAuth.jsx & .css: upgraded split-screen Sign In /
-     Create Account experience with brand logo, academic showcase panel, show/hide
-     password toggle, confirm-password & 6-char validation, Google SVG button with
-     spinner, active session card, and fixed 4-arg register(email, password, 'user', displayName).
+   - src/testing/redesign/RedesignAuth.jsx & .css, RedesignResetPassword.jsx,
+     redesignTokens.css, RedesignPages.css: split-screen Sign In / Create Account
+     experience with moved shared .ef-btn-danger-outline (fixing unstyled Sign Out
+     button across RedesignAuth and RedesignSettings), scoped avatar/feature-icon
+     selectors (fixing CSS specificity clipping), dark-theme elevation overrides,
+     mobile/tablet form-first stacking & wrapping fixes (min-width: 0 + anywhere),
+     friendly Firebase error formatting, full state reset on mode switch,
+     nav aria-current semantics, admin role-based redirect, `isActualAdmin`-gated
+     `Logged-in View` / `Logged-out View` segmented preview toggle (`.ef-auth-admin-toggle`), removed dead legacy .ef-auth-* CSS from
+     RedesignPages.css, and OTP-aligned RedesignResetPassword (with ?oobCode fallback).
+     RedesignShell.css improves desktop navbar spacing/account width and compact
+     mobile icon sizing; RedesignHome.css adds matching border-top on .ef-stats-strip.
 
 7. ExamFobiya 3.0 Shell Chrome & Static Background:
    - src/testing/redesign/redesignTokens.css: permanent static isometric (half-drop
@@ -1382,6 +1390,14 @@ Theme Contrast & Accessibility Mandates:
      the top strip (dev / PC-only notice) and frosted navbar, with scroll-up reveal
      via passive RAF-throttled scroll listener and ResizeObserver height tracking;
      THEME_OPTIONS swatches synced to the updated light theme tokens.
+     Added 8th permanent theme `espresso` (3.0: #2b211a/#382b22/#e8b478/#f6c95e,
+     2.0: --primary-color #6b4f3d, --secondary-color #382b22, --accent-color #e8b478,
+     warm mocha & cream, WCAG AA contrast) across both ExamFobiya 3.0
+     (ThemeContext.jsx, RedesignThemeIcon.jsx, RedesignShell.jsx, redesignTokens.css,
+     RedesignHome.css, RedesignAuth.css) and ExamFobiya 2.0 (Navbar.jsx, themes.css
+     with dashboard tokens, index.css, App.css, and all 20 component/page CSS files).
+     Updated `RedesignAuth.jsx` badge to `8 Reading Themes`. Removed trial `sage`
+     and `graphite` themes.
    - src/testing/redesign/RedesignHeroPattern.jsx & RedesignHome.css: hero (.ef-hero)
      uses a clean opaque canvas backdrop (no ambient radial glows) and a drifting
      isometric Study & Code SVG icon grid (same 6 icons via <defs>/<use>, 480x280

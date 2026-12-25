@@ -96,6 +96,18 @@
   --w-media-shadow: 0 16px 36px rgba(20, 8, 22, 0.36);
 }
 
+[data-theme='espresso'] .wellness-page {
+  --w-accent: #f5cda0;
+  --w-accent-soft: rgba(230, 164, 104, 0.12);
+  --w-accent-border: rgba(230, 164, 104, 0.28);
+  --w-surface: #382b22;
+  --w-surface-soft: #45362b;
+  --w-surface-muted: #2b211a;
+  --w-border: rgba(250, 242, 234, 0.18);
+  --w-shadow: 0 26px 60px rgba(14, 9, 5, 0.4);
+  --w-media-shadow: 0 16px 36px rgba(14, 9, 5, 0.36);
+}
+
 /* ── Main Opaque Editorial Container (matches Questions page width: 95%, max-width: 100rem) ── */
 .wellness-editorial-shell {
   width: 95%;

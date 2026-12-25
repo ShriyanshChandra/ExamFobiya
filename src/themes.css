@@ -261,6 +261,57 @@
   --icon-purple-color: #d8b3c9;
 }
 
+/* ─── Espresso Theme (warm mocha & cream) ─── */
+[data-theme='espresso'] {
+  --primary-color: #6b4f3d;
+  --secondary-color: #382b22;
+  --accent-color: #e8b478;
+  --background-color: #2b211a;
+  --text-color: #faf2ea;
+  --text-muted: #d4bfac;
+  --surface-text: #231912;
+  --on-accent: #231912;
+  --white: #382b22;
+  --surface-bg: var(--card-bg);
+  --surface-border: var(--border-adaptive);
+  --border-adaptive: rgba(250, 242, 234, 0.22);
+  --shadow-sm: 0 4px 6px rgba(14, 9, 5, 0.3);
+  --shadow-md: 0 8px 15px rgba(14, 9, 5, 0.34);
+  --shadow-lg: 0 12px 24px rgba(14, 9, 5, 0.42);
+  --navbar-bg: linear-gradient(90deg, #45362b, #2b211a);
+  --card-bg: #382b22;
+  --input-bg: rgba(250, 242, 234, 0.08);
+  --input-text: #faf2ea;
+  --font-family: 'Quicksand', 'Noto Sans Devanagari', sans-serif;
+
+  /* Dashboard tokens */
+  --dashboard-wrapper-bg: linear-gradient(180deg, rgba(43, 33, 26, 0.65), rgba(56, 43, 34, 0.76));
+  --dashboard-wrapper-border: rgba(250, 242, 234, 0.12);
+  --dashboard-eyebrow-color: #f5cda0;
+  --dashboard-title-color: #faf2ea;
+  --dashboard-subtitle-color: #d4bfac;
+  --stats-card-bg: rgba(56, 43, 34, 0.88);
+  --stats-card-border: rgba(250, 242, 234, 0.12);
+  --stats-card-shadow: 0 18px 30px rgba(14, 9, 5, 0.32);
+  --stats-card-hover-shadow: 0 24px 40px rgba(14, 9, 5, 0.42);
+  --stats-label-color: #d4bfac;
+  --stats-value-color: #faf2ea;
+  --chart-grid-color: rgba(250, 242, 234, 0.1);
+  --chart-tick-color: #d4bfac;
+  --tooltip-bg: #382b22;
+  --tooltip-border: rgba(250, 242, 234, 0.2);
+  --tooltip-shadow: 0 12px 30px rgba(14, 9, 5, 0.42);
+  --tooltip-text: #faf2ea;
+  --icon-blue-bg: rgba(232, 180, 120, 0.2);
+  --icon-blue-color: #f0c28c;
+  --icon-green-bg: rgba(134, 239, 172, 0.18);
+  --icon-green-color: #86efac;
+  --icon-orange-bg: rgba(246, 201, 94, 0.18);
+  --icon-orange-color: #f6c95e;
+  --icon-purple-bg: rgba(212, 191, 172, 0.18);
+  --icon-purple-color: #eadbcc;
+}
+
 
 /*
  * ═══════════════════════════════════════════════════
@@ -435,13 +486,29 @@
   color: #fbe9e7;
 }
 
+[data-theme='espresso'] .book-card {
+  background: #382b22;
+  border: 1px solid rgba(250, 242, 234, 0.28);
+  filter: drop-shadow(0 10px 20px rgba(14, 9, 5, 0.4));
+  color: #faf2ea;
+}
+
 [data-theme='sunset'] .book-card:hover {
   filter: drop-shadow(0 16px 28px rgba(20, 8, 22, 0.6));
   border-color: rgba(255, 126, 95, 0.6);
 }
 
+[data-theme='espresso'] .book-card:hover {
+  filter: drop-shadow(0 16px 28px rgba(14, 9, 5, 0.6));
+  border-color: rgba(232, 180, 120, 0.6);
+}
+
 [data-theme='sunset'] .book-card-title {
   color: #fbe9e7;
+}
+
+[data-theme='espresso'] .book-card-title {
+  color: #faf2ea;
 }
 
 [data-theme='sunset'] .questions-btn,
@@ -451,10 +518,23 @@
   box-shadow: 0 8px 18px rgba(20, 8, 22, 0.3);
 }
 
+[data-theme='espresso'] .questions-btn,
+[data-theme='espresso'] .syllabus-btn {
+  background: linear-gradient(135deg, #6b4f3d, #382b22);
+  color: #faf2ea;
+  box-shadow: 0 8px 18px rgba(14, 9, 5, 0.3);
+}
+
 [data-theme='sunset'] .questions-btn:hover,
 [data-theme='sunset'] .syllabus-btn:hover {
   background: linear-gradient(135deg, #ff9075, #7e3ea8);
   color: #fff;
+}
+
+[data-theme='espresso'] .questions-btn:hover,
+[data-theme='espresso'] .syllabus-btn:hover {
+  background: linear-gradient(135deg, #7d5d48, #45362b);
+  color: #ffffff;
 }
 
 [data-theme='sunset'] .edit-btn {
@@ -462,12 +542,26 @@
   color: #4a2f4f;
 }
 
+[data-theme='espresso'] .edit-btn {
+  background: linear-gradient(135deg, #f5cda0, #e8b478);
+  color: #2b211a;
+}
+
 [data-theme='sunset'] .book-code-btn {
   color: #feb47b;
 }
 
+[data-theme='espresso'] .book-code-btn {
+  color: #f5cda0;
+}
+
 [data-theme='sunset'] .book-code-btn:hover {
   background: #ff7e5f;
+  color: #fff;
+}
+
+[data-theme='espresso'] .book-code-btn:hover {
+  background: #e8b478;
   color: #fff;
 }
 
@@ -487,6 +581,11 @@
   border-top-color: rgba(251, 233, 231, 0.15);
 }
 
+[data-theme='espresso'] .admin-actions-row {
+  background-color: rgba(43, 33, 26, 0.6);
+  border-top-color: rgba(250, 242, 234, 0.15);
+}
+
 
 [data-theme='dark'] .book-category-badge {
   background: color-mix(in srgb, var(--primary-color) 18%, transparent);
@@ -501,6 +600,11 @@
 [data-theme='sunset'] .book-category-badge {
   background: rgba(255, 126, 95, 0.15);
   color: #feb47b;
+}
+
+[data-theme='espresso'] .book-category-badge {
+  background: rgba(232, 180, 120, 0.15);
+  color: #f5cda0;
 }
 
 
@@ -564,12 +668,12 @@
 }
 
 /* Ocean, Midnight, Nord, Sunset — var(--surface-text) */
-:is([data-theme='ocean'], [data-theme='midnight'], [data-theme='nord'], [data-theme='sunset']) .pdf-card-course,
-:is([data-theme='ocean'], [data-theme='midnight'], [data-theme='nord'], [data-theme='sunset']) .pdf-view-btn,
-:is([data-theme='ocean'], [data-theme='midnight'], [data-theme='nord'], [data-theme='sunset']) .questions-search-btn,
-:is([data-theme='ocean'], [data-theme='midnight'], [data-theme='nord'], [data-theme='sunset']) .pdf-edit-btn:not(.solution-delete-btn),
-:is([data-theme='midnight'], [data-theme='sunset']) .course-tab-pill.active,
-:is([data-theme='midnight'], [data-theme='sunset']) .lang-tab-pill.active {
+:is([data-theme='ocean'], [data-theme='midnight'], [data-theme='nord'], [data-theme='sunset'], [data-theme='espresso']) .pdf-card-course,
+:is([data-theme='ocean'], [data-theme='midnight'], [data-theme='nord'], [data-theme='sunset'], [data-theme='espresso']) .pdf-view-btn,
+:is([data-theme='ocean'], [data-theme='midnight'], [data-theme='nord'], [data-theme='sunset'], [data-theme='espresso']) .questions-search-btn,
+:is([data-theme='ocean'], [data-theme='midnight'], [data-theme='nord'], [data-theme='sunset'], [data-theme='espresso']) .pdf-edit-btn:not(.solution-delete-btn),
+:is([data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .course-tab-pill.active,
+:is([data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .lang-tab-pill.active {
   color: var(--surface-text) !important;
 }
 
@@ -579,7 +683,7 @@
   color: #ffffff !important;
 }
 
-:is([data-theme='ocean'], [data-theme='midnight'], [data-theme='nord'], [data-theme='sunset']) .pdf-view-btn svg,
-:is([data-theme='ocean'], [data-theme='midnight'], [data-theme='nord'], [data-theme='sunset']) .questions-search-btn svg {
+:is([data-theme='ocean'], [data-theme='midnight'], [data-theme='nord'], [data-theme='sunset'], [data-theme='espresso']) .pdf-view-btn svg,
+:is([data-theme='ocean'], [data-theme='midnight'], [data-theme='nord'], [data-theme='sunset'], [data-theme='espresso']) .questions-search-btn svg {
   stroke: var(--surface-text) !important;
 }

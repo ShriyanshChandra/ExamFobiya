@@ -171,10 +171,22 @@
   color: #fbe9e7;
 }
 
+[data-theme='espresso'] .search-view-more-btn {
+  background: rgba(56, 43, 34, 0.9);
+  border-color: rgba(230, 164, 104, 0.45);
+  color: #faf2ea;
+}
+
 [data-theme='sunset'] .search-view-more-btn:hover {
   background: rgba(254, 180, 123, 0.25);
   border-color: #feb47b;
   color: #fffaf6;
+}
+
+[data-theme='espresso'] .search-view-more-btn:hover {
+  background: rgba(230, 164, 104, 0.25);
+  border-color: #f5cda0;
+  color: #faf2ea;
 }
 
 /* ---- No results card ---- */

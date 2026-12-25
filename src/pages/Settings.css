@@ -1057,32 +1057,64 @@
     background: linear-gradient(180deg, rgba(74, 47, 79, 0.95), rgba(92, 58, 99, 0.98));
 }
 
+[data-theme='espresso'] .settings-main {
+    background: linear-gradient(180deg, rgba(43, 33, 26, 0.95), rgba(56, 43, 34, 0.98));
+}
+
 [data-theme='sunset'] .settings-aside {
     background: linear-gradient(165deg, #6a3093 0%, #4a2f4f 100%);
+}
+
+[data-theme='espresso'] .settings-aside {
+    background: linear-gradient(165deg, #594132 0%, #2b211a 100%);
 }
 
 [data-theme='sunset'] .settings-aside::before {
     background: radial-gradient(circle, rgba(255, 126, 95, 0.2) 0%, transparent 70%);
 }
 
+[data-theme='espresso'] .settings-aside::before {
+    background: radial-gradient(circle, rgba(232, 180, 120, 0.2) 0%, transparent 70%);
+}
+
 [data-theme='sunset'] .settings-aside-top {
     border-bottom-color: rgba(251, 233, 231, 0.18);
+}
+
+[data-theme='espresso'] .settings-aside-top {
+    border-bottom-color: rgba(250, 242, 234, 0.18);
 }
 
 [data-theme='sunset'] .settings-aside-name {
     color: #fbe9e7;
 }
 
+[data-theme='espresso'] .settings-aside-name {
+    color: #faf2ea;
+}
+
 [data-theme='sunset'] .settings-aside-email {
     color: rgba(251, 233, 231, 0.65);
+}
+
+[data-theme='espresso'] .settings-aside-email {
+    color: rgba(250, 242, 234, 0.65);
 }
 
 [data-theme='sunset'] .settings-nav-label {
     color: rgba(251, 233, 231, 0.5);
 }
 
+[data-theme='espresso'] .settings-nav-label {
+    color: rgba(250, 242, 234, 0.5);
+}
+
 [data-theme='sunset'] .settings-nav-item {
     color: rgba(251, 233, 231, 0.8);
+}
+
+[data-theme='espresso'] .settings-nav-item {
+    color: rgba(250, 242, 234, 0.8);
 }
 
 [data-theme='sunset'] .settings-nav-item:hover {
@@ -1090,13 +1122,27 @@
     color: #fbe9e7;
 }
 
+[data-theme='espresso'] .settings-nav-item:hover {
+    background: rgba(232, 180, 120, 0.15);
+    color: #faf2ea;
+}
+
 [data-theme='sunset'] .settings-nav-item.active {
     background: rgba(255, 126, 95, 0.2);
     color: #feb47b;
 }
 
+[data-theme='espresso'] .settings-nav-item.active {
+    background: rgba(232, 180, 120, 0.2);
+    color: #f5cda0;
+}
+
 [data-theme='sunset'] .settings-aside-footer {
     border-top-color: rgba(251, 233, 231, 0.14);
+}
+
+[data-theme='espresso'] .settings-aside-footer {
+    border-top-color: rgba(250, 242, 234, 0.14);
 }
 
 [data-theme='sunset'] .settings-theme-btn {
@@ -1105,22 +1151,46 @@
     background: rgba(255, 126, 95, 0.1);
 }
 
+[data-theme='espresso'] .settings-theme-btn {
+    color: rgba(250, 242, 234, 0.8);
+    border-color: rgba(250, 242, 234, 0.18);
+    background: rgba(232, 180, 120, 0.1);
+}
+
 [data-theme='sunset'] .settings-theme-btn:hover {
     background: rgba(255, 126, 95, 0.2);
     color: #fbe9e7;
     border-color: rgba(254, 180, 123, 0.4);
 }
 
+[data-theme='espresso'] .settings-theme-btn:hover {
+    background: rgba(232, 180, 120, 0.2);
+    color: #faf2ea;
+    border-color: rgba(230, 164, 104, 0.4);
+}
+
 [data-theme='sunset'] .settings-panel-header h2 {
     color: #fbe9e7;
+}
+
+[data-theme='espresso'] .settings-panel-header h2 {
+    color: #faf2ea;
 }
 
 [data-theme='sunset'] .settings-panel-header p {
     color: rgba(216, 179, 201, 0.85);
 }
 
+[data-theme='espresso'] .settings-panel-header p {
+    color: rgba(212, 191, 172, 0.85);
+}
+
 [data-theme='sunset'] .settings-panel-header {
     border-bottom-color: rgba(251, 233, 231, 0.15);
+}
+
+[data-theme='espresso'] .settings-panel-header {
+    border-bottom-color: rgba(250, 242, 234, 0.15);
 }
 
 [data-theme='sunset'] .settings-avatar-card {
@@ -1128,12 +1198,25 @@
     border-color: rgba(254, 180, 123, 0.3);
 }
 
+[data-theme='espresso'] .settings-avatar-card {
+    background: rgba(89, 65, 50, 0.4);
+    border-color: rgba(230, 164, 104, 0.3);
+}
+
 [data-theme='sunset'] .settings-avatar-name {
     color: #fbe9e7;
 }
 
+[data-theme='espresso'] .settings-avatar-name {
+    color: #faf2ea;
+}
+
 [data-theme='sunset'] .settings-avatar-role {
     color: rgba(216, 179, 201, 0.8);
+}
+
+[data-theme='espresso'] .settings-avatar-role {
+    color: rgba(212, 191, 172, 0.8);
 }
 
 [data-theme='sunset'] .settings-info-row {
@@ -1141,17 +1224,35 @@
     border-color: rgba(251, 233, 231, 0.15);
 }
 
+[data-theme='espresso'] .settings-info-row {
+    background: rgba(232, 180, 120, 0.08);
+    border-color: rgba(250, 242, 234, 0.15);
+}
+
 [data-theme='sunset'] .settings-info-row:hover {
     box-shadow: 0 6px 18px rgba(20, 8, 22, 0.35);
     background: rgba(255, 126, 95, 0.14);
+}
+
+[data-theme='espresso'] .settings-info-row:hover {
+    box-shadow: 0 6px 18px rgba(14, 9, 5, 0.35);
+    background: rgba(232, 180, 120, 0.14);
 }
 
 [data-theme='sunset'] .settings-info-value {
     color: #fbe9e7;
 }
 
+[data-theme='espresso'] .settings-info-value {
+    color: #faf2ea;
+}
+
 [data-theme='sunset'] .settings-info-label {
     color: rgba(216, 179, 201, 0.85);
+}
+
+[data-theme='espresso'] .settings-info-label {
+    color: rgba(212, 191, 172, 0.85);
 }
 
 [data-theme='sunset'] .settings-role-badge {
@@ -1160,10 +1261,22 @@
     border-color: rgba(254, 180, 123, 0.35);
 }
 
+[data-theme='espresso'] .settings-role-badge {
+    background: rgba(232, 180, 120, 0.18);
+    color: #f5cda0;
+    border-color: rgba(230, 164, 104, 0.35);
+}
+
 [data-theme='sunset'] .settings-field input {
     background: rgba(74, 47, 79, 0.7);
     border-color: rgba(251, 233, 231, 0.2);
     color: #fbe9e7;
+}
+
+[data-theme='espresso'] .settings-field input {
+    background: rgba(43, 33, 26, 0.7);
+    border-color: rgba(250, 242, 234, 0.2);
+    color: #faf2ea;
 }
 
 [data-theme='sunset'] .settings-field input:focus {
@@ -1171,8 +1284,17 @@
     box-shadow: 0 0 0 3px rgba(254, 180, 123, 0.2);
 }
 
+[data-theme='espresso'] .settings-field input:focus {
+    border-color: #f5cda0;
+    box-shadow: 0 0 0 3px rgba(230, 164, 104, 0.2);
+}
+
 [data-theme='sunset'] .settings-field label {
     color: rgba(216, 179, 201, 0.9);
+}
+
+[data-theme='espresso'] .settings-field label {
+    color: rgba(212, 191, 172, 0.9);
 }
 
 [data-theme='sunset'] .settings-reset-email-display {
@@ -1181,8 +1303,18 @@
     color: rgba(251, 233, 231, 0.85);
 }
 
+[data-theme='espresso'] .settings-reset-email-display {
+    background: rgba(43, 33, 26, 0.6);
+    border-color: rgba(250, 242, 234, 0.15);
+    color: rgba(250, 242, 234, 0.85);
+}
+
 [data-theme='sunset'] .settings-reset-email-display strong {
     color: #fbe9e7;
+}
+
+[data-theme='espresso'] .settings-reset-email-display strong {
+    color: #faf2ea;
 }
 
 [data-theme='sunset'] .settings-form-hint {
@@ -1190,7 +1322,17 @@
     color: rgba(216, 179, 201, 0.8);
 }
 
+[data-theme='espresso'] .settings-form-hint {
+    background: rgba(232, 180, 120, 0.08);
+    color: rgba(212, 191, 172, 0.8);
+}
+
 [data-theme='sunset'] .settings-alert--error {
+    background: rgba(239, 68, 68, 0.18);
+    border-color: rgba(239, 68, 68, 0.4);
+}
+
+[data-theme='espresso'] .settings-alert--error {
     background: rgba(239, 68, 68, 0.18);
     border-color: rgba(239, 68, 68, 0.4);
 }
@@ -1200,28 +1342,57 @@
     border-color: rgba(34, 197, 94, 0.3);
 }
 
+[data-theme='espresso'] .settings-alert--success {
+    background: rgba(34, 197, 94, 0.15);
+    border-color: rgba(34, 197, 94, 0.3);
+}
+
 [data-theme='sunset'] .settings-strength-bar {
     background: rgba(251, 233, 231, 0.15);
+}
+
+[data-theme='espresso'] .settings-strength-bar {
+    background: rgba(250, 242, 234, 0.15);
 }
 
 [data-theme='sunset'] .settings-link-btn {
     color: rgba(216, 179, 201, 0.85);
 }
 
+[data-theme='espresso'] .settings-link-btn {
+    color: rgba(212, 191, 172, 0.85);
+}
+
 [data-theme='sunset'] .settings-link-btn:hover:not(:disabled) {
     color: #fbe9e7;
+}
+
+[data-theme='espresso'] .settings-link-btn:hover:not(:disabled) {
+    color: #faf2ea;
 }
 
 [data-theme='sunset'] .settings-resend-row {
     color: rgba(216, 179, 201, 0.75);
 }
 
+[data-theme='espresso'] .settings-resend-row {
+    color: rgba(212, 191, 172, 0.75);
+}
+
 [data-theme='sunset'] .settings-eye-btn {
     color: rgba(216, 179, 201, 0.75);
 }
 
+[data-theme='espresso'] .settings-eye-btn {
+    color: rgba(212, 191, 172, 0.75);
+}
+
 [data-theme='sunset'] .settings-eye-btn:hover {
     color: #fbe9e7;
+}
+
+[data-theme='espresso'] .settings-eye-btn:hover {
+    color: #faf2ea;
 }
 
 [data-theme='sunset'] .settings-edit-btn {
@@ -1229,8 +1400,18 @@
     color: #feb47b;
 }
 
+[data-theme='espresso'] .settings-edit-btn {
+    background: rgba(230, 164, 104, 0.15);
+    color: #f5cda0;
+}
+
 [data-theme='sunset'] .settings-edit-btn:hover {
     background: rgba(254, 180, 123, 0.25);
+    color: #ffd4a8;
+}
+
+[data-theme='espresso'] .settings-edit-btn:hover {
+    background: rgba(230, 164, 104, 0.25);
     color: #ffd4a8;
 }
 
@@ -1241,9 +1422,21 @@
     box-shadow: 0 0 0 3px rgba(254, 180, 123, 0.1);
 }
 
+[data-theme='espresso'] .settings-username-input {
+    background: rgba(43, 33, 26, 0.8);
+    border-color: rgba(230, 164, 104, 0.4);
+    color: #faf2ea;
+    box-shadow: 0 0 0 3px rgba(230, 164, 104, 0.1);
+}
+
 [data-theme='sunset'] .settings-username-input:focus {
     border-color: rgba(254, 180, 123, 0.65);
     box-shadow: 0 0 0 3px rgba(254, 180, 123, 0.18);
+}
+
+[data-theme='espresso'] .settings-username-input:focus {
+    border-color: rgba(230, 164, 104, 0.65);
+    box-shadow: 0 0 0 3px rgba(230, 164, 104, 0.18);
 }
 
 [data-theme='sunset'] .settings-username-actions .settings-link-btn {
@@ -1252,12 +1445,27 @@
     border-color: rgba(251, 233, 231, 0.15);
 }
 
+[data-theme='espresso'] .settings-username-actions .settings-link-btn {
+    color: rgba(212, 191, 172, 0.75);
+    background: rgba(232, 180, 120, 0.08);
+    border-color: rgba(250, 242, 234, 0.15);
+}
+
 [data-theme='sunset'] .settings-username-actions .settings-link-btn:hover:not(:disabled) {
     background: rgba(255, 126, 95, 0.15);
     color: #fbe9e7;
 }
 
+[data-theme='espresso'] .settings-username-actions .settings-link-btn:hover:not(:disabled) {
+    background: rgba(232, 180, 120, 0.15);
+    color: #faf2ea;
+}
+
 [data-theme='sunset'] .settings-installed-badge {
+    color: #86efac;
+}
+
+[data-theme='espresso'] .settings-installed-badge {
     color: #86efac;
 }
 

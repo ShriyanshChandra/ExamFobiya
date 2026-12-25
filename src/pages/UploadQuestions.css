@@ -324,12 +324,12 @@
 }
 
 /* ===== DARK & SUNSET MODE ===== */
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .uq-remove-btn {
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .uq-remove-btn {
     background: rgba(239, 68, 68, 0.15);
     color: #f87171;
 }
 
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .uq-remove-btn:hover:not(:disabled) {
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .uq-remove-btn:hover:not(:disabled) {
     background: rgba(239, 68, 68, 0.25);
 }
 

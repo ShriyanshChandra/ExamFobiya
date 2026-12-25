@@ -67,6 +67,12 @@
   color: #feb47b;
 }
 
+[data-theme='espresso'] .books-eyebrow {
+  background: rgba(232, 180, 120, 0.18);
+  border-color: rgba(230, 164, 104, 0.35);
+  color: #f5cda0;
+}
+
 [data-theme='vintage'] .books-eyebrow {
   background: color-mix(in srgb, var(--primary-color) 14%, transparent);
   border-color: color-mix(in srgb, var(--primary-color) 28%, transparent);
@@ -328,28 +334,52 @@
 }
 
 /* Light Theme Border Polish */
-:root:not([data-theme='dark']):not([data-theme='midnight']) .category-chip:not(.active),
+:root:not([data-theme='dark']):not([data-theme='midnight']):not([data-theme='sunset']):not([data-theme='espresso']) .category-chip:not(.active),
 [data-theme='light'] .category-chip:not(.active),
-body:not(.dark-mode) .category-chip:not(.active),
-:root:not([data-theme='dark']):not([data-theme='midnight']) .semester-chip:not(.active),
+body:not(.dark-mode):not(.midnight-mode):not(.sunset-mode):not(.espresso-mode) .category-chip:not(.active),
+:root:not([data-theme='dark']):not([data-theme='midnight']):not([data-theme='sunset']):not([data-theme='espresso']) .semester-chip:not(.active),
 [data-theme='light'] .semester-chip:not(.active),
-body:not(.dark-mode) .semester-chip:not(.active) {
+body:not(.dark-mode):not(.midnight-mode):not(.sunset-mode):not(.espresso-mode) .semester-chip:not(.active) {
   border: 1.5px solid #cbd5e1 !important;
   background: #f8fafc !important;
   color: #334155 !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
 }
 
-:root:not([data-theme='dark']):not([data-theme='midnight']) .category-chip:not(.active):hover,
+:root:not([data-theme='dark']):not([data-theme='midnight']):not([data-theme='sunset']):not([data-theme='espresso']) .category-chip:not(.active):hover,
 [data-theme='light'] .category-chip:not(.active):hover,
-body:not(.dark-mode) .category-chip:not(.active):hover,
-:root:not([data-theme='dark']):not([data-theme='midnight']) .semester-chip:not(.active):hover,
+body:not(.dark-mode):not(.midnight-mode):not(.sunset-mode):not(.espresso-mode) .category-chip:not(.active):hover,
+:root:not([data-theme='dark']):not([data-theme='midnight']):not([data-theme='sunset']):not([data-theme='espresso']) .semester-chip:not(.active):hover,
 [data-theme='light'] .semester-chip:not(.active):hover,
-body:not(.dark-mode) .semester-chip:not(.active):hover {
+body:not(.dark-mode):not(.midnight-mode):not(.sunset-mode):not(.espresso-mode) .semester-chip:not(.active):hover {
   border-color: var(--primary-color) !important;
   background: #ffffff !important;
   color: var(--primary-color) !important;
   box-shadow: 0 4px 12px color-mix(in srgb, var(--primary-color) 20%, transparent) !important;
+}
+
+[data-theme='espresso'] .category-chip:not(.active),
+[data-theme='espresso'] .semester-chip:not(.active) {
+  background: rgba(250, 242, 234, 0.07);
+  border: 1.5px solid rgba(232, 180, 120, 0.28);
+  color: #faf2ea;
+}
+
+[data-theme='espresso'] .category-chip:not(.active):hover,
+[data-theme='espresso'] .semester-chip:not(.active):hover {
+  background: rgba(232, 180, 120, 0.16);
+  border-color: rgba(232, 180, 120, 0.55);
+  color: #faf2ea;
+}
+
+[data-theme='espresso'] .category-chip.active,
+[data-theme='espresso'] .semester-chip.active {
+  background: linear-gradient(135deg, #e8b478, #f5cda0) !important;
+  color: #231912 !important;
+  border-color: transparent !important;
+  box-shadow:
+    0 4px 22px rgba(232, 180, 120, 0.3),
+    0 0 0 3px rgba(230, 164, 104, 0.14) !important;
 }
 
 /* Dark Theme Adjustments */

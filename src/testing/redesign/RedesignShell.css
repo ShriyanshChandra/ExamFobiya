@@ -31,7 +31,7 @@
 .ef-nav-left {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: clamp(0.75rem, 1.8vw, 1.5rem);
   min-width: 0;
 }
 
@@ -91,9 +91,9 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.45rem 0.72rem;
+  padding: 0.45rem 0.62rem;
   border-radius: var(--ef-radius-sm);
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 500;
   color: var(--ef-text-muted);
   text-decoration: none;
@@ -133,11 +133,11 @@
 
 .ef-nav-new-badge {
   position: absolute;
-  top: -0.18rem;
-  right: 0.48rem;
+  top: -0.02rem;
+  right: 0.42rem;
   color: var(--ef-highlight-text);
-  font-size: 0.58rem;
-  font-weight: 800;
+  font-size: 0.56rem;
+  font-weight: 700;
   line-height: 1;
   letter-spacing: 0.03em;
   pointer-events: none;
@@ -345,7 +345,7 @@
   font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
-  max-width: 11rem;
+  max-width: 13.5rem;
 }
 
 .ef-avatar-dot {
@@ -767,13 +767,49 @@
 }
 
 @media (max-width: 640px) {
+  .ef-nav-inner {
+    gap: 0.45rem;
+  }
+
+  .ef-nav-left {
+    gap: 0.4rem;
+  }
+
+  .ef-brand-link {
+    gap: 0.4rem;
+  }
+
   .ef-brand-logo-svg {
-    width: 1.85rem;
-    height: 1.85rem;
+    width: 1.75rem;
+    height: 1.75rem;
   }
 
   .ef-brand-wordmark {
-    font-size: 1.18rem;
+    font-size: 1.05rem;
+  }
+
+  .ef-nav-actions {
+    gap: 0.3rem;
+  }
+
+  .ef-nav-menu-btn,
+  .ef-back-original-btn,
+  .ef-icon-btn,
+  .ef-search-trigger {
+    width: 2rem;
+    height: 2rem;
+    min-width: 2rem;
+    min-height: 2rem;
+  }
+
+  .ef-avatar-btn {
+    padding: 0.15rem;
+    min-height: 2rem;
+  }
+
+  .ef-avatar-circle {
+    width: 1.65rem;
+    height: 1.65rem;
   }
 
   .ef-footer {

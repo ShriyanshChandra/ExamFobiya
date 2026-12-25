@@ -103,7 +103,7 @@
 }
 
 /* Light theme explicit border polish */
-:root:not([data-theme='dark']):not([data-theme='midnight']):not([data-theme='sunset']) .course-tab-pill:not(.active),
+:root:not([data-theme='dark']):not([data-theme='midnight']):not([data-theme='sunset']):not([data-theme='espresso']) .course-tab-pill:not(.active),
 [data-theme='light'] .course-tab-pill:not(.active) {
   border: 1.5px solid #cbd5e1 !important;
   background: #f8fafc !important;
@@ -111,7 +111,7 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
 }
 
-:root:not([data-theme='dark']):not([data-theme='midnight']):not([data-theme='sunset']) .course-tab-pill:not(.active):hover,
+:root:not([data-theme='dark']):not([data-theme='midnight']):not([data-theme='sunset']):not([data-theme='espresso']) .course-tab-pill:not(.active):hover,
 [data-theme='light'] .course-tab-pill:not(.active):hover {
   border-color: var(--primary-color) !important;
   background: #ffffff !important;
@@ -120,12 +120,12 @@
 }
 
 /* Dark, Midnight & Sunset theme adjustments */
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .course-tab-pill {
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .course-tab-pill {
   border-color: color-mix(in srgb, var(--accent-color) 18%, transparent);
   background: rgba(255, 255, 255, 0.04);
 }
 
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .course-tab-pill:hover {
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .course-tab-pill:hover {
   border-color: color-mix(in srgb, var(--accent-color) 45%, transparent);
   box-shadow: 0 6px 20px color-mix(in srgb, var(--accent-color) 10%, transparent);
 }
@@ -152,6 +152,14 @@
   box-shadow:
     0 4px 22px rgba(255, 126, 95, 0.35),
     0 0 0 3px rgba(254, 180, 123, 0.15);
+}
+
+[data-theme='espresso'] .course-tab-pill.active {
+  background: linear-gradient(135deg, #e8b478, #f5cda0);
+  color: #2b211a;
+  box-shadow:
+    0 4px 22px rgba(232, 180, 120, 0.35),
+    0 0 0 3px rgba(230, 164, 104, 0.15);
 }
 
 
@@ -620,7 +628,8 @@
 
 [data-theme='dark'] .results-show-more-btn,
 [data-theme='midnight'] .results-show-more-btn,
-[data-theme='sunset'] .results-show-more-btn {
+[data-theme='sunset'] .results-show-more-btn,
+[data-theme='espresso'] .results-show-more-btn {
   color: #f8fafc;
 }
 
@@ -722,14 +731,14 @@
   text-align: left;
 }
 
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .question-save-btn {
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .question-save-btn {
   background: color-mix(in srgb, var(--accent-color) 10%, transparent);
   border-color: color-mix(in srgb, var(--accent-color) 28%, transparent);
   color: #f3f4f6;
 }
 
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .question-save-btn:hover,
-:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset']) .question-save-btn.saved {
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .question-save-btn:hover,
+:is([data-theme='dark'], [data-theme='midnight'], [data-theme='sunset'], [data-theme='espresso']) .question-save-btn.saved {
   background: var(--accent-color);
   border-color: color-mix(in srgb, var(--accent-color) 90%, transparent);
   color: var(--surface-text);
